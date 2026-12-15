@@ -1,0 +1,92 @@
+{
+ "format": "qctn.cost calibration 1",
+ "library": "numpy",
+ "host": {
+  "copy:el": 9.34943066761901e-10,
+  "copy:iters": 8.108575454505942e-09,
+  "dot:el": 5.51752775373983e-10,
+  "es.nditer:axes": 1.4097153263001233e-07,
+  "es.nditer:call": 1.693284202619788e-06,
+  "gemm:flops": 2.0984372654358244e-11,
+  "gemm:flops_1t": 1.1587148533719654e-10,
+  "gemm:in_el": 9.22727093460943e-11,
+  "gemm:out_el": 7.519758354859771e-10,
+  "gemm:thin_el": 1.9226697042805498e-10,
+  "mul:el": 8.053997529954163e-10,
+  "mul:iters": 3.9654599637296665e-06,
+  "nditer:fills": 3.8256135291125954e-08,
+  "nditer:fills_nd": 2.1777912884155083e-08,
+  "nditer:flops_s": 1.3689560712686697e-09,
+  "nditer:flops_w": 3.376586622419178e-09,
+  "nditer:rows": 2.3921011881761476e-09,
+  "nditer:rows_buf": 5.999451256392491e-09,
+  "td.gemm:axes": 1.842770404056322e-07,
+  "td.gemm:call": 3.5533549682571087e-06,
+  "td.gemm:copy": 4.3690882690288984e-07,
+  "td.inner:axes": 1.6545856727581951e-07,
+  "td.inner:call": 4.308138034028945e-06,
+  "td.inner:copy": 2.1927224889145856e-07,
+  "td.scalar:axes": 1.150478422980151e-07
+ },
+ "device": {},
+ "environment": {
+  "backend": "numpy",
+  "date": "2026-12-15T12:23:53+08:00",
+  "python": "3.12.16",
+  "numpy": "2.5.3",
+  "machine": "x86_64",
+  "node": "DGX103",
+  "slurm_job": "256756",
+  "threads": {
+   "OMP_NUM_THREADS": "8",
+   "OPENBLAS_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8"
+  },
+  "cpus": 16,
+  "cpu": "Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz",
+  "blas": "scipy-openblas 0.3.34.106.0",
+  "device": "Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz"
+ },
+ "dtype": "complex64",
+ "protocol": {
+  "repeats": 20,
+  "min_repeats": 3,
+  "device_repeats": 8,
+  "step_budget": 0.1,
+  "max_step": 0.03,
+  "seed": 0,
+  "grid": {
+   "n_structure": 80,
+   "n_size": 100
+  },
+  "empty": {
+   "host": 4.284083843231201e-08,
+   "tail": 6.332993507385254e-08
+  },
+  "blocker": null
+ },
+ "statistic": "mean",
+ "calibration_seconds": 21.8,
+ "grid_steps": {
+  "ok": 289,
+  "skipped": 68
+ },
+ "fit": {
+  "es.nditer": {
+   "steps": 146,
+   "host_median_abs_rel": 0.10055434748448035
+  },
+  "td.gemm": {
+   "steps": 114,
+   "host_median_abs_rel": 0.05896951460782937
+  },
+  "td.inner": {
+   "steps": 13,
+   "host_median_abs_rel": 0.04266318255052935
+  },
+  "td.scalar": {
+   "steps": 16,
+   "host_median_abs_rel": 0.07882593877051053
+  }
+ }
+}
