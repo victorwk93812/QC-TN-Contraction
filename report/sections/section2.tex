@@ -25,7 +25,7 @@
         \item \textbf{cotengra} \parencite{gray2021hyper}: hyper-optimized partitioning, simulated annealing, dynamic slicing; the de facto standard, orders of magnitude over greedy orders.
         \item \textbf{Optimal trees} \parencite{optimaltrees2022}: exact contraction trees for moderate sizes give ground truth for heuristics.
         \item \textbf{Local refinement} \parencite{localrefine2026}: a nearest-neighbour-interchange pass after cotengra gains $15$ to $116$ bits of cost on Sycamore-like topologies ($\chi=2$ to $16$, $n=500$), but $\le 0.7$ bits on random 3-regular or QAOA graphs. Hyper-optimization misses topology-specific structure.
-        \item \textbf{Learned rankers} \parencite{learnrank2026}: learning to rank contraction plans for GPU execution.
+        \item \textbf{Learned rankers} \parencite{learnrank2026}: learning to rank contraction plans for GPU execution; reproduced in Section~\ref{sec:repro}.
     \end{itemize}
     \textbf{Proposed work.}
     \begin{enumerate}

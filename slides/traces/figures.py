@@ -263,8 +263,10 @@ def S14():
 
 def F00():
     """Narrative arc: acts and deep dives with their deck slide ranges and minutes (acts from PROPOSAL.md).
-    The ranges are deck numbers and are checked against deck/slides/*.html in test_F00_arc. The reproduction
-    section (deck slides 51–59) is not an act and has no box, so Act V starts at 60."""
+    The ranges are deck numbers and are checked against deck/slides/*.html in test_F00_arc. "R" is not an act of
+    the proposal: it is the reproduction section and the "beyond the paper" section together (repro.html and
+    beyond.html). It has no minutes yet (not decided), so its box shows the slide range alone and
+    `total_minutes` counts the acts and deep dives only."""
     acts = [("I", "Why contraction order matters", (1, 8), 9, 1),
             ("II", "The shared language", (9, 16), 9, 2),
             ("III", "Seven techniques at a glance", (17, 22), 5, 3),
@@ -273,12 +275,15 @@ def F00():
             ("DD3", "Community detection: Girvan–Newman", (38, 41), 5, 4),
             ("DD4", "Treewidth solvers: Jdrasil, Tamaki", (42, 44), 4, 4),
             ("IV", "Head-to-head: a learned ranker", (45, 50), 8, 5),
-            ("V", "Conclusion and open questions", (60, 62), 4, 6)]
-    rows = [{"id": a, "title": t, "first": f, "last": l, "slides": l - f + 1, "minutes": m, "group": g}
+            ("R", "Our rebuild, and beyond the paper", (51, 67), None, 6),
+            ("V", "Conclusion and open questions", (68, 70), 4, 7)]
+    label = lambda a: "REPRODUCTION" if a == "R" else f"DEEP DIVE {a[2:]}" if a.startswith("DD") else f"ACT {a}"
+    rows = [{"id": a, "label": label(a), "title": t, "first": f, "last": l, "slides": l - f + 1, "minutes": m, "group": g,
+             "meta": f"slides {f}–{l}" + (f" · {m} min" if m is not None else "")}
             for a, t, (f, l), m, g in acts]
     return write_doc("F00", "static", {"title": "Narrative arc"},
                      {"acts": rows, "total_slides": sum(r["slides"] for r in rows),
-                      "total_minutes": sum(r["minutes"] for r in rows)})
+                      "total_minutes": sum(r["minutes"] for r in rows if r["minutes"] is not None)})
 
 
 BUILDERS = {f.__name__: f for f in [F00, F03, F04, F05, F09, F10, F11, F17, S05, F06_ring, F14, S14]}
@@ -294,6 +299,8 @@ from .fig_act345 import BUILDERS as _A345     # noqa: E402  (Acts III-V, backups
 BUILDERS.update(_A345)
 from .fig_repro import BUILDERS as _REPRO     # noqa: E402  (reproduction section, phases 1–4b: deck slides 51–59)
 BUILDERS.update(_REPRO)
+from .fig_beyond import BUILDERS as _BEYOND   # noqa: E402  (beyond the paper: whole process, cost model: deck slides 60–67)
+BUILDERS.update(_BEYOND)
 
 
 def main(ids):
