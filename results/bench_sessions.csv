@@ -1,0 +1,16 @@
+session,shard,node,gpu_index,device,partition,job,array_job,circuits,timings,seconds,errors,gpu_util_start,gpu_mem_start,gpu_util_end,gpu_temp_end,node_alloc_start,node_jobs_start
+s1-256787,11,DGX103,0,Tesla V100-SXM2-16GB,nchc,256787,256787,23,313,2371.8,0,0,3,3,38,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256791,0,DGX104,0,Tesla V100-SXM2-16GB,nchc,256791,256787,15,180,2200.0,0,0,3,4,38,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256792,1,DGX106,0,Tesla V100-SXM2-16GB,nchc,256792,256787,20,271,2640.4,0,0,3,3,43,CPUAlloc=8 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:1(IDX:0) AllocTRES=cpu=8,1
+s1-256793,2,DGX103,1,Tesla V100-SXM2-16GB,nchc,256793,256787,20,255,2306.3,0,0,3,3,40,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256794,3,DGX104,1,Tesla V100-SXM2-16GB,nchc,256794,256787,22,292,2483.7,0,0,3,4,43,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256795,4,DGX103,0,Tesla V100-SXM2-16GB,nchc,256795,256787,21,302,2489.3,0,0,3,7,36,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256796,5,DGX106,1,Tesla V100-SXM2-16GB,nchc,256796,256787,22,258,2475.5,0,0,3,3,49,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256797,6,DGX104,0,Tesla V100-SXM2-16GB,nchc,256797,256787,22,300,2713.1,0,0,3,3,43,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256798,7,DGX103,1,Tesla V100-SXM2-16GB,nchc,256798,256787,22,257,2330.1,0,0,3,3,43,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256799,8,DGX104,1,Tesla V100-SXM2-16GB,nchc,256799,256787,22,252,2255.2,0,0,3,3,41,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256800,9,DGX106,0,Tesla V100-SXM2-16GB,nchc,256800,256787,22,322,1949.3,0,0,3,4,44,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s1-256801,10,DGX106,1,Tesla V100-SXM2-16GB,nchc,256801,256787,23,279,2442.1,0,0,3,1,43,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s2-256788,2,DGX109,1,Tesla V100-SXM2-16GB,normal,256788,256788,14,159,1019.6,0,0,3,4,41,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s2-256789,0,DGX109,0,Tesla V100-SXM2-16GB,normal,256789,256788,14,148,1000.6,0,0,3,4,38,CPUAlloc=16 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:2(IDX:0-1) AllocTRES=cpu=16,2
+s2-256790,1,DGX110,0,Tesla V100-SXM2-16GB,normal,256790,256788,14,153,1151.4,0,0,3,4,38,CPUAlloc=8 Gres=gpu:V100:8 GresDrain=N/A GresUsed=gpu:V100:1(IDX:0) AllocTRES=cpu=8,1

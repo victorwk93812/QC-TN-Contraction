@@ -127,6 +127,10 @@ def qft_iqft(n: int, name: str | None = None) -> Circuit:
 
 # --------------------------------------------------------------------------------------------- RQC
 _PATTERN = [3, 1, 6, 8, 5, 7, 2, 4]
+RQC_SEED = 42  # default seed of the single-qubit gate draws in `rqc`
+# Version of the networks these builders give, recorded with benchmark results (`qctn.bench`). Bump it when a
+# change alters any circuit's gates. 1: RQC gate draws unseeded. 2: seeded, default `RQC_SEED`.
+BUILDER_VERSION = 2
 
 
 def _rqc_patterns(rows, cols):
@@ -148,9 +152,13 @@ def _rqc_patterns(rows, cols):
     return gp
 
 
-def rqc(rows: int, cols: int, depth: int, final_h: bool = False, seed: int | None = None,
+def rqc(rows: int, cols: int, depth: int, final_h: bool = False, seed: int | None = RQC_SEED,
         name: str | None = None) -> Circuit:
     """QXZoo `create_RQC(rows, cols, depth, seed; final_Hadamard_layer=final_h)`.
+
+    `seed` defaults to `RQC_SEED`, so two builds give the same gates (and the same hyperindex groups: T is
+    diagonal, sqrt(X) and sqrt(Y) are not). `seed=None` draws from the operating system's entropy, as every
+    build did before `BUILDER_VERSION` 2.
 
     The seed only picks which of T, sqrt(X), sqrt(Y) a single-qubit gate is: `random_gate!` (rqc.jl l. 71-80)
     sets the qubit's next gate to `(g + rand(rng, [0, 1])) % 3 + 1`, i.e. one of the two gates other than

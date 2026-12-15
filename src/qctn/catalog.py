@@ -35,10 +35,13 @@ class Candidate:
     variant: str = ""  # short label of what distinguishes it from the other candidates
     build: Callable[[], Circuit] = None
     note: str = ""
+    seed: int | None = None  # seed of the circuit's random gate draws (RQC); None for circuits without any
 
     def label(self) -> str:
+        """The network's name in the result tables. A seed other than the default is part of it."""
         p = ",".join(f"{k}={v}" for k, v in self.params.items())
-        return f"{self.source}({p})" + (f"[{self.variant}]" if self.variant else "")
+        s = f"[seed={self.seed}]" if self.seed not in (None, B.RQC_SEED) else ""
+        return f"{self.source}({p})" + (f"[{self.variant}]" if self.variant else "") + s
 
 
 _PARTIAL = {
@@ -63,14 +66,19 @@ def _qasm(family, file, rewrite=None, early=False, variant="", note="", params=N
                      lambda: B.from_qasm(path, rewrite, early=early), note)
 
 
-def _rqc(r, c, d, h, variant="", note=""):
+def _rqc(r, c, d, h, variant="", note="", seed=B.RQC_SEED):
     return Candidate("RQC", "QXZoo create_RQC", dict(rows=r, cols=c, depth=d, final_h=h),
                      variant or ("final H" if h else "no final H"),
-                     lambda: B.rqc(r, c, d, final_h=h), note)
+                     lambda: B.rqc(r, c, d, final_h=h, seed=seed), note, seed)
 
 
-def candidates(name: str) -> list[Candidate]:
+def candidates(name: str, seed: int = B.RQC_SEED) -> list[Candidate]:
+    """`seed`: the seed of the random gate draws, for the circuits that have any (RQC)."""
     n = base_name(name)
+
+    def rq(*args, **kw):
+        return _rqc(*args, seed=seed, **kw)
+
     if m := re.fullmatch(r"GHZ_(\d+)", n):
         k = int(m[1])
         return [Candidate("GHZ", "QXTools create_ghz_circuit", dict(n=k), build=lambda: B.ghz(k))]
@@ -103,16 +111,16 @@ def candidates(name: str) -> list[Candidate]:
     if m := re.fullmatch(r"RQC_(\d+)_(\d+)_(\d+)", n):
         r, c, d = map(int, m.groups())
         if (r, c, d) == (3, 7, 50):
-            return [_rqc(3, 7, 49, False, note="plans replay on depth 49"), _rqc(3, 7, 50, False)]
+            return [rq(3, 7, 49, False, note="plans replay on depth 49"), rq(3, 7, 50, False)]
         if (r, c, d) == (4, 6, 30):
-            return [_rqc(4, 6, 30, False), _rqc(4, 6, 32, False, note="five plans replay on depth 32")]
+            return [rq(4, 6, 30, False), rq(4, 6, 32, False, note="five plans replay on depth 32")]
         if r == c:  # RQC_<n>_<n>_14 and RQC_11_11_11: with the final Hadamard layer
-            return [_rqc(r, c, d, True), _rqc(r, c, d, False)]
-        return [_rqc(r, c, d, False), _rqc(r, c, d, True)]
+            return [rq(r, c, d, True), rq(r, c, d, False)]
+        return [rq(r, c, d, False), rq(r, c, d, True)]
     if m := re.fullmatch(r"RQC_(\d+)_(\d+)(?:_mockpla_\w+)?", n):
         k, d = int(m[1]), int(m[2])
         note = _PARTIAL.get(n, "")
-        return [_rqc(k, k, d, True, note=note), _rqc(k, k, d, False, note=note)]
+        return [rq(k, k, d, True, note=note), rq(k, k, d, False, note=note)]
     if n == "groundstate_large_indep_qiskit_14_14":
         return [_qasm("Ground state", "groundstate_large_indep_qiskit_14")]
     if n == "dj_indep_qiskit_25":
