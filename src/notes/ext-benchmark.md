@@ -352,9 +352,10 @@ numbers that should be equal, |a − b| / mean(a, b), mean of 50 runs each, hype
 - The pilot adds two cases outside this table. On DGX102 the first GPU was in use by two processes outside the
   scheduler; next to them, plans of a few milliseconds ran in three quarters of the time they take on a clean
   GPU (the card is kept at full clock; an idle one starts at 135 MHz) and one MinFill control was 14% slower
-  than the other two. Sessions now refuse such a GPU. And the full run of phase 4 had 171 of the plans compared
-  below on DGX108, where they took 22% longer than here at the median (2 to 4% on DGX107, DGX109 and DGX110).
-  DGX108 has since been drained.
+  than the other two. Sessions now refuse such a GPU. And the full run of phase 4 had 171 of the hyperindex,
+  non-RQC plans that are identical in the two runs (MinFill's included) on DGX108. The 167 of them with a time
+  in both runs took 22% longer there than here at the median (2 to 4% on DGX107, DGX109 and DGX110). DGX108 has
+  since been drained.
 
 **What the benchmark can resolve.** Two plans of one circuit, timed in the same block, differ beyond the noise
 (95%) when their means differ by more than 2.7% (3.3% under 10 ms, 2.4% above 100 ms; controls and duplicates
@@ -387,6 +388,12 @@ Identical step lists (hyperindex mode): `mf` 228 of 232, `gn` 207 of 210, `fc` 2
 | hyperindex, not RQC | 555 | 0.950 (0.81–1.01) | 1.001 | 1.2% | 6.6% |
 | dense, sample | 147 | 0.936 (0.82–1.04) | 1.000 | 1.4% | 7.7% |
 | hyperindex, RQC | 324 | 0.947 (0.79–1.03) | 0.999 | 2.5% | 54% |
+
+"Pairs" counts the identical plans with a time in both runs (column `ratio` of `bench_vs_release.csv`); the
+ratio of the two runs is over those. The three relative columns also need the MinFill time of both runs' blocks
+(column `rel_ratio`), which leaves 538, 140 and 287 pairs. The 555 leave out MinFill's own plans; with them the
+hyperindex, non-RQC plans identical in both runs are 706, 698 with a time in both, and that is the set the 171
+and 167 plans on DGX108 above are counted in (130 of the 555 are among them).
 
 This run is 5% faster than the full run at the median, and 18% faster on the plans the full run had on DGX108
 (above). Relative to MinFill the two runs agree: median 1.00, half of the plans within 1.2%, 95% within 6.6%.
