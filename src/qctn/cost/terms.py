@@ -38,8 +38,9 @@ every array involved, as NumPy's iterators and CuPy's kernels do, and the length
 - `copy:iters`, `mul:iters`      (NumPy) inner-loop invocations of that traversal: elements / inner length.
 - `copy:el_wide`, `mul:el_wide`  (CuPy) elements x d for traversals with d = 18 or d >= 20. A CuPy kernel
                                  computes each element's address from d indices; measured on a V100 (CuPy 14.2,
-                                 CUDA 12.9), it costs about 0.05 ns per element and axis for these d, and some
-                                 50 times less for d <= 17 and d = 19, whatever the array's size
+                                 CUDA 12.9), it costs about 0.05 ns per element and axis for these d: 35 to 64
+                                 times the price per element at d <= 17 and d = 19 (at d = 18 and 20; more
+                                 with more axes), whatever the array's size
                                  (`src/notes/ext-cost-model.md`).
 - `gemm:flops`, `gemm:in_el`, `gemm:out_el`   multiply-adds of the matrix product, elements of its operands and
                                  of its result. `gemm:thin_el`: operand and result elements when the result has
