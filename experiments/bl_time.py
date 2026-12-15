@@ -49,13 +49,12 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bl_core as B  # noqa: E402
-from bench_generate import network_of  # noqa: E402
 
 RESULTS = B.RESULTS
 DATASET = RESULTS / "bench_large_v1"
 EXT = (RESULTS / "bench_large_v1_ext_cotengra",)
 SIZES = (RESULTS / "bl_planning.csv", RESULTS / "bl_ext_cotengra_planning.csv")
-SESSIONS = ("s1", "s2")
+SESSIONS = ("s1", "s2", "a1")  # reference, its repeat on another node, the additions
 BIAS = 1.12  # measured / predicted seconds on the stage 1 probes; used for the budget only
 OVERHEAD_S = 15.0  # per timed plan: leaves to the GPU, compile, sizes
 
@@ -122,13 +121,17 @@ def inventory(a) -> None:
     sizes = pd.concat([pd.read_csv(f) for f in a.sizes if Path(f).exists()]).drop_duplicates("plan")
     sizes = sizes[sizes.plan.notna()].set_index("plan")
     circ = pd.read_csv(a.circuits_file)
-    sl = pd.read_csv(a.size_list).set_index("circuit")
-    s2 = pick_s2(sl.reset_index())
-    circ = circ.assign(role=circ.circuit.map(sl.role), s2=circ.circuit.isin(s2))
-    circ.to_csv(RESULTS / "bl_time_circuits.csv", index=False)
+    sessions = a.sessions.split(",")
+    if "s2" in sessions:  # the reference set: roles from the size list, and the second session's sample
+        sl = pd.read_csv(a.size_list).set_index("circuit")
+        s2 = pick_s2(sl.reset_index())
+        circ = circ.assign(role=circ.circuit.map(sl.role), s2=circ.circuit.isin(s2))
+    else:
+        circ = circ.assign(role=circ["role"] if "role" in circ else "", s2=False)
+    circ.to_csv(RESULTS / f"bl_time_circuits{a.tag}.csv", index=False)
     rows = []
     for r in circ.itertuples():
-        for s in SESSIONS:
+        for s in sessions:
             if s == "s2" and not r.s2:
                 continue
             for k, (p, role, control) in enumerate(block_of(r.circuit, by_c.get(r.circuit, []), s)):
@@ -144,17 +147,17 @@ def inventory(a) -> None:
     mf_skip = set(map(tuple, df[(df.control == "start") & (df.skip != "")][["session", "circuit"]].values))
     drop = df.control.isin(["mid", "end"]) & np.array([k in mf_skip for k in zip(df.session, df.circuit)], bool)
     df = df[~drop]
-    df.to_csv(RESULTS / "bl_time_inventory.csv", index=False)
+    df.to_csv(RESULTS / f"bl_time_inventory{a.tag}.csv", index=False)
     load = df.groupby(["session", "circuit"]).pred_s.sum() + 10.0  # building the network
     out = []
-    for s, n in (("s1", a.shards), ("s2", a.shards2)):
+    for s, n in ((s, a.shards2 if s == "s2" else a.shards) for s in sessions):
         heap = [(0.0, k) for k in range(n)]
         for c, sec in load[s].sort_values(ascending=False).items():
             tot, k = heapq.heappop(heap)
             out.append(dict(session=s, circuit=c, shard=k, pred_s=round(float(sec), 1)))
             heapq.heappush(heap, (tot + sec, k))
     sh = pd.DataFrame(out)
-    sh.to_csv(RESULTS / "bl_time_shards.csv", index=False)
+    sh.to_csv(RESULTS / f"bl_time_shards{a.tag}.csv", index=False)
     df["skip_kind"] = df.skip.str.split(":").str[0]
     print(df.groupby(["session", "skip_kind"]).size().unstack(fill_value=0).to_string())
     print(df[df.skip == ""].groupby(["session", "generator"]).size().unstack(fill_value=0).to_string())
@@ -192,7 +195,7 @@ def run_circuit(row: dict, plans: list[dict], net: dict, ds, a, env: dict, count
     from qctn.execute import compile_plan
 
     t0 = time.time()
-    _, _, tn, arrays = network_of(row)
+    _, _, tn, arrays = B.network_of(row)
     h = network_hash(tn, arrays)
     if h != net["hash"]:
         return dict(circuit=row["circuit"], error=f"network hash {h} differs from the record's {net['hash']}")
@@ -352,7 +355,7 @@ def collect(a) -> None:
                          extension=Path(home[t["plan_id"]]).name != Path(a.dataset).name))
     df = pd.DataFrame(rows)
     df["cv"] = df["std"] / df["mean"]
-    df.to_csv(RESULTS / "bl_timings.csv", index=False)
+    df.to_csv(RESULTS / f"bl_timings{a.tag}.csv", index=False)
     srows = []
     for raw in a.raw:
         for f in sorted(Path(raw).glob("tasks/*.json")):
@@ -368,7 +371,7 @@ def collect(a) -> None:
                               node_alloc_start=(i.get("start") or {}).get("node_alloc"),
                               node_jobs_start=len((i.get("start") or {}).get("node_jobs") or []),
                               node_jobs_end=len((i.get("end") or {}).get("node_jobs") or [])))
-    pd.DataFrame(srows).to_csv(RESULTS / "bl_sessions.csv", index=False)
+    pd.DataFrame(srows).to_csv(RESULTS / f"bl_sessions{a.tag}.csv", index=False)
     print(df.groupby(["session", "extension", "role"]).status.value_counts().unstack(fill_value=0).to_string())
     print("GPU hours:", round(sum(s["seconds"] or 0 for s in srows) / 3600, 2))
 
@@ -381,6 +384,7 @@ def main(argv=None):
         p.add_argument("--dataset", default=str(DATASET))
         p.add_argument("--ext", nargs="*", default=[str(e) for e in EXT], help="datasets whose plans join the blocks")
         p.add_argument("--circuits-file", default=str(RESULTS / "bl_circuits.csv"))
+        p.add_argument("--tag", default="", help="suffix of the result tables (e.g. _add for the additions)")
     for name in ("inventory", "run"):
         p = sub.choices[name]
         p.add_argument("--max-gb", type=float, default=B.CARD_GB, help="by the count with copies; OOM is caught")
@@ -393,6 +397,7 @@ def main(argv=None):
     p.add_argument("--size-list", default=str(RESULTS / "bl_size_list.csv"))
     p.add_argument("--shards", type=int, default=8, help="shards of session s1")
     p.add_argument("--shards2", type=int, default=2, help="shards of session s2")
+    p.add_argument("--sessions", default="s1,s2", help="sessions to plan; without s2 every network is in each")
     p = sub.choices["run"]
     p.add_argument("--out", required=True)
     p.add_argument("--session", required=True, choices=SESSIONS)

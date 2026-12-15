@@ -39,7 +39,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bl_core as B  # noqa: E402
-from bench_generate import ANYTIME, FIXED, flat, network_of, network_record, plan_cost, plan_id  # noqa: E402
+from bench_generate import ANYTIME, FIXED, flat, network_record, plan_cost, plan_id  # noqa: E402
 
 RESULTS = B.RESULTS
 
@@ -97,7 +97,7 @@ def run_circuit(row, a, out: Path, mods: dict) -> dict:
     from qctn.plans.generators import generate
 
     t0 = time.time()
-    c, circ, tn, arrays = network_of(row)
+    c, circ, tn, arrays = B.network_of(row)
     t1 = time.time()
     lg = qx.line_graph(tn)
     lg_s = time.time() - t1

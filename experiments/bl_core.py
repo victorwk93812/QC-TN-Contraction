@@ -35,18 +35,30 @@ def models() -> dict:
 
 
 def network(name: str):
-    """(candidate, circuit, network, leaf arrays) of a circuit name."""
+    """(candidate, circuit, network, leaf arrays) of a circuit name. `<name>[seed=k]` is the same circuit with
+    another seed for its random gate draws (RQC), as `qctn.catalog.Candidate.label` writes it."""
+    import re
+
     from qctn.catalog import candidates
     from qctn.execute import leaf_arrays
     from qctn.tn import build
 
-    cands = candidates(name)
+    m = re.fullmatch(r"(.*)\[seed=(\d+)\]", name)
+    cands = candidates(m[1], seed=int(m[2])) if m else candidates(name)
     if not cands:
         raise KeyError(f"{name}: not a catalog name")
     c = cands[0]
     circ = c.build()
     tn = build(circ)
     return c, circ, tn, leaf_arrays(circ, tn)
+
+
+def network_of(row) -> tuple:
+    """`network(row["circuit"])`, with the catalog's label checked against the row's `source`."""
+    c, circ, tn, arrays = network(row["circuit"])
+    if c.label() != row["source"]:
+        raise RuntimeError(f"{row['circuit']}: catalog gives {c.label()!r}, the table says {row['source']!r}")
+    return c, circ, tn, arrays
 
 
 def step_memory(program, steps) -> tuple[int, int, int]:
