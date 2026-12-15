@@ -102,7 +102,10 @@ machine; each was found as a misfit and then confirmed by a controlled measureme
    d being the number of axes left after merging axes that are adjacent in memory. For d = 18 and d >= 20 a
    copy or product takes 0.049 ns per element and axis (1.0-1.3 ns per element); for d <= 17, and for d = 19,
    0.02-0.05 ns per element, whatever the array's size (jobs 256734, 256744: about 230 copies and 120 products
-   of 2^18 to 2^24 elements; the fitted prices are `copy:el_wide` 4.9e-11 and `mul:el_wide` 4.9e-11 s). Large dense
+   of 2^18 to 2^24 elements; the fitted prices are `copy:el_wide` 4.9e-11 and `mul:el_wide` 4.9e-11 s). By the
+   fitted device prices (`cm_terms.csv`, `v100_a`: d x the `el_wide` price over the `el` price, 2.5e-11 s for a
+   copy and 1.5e-11 s for a product) the slow mode is 35-64 times slower per element at its two smallest d: 35
+   and 39 times for a copy at d = 18 and 20, 58 and 64 times for a product; more with more axes. Large dense
    steps whose contracted axes are scattered among 9 or more kept ones hit this: one such step of 2^28 elements
    took 0.34 s where its GEMM takes 0.04 s. Not explained (compiled-kernel behaviour); measured on CuPy 14.2.0,
    CUDA 12.9, V100 only.
@@ -195,7 +198,7 @@ and the other machine's calibration (transfer).
   hyperindex). The bias is the same sign everywhere: a step inside a plan takes 3-4% longer than the same step
   repeated alone.
 - Against the full run the model is 12% low in both modes, because the nodes were slower then: measured /
-  predicted has median 1.10-1.12 on DGX107, DGX109, DGX110 and 1.29-1.33 on DGX108 (`cm_nodes.csv`; 291 of
+  predicted has median 1.11-1.12 on DGX107, DGX109, DGX110 and 1.29-1.33 on DGX108 (`cm_nodes.csv`; 291 of
   the plans, timed again on 15 December on DGX109, took 6-9% less than in the full run on DGX107/109/110,
   and the full run on DGX108 took 28% more, see below). With one factor per node and mode, the error is 3%. That factor is fitted on the
   timings, so it shows where the error is, it isn't a prediction. The two-number model has the nodes' speed
@@ -210,7 +213,7 @@ time of the best plan - 1):
 |---|---|---|---|---|
 | V100 same session, dense | 45 | 0.96 / 0.21 / 0.21 | 71% / 22% / 27% | 0.5% / 7.4% / 6.5% |
 | V100 same session, hyperindex | 44 | 0.75 / 0.04 / 0.04 | 57% / 11% / 16% | 0.8% / 3.4% / 2.8% |
-| V100 full run, dense | 221 | 0.96 / 0.44 / 0.46 | 74% / 25% / 29% | 0.7% / 10.2% / 9.4% |
+| V100 full run, dense | 221 | 0.95 / 0.44 / 0.46 | 74% / 25% / 29% | 0.7% / 10.2% / 9.4% |
 | V100 full run, hyperindex | 142 | 0.82 / 0.20 / 0.21 | 61% / 15% / 18% | 0.9% / 7.1% / 6.1% |
 | CPU same session, dense | 47 | 0.80 / 0.73 / 0.73 | 51% / 30% / 30% | 4.9% / 5.9% / 5.9% |
 | CPU same session, hyperindex | 47 | 0.96 / 0.79 / 0.79 | 60% / 43% / 43% | 3.2% / 6.0% / 6.0% |
@@ -234,14 +237,14 @@ time of the best plan - 1):
   the model's gain is smaller.
 
 **What each part buys** (`cm_ablation.csv`, V100). Without the device times (host overheads only) the full
-run's dense Spearman falls from 0.96 to 0.61 and the regret rises from 0.7% to 83%. Without the slow-kernel
+run's dense Spearman falls from 0.95 to 0.61 and the regret rises from 0.7% to 83%. Without the slow-kernel
 term (fact 3): dense regret 0.7% to 0.8% on the full run and 0.5% to 1.0% in the same session, hyperindex
 0.8% to 2.2% in the same session. Without `after_blas` (fact 4): hyperindex same best plan 61% to 51% on the full run and 57% to 39% in
 the same session, regret 0.9% to 1.2% and 0.8% to 1.4%.
 
 **Transfer: what calibration buys.** The V100 calibration on the CPU plans predicts 10 times (dense) and 36
 times (hyperindex) too long and ranks worse than flops (Spearman 0.32 and -0.13). The CPU calibration on the
-V100 plans predicts 6 to 12 times too short and ranks at 0.43-0.64 (dense) and 0.11 (hyperindex), against 0.96
+V100 plans predicts 6 to 12 times too short and ranks at 0.43-0.64 (dense) and 0.11 (hyperindex), against 0.95-0.96
 and 0.75-0.82 with the V100's own. The routes differ between the libraries (`numpy.einsum` loops, `cupy.einsum`
 calls `matmul`) and so do the regimes: the V100 pays 40-130 microseconds per step whatever its size, the CPU 2-5
 microseconds and then per multiply-add.
