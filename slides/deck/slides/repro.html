@@ -1,6 +1,6 @@
 <!-- Reproduction results — phases 1–4b of src/README.md (deck slides 51–59; not in the proposal).
      rp1–rp4: phase 1 (the ranker on the authors' data); rp5–rp8: what phases 2–4b found about the release and its
-     labels; rp9: next steps.
+     labels; rp9: what the closed reproduction leaves open (the "beyond the paper" section, beyond.html, follows).
      Numbers: data/R1–R8.json, built by traces/fig_repro.py from results/*.csv and pyproject.toml.
      Findings and wording: src/notes/deviations.md, src/notes/release-issues.md. -->
 
@@ -332,16 +332,16 @@
 </section>
 
 <section id="rp9">
-  <div class="act-label">Reproduction · next</div>
-  <h2>Next: our own pipeline end to end, then the authors</h2>
-  <p class="small" style="margin: 0 0 0.5em">Each phase lands as its own pull request and ends with a check against the authors' numbers.</p>
+  <div class="act-label">Reproduction · closed, and what it leaves open</div>
+  <h2>The reproduction is closed: what it leaves open, and what replaces its last phase</h2>
+  <p class="small" style="margin: 0 0 0.5em">Each phase landed as its own pull request and ended with a check against the authors' numbers.</p>
   <ul class="rp-list" style="font-size: 0.68em">
     <li><b>Done:</b> the ranker on the authors' data; plans, features and the scaler; the seven generators; GPU timings with our CuPy executor and with the authors' stack; what the labels measure.
       <span class="rp-badge is-done">phases 0–4b</span></li>
-    <li class="fragment"><b>End to end</b> <span class="rp-badge is-planned">phase 5, planned</span>. Our circuits, plans, features and timings, then the ranker, reported next to the paper's tables.
-      Open: which timing the ranker learns from. GPU-work timings and the release's labels rank plans differently.</li>
+    <li class="fragment"><b>End to end, next to the paper's tables</b> <span class="rp-badge is-planned">phase 5, replaced</span>. The tables to match rest on labels that follow another stack's host overhead,
+      and GPU-work timings rank the plans differently. The next section asks two questions on our own timings instead: what choosing a plan is worth, and whether its seconds can be predicted.</li>
     <li class="fragment"><b>Random circuits</b> <span class="rp-badge is-planned">open</span>. The hyperindex form of the <span data-bind="R5:rqc_circuits"></span> RQC circuits depends on a random draw of single-qubit gates.
-      Our draws weren't seeded and the release doesn't show its seed: fix and record one for phase 5, and ask the authors for theirs.</li>
+      Our draws weren't seeded and the release doesn't show its seed: fix and record one in the open benchmark, and ask the authors for theirs.</li>
     <li class="fragment"><b>Review, then the authors</b> <span class="rp-badge is-planned">open</span>. The list of differences and these slides are reviewed first; only then are the authors contacted, with the list.</li>
     <li class="fragment"><b>Slides on <code data-bind="R1:package"></code></b> <span class="rp-badge is-planned">phase 6</span>. These slides' traces import the package; every test still passes and the data files don't change.</li>
   </ul>
@@ -350,9 +350,11 @@
     (sensitivity to round count, fold assignment and sample size), and how much of the gap to the published rows that explains.
   </div>
   <aside class="notes">
-    Phases from src/README.md (agreed 2026-11-05). Phases 0–4b are merged; phase 4b's write-up is in src/notes/deviations.md and the list of
-    differences in src/notes/release-issues.md. Phase 5 needs a decision on which timing the ranker is trained on (our GPU-work timings, the
-    release's labels, or both, each reported as what it is); the slide leaves it open. The RQC question: qctn.builders.rqc draws each single-qubit gate (T, √X, √Y) with an unseeded generator, so the
+    Phases from src/README.md (agreed 2026-11-05). Phases 0–4b are merged and the reproduction was closed there (2026-12-15); phase 4b's write-up
+    is in src/notes/deviations.md and the list of differences in src/notes/release-issues.md. Phase 5 as planned would have trained a ranker on
+    timings and reported it next to Tables 6–11; with labels that track host overhead of the authors' stack, matching those tables no longer
+    says which plan is fastest on our machine. The work that took its place is the next section (beyond the paper): a ranker trained on our own
+    timings appears there as one of the selection strategies. The RQC question: qctn.builders.rqc draws each single-qubit gate (T, √X, √Y) with an unseeded generator, so the
     hyperindex groups (T is diagonal, the others are not) change from build to build; the release's draws come from QXZoo's create_RQC with
     Julia's MersenneTwister and an unknown seed. Dense mode doesn't depend on the draw. The Ampere (RTX A6000) results can only be quoted,
     as there is no A6000 here. The precision question is deliberately left open in this talk.

@@ -31,7 +31,7 @@ def test_F03_ring_table():                    # deck slides 1, 3, 6
     assert d["total_cost"] == 22 and d["width"] == 2 and d["peak_size"] == 4
 
 
-def test_F04_ring_trees():                    # deck slides 2, 14, 60, 62
+def test_F04_ring_trees():                    # deck slides 2, 14, 68, 70
     d = load("F04")
     assert d["trees"]["good"]["max_rank"] == 2 and d["trees"]["bad"]["max_rank"] == 4
     assert d["trees"]["good"]["cost"] == 20 and d["trees"]["bad"]["cost"] == 48
@@ -109,18 +109,23 @@ def _deck_ranges():
     return out
 
 
-ACT_FILES = {"I": "act1", "II": "act2", "III": "act3", "DD1": "dd1", "DD2": "dd2", "DD3": "dd3", "DD4": "dd4",
-             "IV": "act4", "V": "act5"}
+ACT_FILES = {"I": ["act1"], "II": ["act2"], "III": ["act3"], "DD1": ["dd1"], "DD2": ["dd2"], "DD3": ["dd3"], "DD4": ["dd4"],
+             "IV": ["act4"], "R": ["repro", "beyond"], "V": ["act5"]}
 
 
-def test_F00_arc():                            # deck slides 8, 60
+def test_F00_arc():                            # deck slides 8, 68
     d = load("F00")
-    assert d["total_slides"] == 53 and [a["slides"] for a in d["acts"]] == [8, 8, 6, 6, 9, 4, 3, 6, 3]
-    assert d["total_minutes"] == 62
-    # the ranges printed in the arc are the deck's own numbers; the reproduction section (51–59) has no box
+    assert [a["slides"] for a in d["acts"]] == [8, 8, 6, 6, 9, 4, 3, 6, 17, 3]
+    # the ranges printed in the arc are the deck's own numbers; box R is the reproduction and the "beyond the paper" sections
     deck = _deck_ranges()
-    assert {a["id"]: (a["first"], a["last"]) for a in d["acts"]} == {k: deck[f] for k, f in ACT_FILES.items()}
-    assert deck["repro"] == (51, 59) and deck["act5"] == (60, 62) and deck["backup"] == (63, 68)
+    assert {a["id"]: (a["first"], a["last"]) for a in d["acts"]} == {k: (deck[f[0]][0], deck[f[-1]][1]) for k, f in ACT_FILES.items()}
+    assert deck["repro"] == (51, 59) and deck["beyond"] == (60, 67) and deck["act5"] == (68, 70) and deck["backup"] == (71, 76)
+    assert d["total_slides"] == 70 == deck["act5"][1]                # every slide before the backups is in one box
+    # minutes: the acts and deep dives as in the proposal; box R has none yet and shows its slide range alone
+    by = {a["id"]: a for a in d["acts"]}
+    assert d["total_minutes"] == 62 and by["R"]["minutes"] is None and by["R"]["meta"] == "slides 51–67"
+    assert by["V"]["meta"] == "slides 68–70 · 4 min" and by["R"]["label"] == "REPRODUCTION" and by["DD2"]["label"] == "DEEP DIVE 2"
+    assert [a["group"] for a in d["acts"]] == [1, 2, 3, 4, 4, 4, 4, 5, 6, 7]
 
 
 def test_slide_numbers_in_comments_and_readme():
@@ -133,6 +138,8 @@ def test_slide_numbers_in_comments_and_readme():
     a, b = _deck_ranges()["repro"]
     assert f"reproduction section follows (deck slides {a}–{b})" in (root / "deck" / "slides" / "act4.html").read_text()
     assert f"reproduction section (deck slides {a}–{b}): traces R1–R8" in (root / "README.md").read_text()
+    a, b = _deck_ranges()["beyond"]
+    assert f'"beyond the paper" section (deck slides {a}–{b}): traces X1–X6' in (root / "README.md").read_text()
 
 
 def test_carving_width_dp_matches_enumeration():
@@ -527,3 +534,114 @@ def test_R8_identical_plans():                  # deck slide 58
     assert r["qasm_mean_txt"] == load("R6")["ceiling"]["mean_txt"]         # the dashed line on deck slide 56
     ex = d["example"]["rows"]
     assert [e["label_txt"] for e in ex] == ["1.00", "0.60", "0.83"] and [e["qxtns_s_txt"] for e in ex] == ["9.76", "9.85", "9.87"]
+
+
+# ---- beyond the paper (deck slides 60–67): src/notes/ext-full-process.md, ext-cost-model.md ----
+
+def test_X1_whole_process_costs():              # deck slides 60, 61
+    d = load("X1")
+    assert (d["circuits"], d["plans"], d["all_seven_circuits"]) == (224, 1438, 153)
+    assert (d["seq"]["median_txt"], d["par"]["median_txt"], d["t_mf"]["median_txt"]) == ("32.9", "10.2", "0.114")
+    g = d["generators"]
+    assert [x["key"] for x in g] == ["mf", "minfill_mrs", "minfillbg_mrs", "gn", "fc", "jdrasil", "tamaki"]
+    assert [x["median_txt"] for x in g] == ["0.07", "0.11", "0.42", "2.07", "10.04", "10.15", "10.21"]   # half up, as in the notes
+    assert d["limit_s"] == 10 and d["at_limit"] == ["FlowCutter", "Jdrasil", "Tamaki"]
+    # the bar adds the generators' medians; the figure at its end is the median circuit's total: they differ by under 0.3 s
+    assert abs(sum(x["median_s"] for x in g) - d["seq"]["median_s"]) < 0.3
+    o = d["oracle"]
+    assert (o["saving_median_ms_txt"], o["saving_p90_ms_txt"], o["saving_max_ms_txt"]) == ("6.2", "140", "915")
+    assert (o["rel_median_pct_txt"], o["total_pct_txt"], o["within_noise_pct_txt"]) == ("5.2", "21.8", "43")
+    assert d["select_ms_txt"] == "8" and d["contractions_per_planning_txt"] == "290"
+    assert abs(d["seq"]["median_s"] / d["t_mf"]["median_s"] - 290) < 5
+    assert d["seq"]["median_s"] / d["oracle"]["saving_median_s"] > 5000      # why one circuit needs thousands of repeats
+
+
+def test_X2_break_even():                       # deck slide 62
+    d = load("X2")
+    k = d["by_key"]
+    assert [r["nstar_txt"] for r in d["rows"]] == ["782", "844", "1,012", "1,194", "1,292", "24", "76", "264"]
+    seven = [r["nstar_total"] for r in d["rows"] if r["group"] == "seven"]
+    assert seven == sorted(seven) and d["release_txt"] == "1,194–1,292"       # perfect pick < our ranker < flops < the release's models
+    assert (d["within_small"], d["small_n"], d["circuits"]) == (0, 10, 224)   # no circuit breaks even within 10 repeats
+    assert d["quickest"] == {"circuit": "RQC_3_7_46", "nstar_txt": "39", "t_mf_txt": "1.04", "t_best_txt": "0.12"}
+    assert d["large_n"] == 1000 and (k["oracle"]["share_large_pct_txt"], k["ranker_ours_ndcg"]["share_large_pct_txt"]) == ("24", "18")
+    assert (d["oracle"]["time_ratio_n1_txt"], d["oracle"]["nstar_median_txt"], d["ranker"]["nstar_median_txt"]) == ("86", "7,532", "10,635")
+    assert d["pair_overhead_txt"] == "0.1–2" and k["pair_minfill_mrs_oracle"]["never_pct_txt"] == "50"
+    assert d["whatif"] == {"scenarios": 5, "nstar_txt": "179–308", "overhead_txt": "2–10"}   # modelled, not measured
+
+
+def test_X3_saving_against_size():              # deck slide 63
+    d = load("X3")
+    assert d["circuits"] == 224 == len(d["points"]) == sum(b["circuits"] for b in d["bins"])
+    assert [b["label"] for b in d["bins"]] == ["< 2^30", "2^30–2^33", "2^33–2^36", "2^36–2^39", "> 2^39"]
+    assert [(b["lo"], b["hi"]) for b in d["bins"]] == [(None, 30), (30, 33), (33, 36), (36, 39), (39, None)]
+    assert [b["circuits"] for b in d["bins"]] == [141, 28, 31, 21, 3]
+    assert [b["rel_median_txt"] for b in d["bins"]] == ["3.2", "14.2", "24.0", "57.9", "87.9"]
+    assert [b["nstar_median_txt"] for b in d["bins"]] == ["15,919", "2,436", "1,116", "287", "51"]
+    for b in d["bins"]:                           # the bins' medians and counts follow from the plotted points
+        ys = [y for x, y in d["points"] if (b["lo"] is None or x >= b["lo"]) and (b["hi"] is None or x < b["hi"])]
+        assert len(ys) == b["circuits"] and abs(statistics.median(ys) - b["rel_median"]) < 1e-3
+    assert all(0 <= y < 1 for _, y in d["points"]) and d["largest_log2_txt"] == "40.2"
+    n = d["noise"]
+    assert (n["equal_plans_pct_txt"], n["floor_pct_txt"], n["unclear_pct_txt"]) == ("1.6", "2", "4")
+    assert float(n["equal_plans_pct_txt"]) / 100 < n["floor"] < n["unclear"]
+    assert d["spearman"] == {"flops_txt": "0.53", "tensors_txt": "0.12"}
+    assert d["big"] == {"from_log2": 36, "circuits": 24, "rel_txt": "58–88"} and d["arith_over_10_circuits"] == 39
+
+
+def test_X4_pipeline_and_calibration():         # deck slide 64
+    from traces.fig_beyond import TOY_H, TOY_W, pipeline
+    d = load("X4")
+    toy = d["toy"]
+    assert (toy["host_end"], toy["pipeline"], toy["additive"]) == (18, 28, 41)
+    # the recursion F_k = max(F_{k-1}, H_k) + w_k equals its closed form max_k (H_k + w_k + ... + w_n)
+    closed = max(sum(TOY_H[:k + 1]) + sum(TOY_W[k:]) for k in range(len(TOY_H)))
+    assert toy["pipeline"] == closed and max(sum(TOY_H), sum(TOY_W)) <= toy["pipeline"] <= toy["additive"]
+    assert pipeline(TOY_H, [0] * len(TOY_H))[-1]["device"][1] == sum(TOY_H)      # a CPU backend: the sum of the steps
+    assert [s["waits"] for s in toy["steps"]] == [False, False, False, True, True, True]
+    c = d["calibration"]
+    assert (c["seconds_txt"], c["steps"], c["quick_seconds_txt"], c["quick_steps"], c["quick_vs_full_pct_txt"]) == ("146", 945, "26", 347, "0.4–1.0")
+    assert d["terms"] == 38 and (d["additive"]["dense"]["pct_txt"], d["additive"]["hyper"]["pct_txt"]) == ("6", "4")
+    assert d["env"]["cupy"] == "14.2.0" and "V100" in d["env"]["device"]
+
+
+def test_X5_predicted_against_measured():       # deck slide 65
+    d = load("X5")
+    p = d["panels"]
+    assert (p["dense"]["plans"], p["hyper"]["plans"]) == (302, 307) == (len(p["dense"]["points"]), len(p["hyper"]["points"]))
+    assert (p["dense"]["median_txt"], p["hyper"]["median_txt"]) == ("3.7", "4.0")
+    assert (p["dense"]["bias_txt"], p["hyper"]["bias_txt"]) == ("−3.6", "−4.0")
+    assert (p["dense"]["within_10_txt"], p["hyper"]["within_10_txt"], d["within_pct"]) == ("99", "99", 10)
+    for q in p.values():                          # the plotted points give the quoted errors
+        err = [abs(pred / meas - 1) for meas, pred in q["points"]]
+        assert abs(100 * statistics.median(err) - float(q["median_txt"])) < 0.1
+        assert abs(100 * statistics.mean(e <= 0.10 for e in err) - float(q["within_10_txt"])) < 1
+        assert all(d["axis"]["lo"] <= v <= d["axis"]["hi"] for pt in q["points"] for v in pt)
+    assert (p["dense"]["full"]["median_txt"], p["hyper"]["full"]["median_txt"]) == ("11.7", "11.8")
+    assert (p["dense"]["full"]["scaled_txt"], p["hyper"]["full"]["scaled_txt"]) == ("3.2", "2.8")
+    assert (p["dense"]["full"]["plans"], p["hyper"]["full"]["plans"]) == (1503, 1009)
+    # the full run's nodes; 1.105 formats as 1.11 (ext-cost-model.md writes 1.10–1.12 and "10–33% slower")
+    assert d["slow_node"] == "DGX108" and d["rest_nodes"] == ["DGX107", "DGX109", "DGX110"]
+    assert (d["rest_txt"], d["slow_txt"], d["slower_pct_txt"]) == ("1.11–1.12", "1.29–1.33", "11–33")
+
+
+def test_X6_ranking_and_limits():               # deck slide 66
+    d = load("X6")
+    r = d["ranking"]
+    cell = lambda s, m, who: (r[s][m][who]["spearman_txt"], r[s][m][who]["best_txt"], r[s][m][who]["regret_txt"])
+    # 0.95: the median is 0.95499 (ext-cost-model.md prints 0.96)
+    assert (cell("v100_full", "dense", "model"), cell("v100_full", "dense", "flops")) == (("0.95", "74", "0.7"), ("0.44", "25", "10.2"))
+    assert (cell("v100_full", "hyper", "model"), cell("v100_full", "hyper", "flops")) == (("0.82", "61", "0.9"), ("0.20", "15", "7.1"))
+    assert (cell("v100_same", "dense", "model"), cell("v100_same", "dense", "flops")) == (("0.96", "71", "0.5"), ("0.21", "22", "7.4"))
+    assert (cell("v100_same", "hyper", "model"), cell("v100_same", "hyper", "flops")) == (("0.75", "57", "0.8"), ("0.04", "11", "3.4"))
+    assert [r[s][m]["model"]["circuits"] for s in ("v100_full", "v100_same") for m in ("dense", "hyper")] == [221, 142, 45, 44]
+    for s in r.values():                          # the slide's title: the model is ahead on every measure in every row
+        for m in s.values():
+            assert m["model"]["spearman"] > m["flops"]["spearman"]
+            assert float(m["model"]["best_txt"]) > float(m["flops"]["best_txt"]) and float(m["model"]["regret_txt"]) < float(m["flops"]["regret_txt"])
+    assert (r["v100_full"]["dense"]["model"]["spread_txt"], r["v100_full"]["hyper"]["model"]["spread_txt"]) == ("34", "13")
+    assert (d["ceiling"]["dense"]["best_txt"], d["ceiling"]["hyper"]["best_txt"]) == ("95", "91")
+    assert d["transfer"] == {"short_txt": "6–12", "long_txt": "10 and 36", "all_txt": "6–36"}
+    assert (d["cpu"]["dense"]["median_txt"], d["cpu"]["dense"]["bias_txt"], d["cpu"]["hyper"]["median_txt"]) == ("17.4", "−17.4", "7.7")
+    # slow kernels: the committed prices give 35–64 times (ext-cost-model.md describes the effect as about 50 times)
+    assert d["slow_kernel"] == {"axes": [18, 20], "ratio_txt": "35–64", "cupy": "14.2.0", "device": "V100"}

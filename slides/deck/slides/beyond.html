@@ -1,0 +1,323 @@
+<!-- Beyond the paper — what choosing a plan is worth, and predicting a plan's seconds (deck slides 60–67; not in the proposal).
+     bx1: the two questions and where the section goes; bx2–bx4: the whole process against plain MinFill;
+     bx5–bx7: a calibrated cost function; bx8: next. Later results (open benchmark, larger circuits, a learned model on
+     the cost model's errors) get their slides before bx8 when they land; until then bx1 and bx8 only name them.
+     Numbers: data/X1–X6.json, built by traces/fig_beyond.py from results/fp_*.csv and results/cm_*.
+     Findings and wording: src/notes/ext-full-process.md, src/notes/ext-cost-model.md. -->
+
+<section id="bx1">
+  <div class="act-label">Beyond the paper · two questions</div>
+  <h2>Beyond the paper: is choosing a plan worth its cost, and can we know the time beforehand?</h2>
+  <div class="cols c-wide-left">
+    <ul class="rp-list">
+      <li><b>Why go on.</b> The release's speedups follow host-side overhead of the authors' stack, so they can't tell us which plan is fastest here.
+        From this slide on every time is one we measured: our CuPy executor on a V100, <span data-bind="X1:plans" data-fmt="int"></span> plans of
+        <span data-bind="X1:circuits"></span> circuits in hyperindex form.</li>
+      <li><b>The whole process.</b> A plan is chosen before contracting, and choosing costs planning time. Count everything: generate the candidates,
+        pick one, contract it \(N\) times, against contracting the MinFill plan \(N\) times.</li>
+      <li><b>Seconds, beforehand.</b> Predict how long a plan will run on the machine at hand, from the plan and a short calibration of that machine.</li>
+    </ul>
+    <table class="tbl" style="font-size: 0.56em; width: 100%">
+      <tr><th>in this section</th><th>status</th></tr>
+      <tr><td>The whole process against plain MinFill</td><td><span class="rp-badge is-done">next three slides</span></td></tr>
+      <tr><td>A cost function in seconds, calibrated per machine</td><td><span class="rp-badge is-done">the three after</span></td></tr>
+      <tr><td>An open benchmark: our own plans timed, seeded circuits, measured noise</td><td><span class="rp-badge is-planned">planned</span></td></tr>
+      <tr><td>Larger circuits, where the arithmetic dominates</td><td><span class="rp-badge is-planned">planned</span></td></tr>
+      <tr><td>A learned model on the cost function's errors</td><td><span class="rp-badge is-planned">planned</span></td></tr>
+    </table>
+  </div>
+  <div class="fragment math-anchor" style="font-size: 0.66em">
+    None of this is in the paper. Its seven generators stay the candidates; a search such as cotengra's would enter only as a labelled extension.
+  </div>
+  <aside class="notes">
+    Sources: src/notes/ext-full-process.md and src/notes/ext-cost-model.md; data/X1.json for the counts (results/fp_plans.csv, hyperindex mode: the
+    timed plans of the seven generators on the circuits whose MinFill plan was timed, on the MinFill plan's network).
+    The reproduction's finding is release-issues.md entry 3 (deck slide 56). The two results here use only our own timings: the Phase 4 full run
+    (CuPy on V100-SXM2-16GB, complex64, 1 warm-up + 50 runs, the mean) and a new calibration session for the cost function.
+    The three planned rows have no slides yet; they are named so the audience knows what the two results don't cover.
+  </aside>
+</section>
+
+<section id="bx2">
+  <div class="act-label">Beyond the paper · the whole process</div>
+  <h2>The whole process: <span data-bind="X1:seq.median_txt"></span> s of planning before a <span data-bind="X1:t_mf.median_txt"></span> s contraction</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="budget" data-trace="X1"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>Planning.</b> The seven generators take <span data-bind="X1:seq.median_txt"></span> s per circuit at the median, one after another
+          (<span data-bind="X1:par.median_txt"></span> s side by side). <span data-bind="X1:at_limit" data-fmt="list"></span> run to their
+          <span data-bind="X1:limit_s"></span> s limit.</li>
+        <li><b>Contracting.</b> One contraction of the MinFill plan takes <span data-bind="X1:t_mf.median_txt"></span> s:
+          planning costs as much as about <span data-bind="X1:contractions_per_planning_txt"></span> contractions.</li>
+        <li><b>What a choice can save.</b> The best of seven saves <span data-bind="X1:oracle.saving_median_ms_txt"></span> ms per contraction at the median
+          (<span data-bind="X1:oracle.rel_median_pct_txt"></span>% of MinFill's time), <span data-bind="X1:oracle.saving_p90_ms_txt"></span> ms at the 90th percentile,
+          <span data-bind="X1:oracle.saving_max_ms_txt"></span> ms at most. Over the whole benchmark: <span data-bind="X1:oracle.total_pct_txt"></span>% of the contraction time.</li>
+        <li><b>Selecting is cheap.</b> Features and one model call for seven plans cost about <span data-bind="X1:select_ms_txt"></span> ms. Generating the candidates is what costs.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        <b>Limits.</b> Planning was timed on a shared login node, contraction on V100 nodes. The Jdrasil and Tamaki plans that were timed are the release's;
+        our generators don't reproduce them. One GPU type, one executor.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X1.json from results/fp_overheads.csv (planning seconds of our generators per circuit, 224 hyperindex circuits, single runs on the login
+    node with the notebooks' 10 s limits), fp_picks.csv (t_mf: mean GPU time of the MinFill plan, median over circuits) and fp_summary.csv (strategy
+    oracle: the fastest of a circuit's timed candidates).
+    The bar's segments are each generator's own median; the figure at its end is the median over circuits of the seven added up, which is what a
+    circuit pays. Girvan–Newman has no limit: 2 s at the median, 28 s at the 90th percentile, 121 s at most.
+    The mean saving (52 ms) is carried by few circuits: the 20 with the largest savings hold 69% of the total (ext-full-process.md). On 43% of the
+    circuits the best plan is within 4% of MinFill, which is not clear of the noise (two slides on).
+    Left out of every strategy alike: building the network, moving the leaves to the GPU, the warm-up run.
+  </aside>
+</section>
+
+<section id="bx3">
+  <div class="act-label">Beyond the paper · break-even</div>
+  <h2>Break-even: choosing among seven pays after hundreds of contractions of the same network</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="breakeven" data-trace="X2"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>The benchmark as one job</b> (every circuit contracted \(N\) times): level with MinFill alone at
+          \(N =\) <span data-bind="X2:by_key.oracle.nstar_txt"></span> with a perfect pick,
+          <span data-bind="X2:by_key.ranker_ours_ndcg.nstar_txt"></span> with a ranker trained on our own timings,
+          <span data-bind="X2:by_key.flops.nstar_txt"></span> by flop count, <span data-bind="X2:release_txt"></span> with the release's stored models.</li>
+        <li><b>Circuit by circuit:</b> <span data-bind="X2:within_small"></span> of <span data-bind="X2:circuits"></span> break even within
+          <span data-bind="X2:small_n"></span> repeats. The quickest, <span data-bind="X2:quickest.circuit"></span>, needs <span data-bind="X2:quickest.nstar_txt"></span>
+          (MinFill <span data-bind="X2:quickest.t_mf_txt"></span> s, best plan <span data-bind="X2:quickest.t_best_txt"></span> s).
+          By \(N =\) <span data-bind="X2:large_n" data-fmt="int"></span>: <span data-bind="X2:by_key.oracle.share_large_pct_txt"></span>% of the circuits with a perfect pick,
+          <span data-bind="X2:by_key.ranker_ours_ndcg.share_large_pct_txt"></span>% with our ranker.</li>
+        <li><b>A single contraction</b> through the pipeline takes <span data-bind="X2:oracle.time_ratio_n1_txt"></span>× as long as MinFill alone.</li>
+        <li><b>One fast extra generator</b> costs <span data-bind="X2:pair_overhead_txt"></span> s and breaks even sooner, with a lower ceiling:
+          with MinFill-MRS as the second plan, <span data-bind="X2:by_key.pair_minfill_mrs_oracle.never_pct_txt"></span>% of the circuits gain nothing.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        <b>Not measured:</b> shorter limits and planning side by side. The model gives <span data-bind="X2:whatif.nstar_txt"></span> repeats for the benchmark
+        over <span data-bind="X2:whatif.scenarios"></span> such scenarios, assuming a solver stopped earlier finds a plan as fast. No plan from a shorter run was timed.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X2.json from results/fp_breakeven.csv (hyperindex, measured planning times with 10 s limits, generators one after another) and fp_picks.csv.
+    N* = (fixed cost of the strategy − MinFill's) / (seconds saved per contraction); for the benchmark, summed overhead over summed saving.
+    The selector is not the bottleneck: a ranker trained on the target machine's timings (grouped 5-fold cross-validation by circuit, every circuit
+    scored by a model that saw none of its plans) is within 4 ms of the perfect pick in the mean. The release's stored models were fitted on the
+    release's labels, which track another stack's host overhead; here they pick worse than the flop count and better than chance.
+    The median circuit needs far more than the benchmark: 7,532 repeats with a perfect pick, 10,635 with our ranker, because the median saving is 6 ms.
+    Cheap pairs, perfect pick of the two: the pair's ceiling is lower (the benchmark's contraction time falls by 7–14%, against 20–22% for all seven).
+    Say it plainly: on these circuits choosing among seven plans doesn't pay for one contraction or for tens. It is a finding about where the
+    technique applies, and the next slide shows where it starts to.
+  </aside>
+</section>
+
+<section id="bx4">
+  <div class="act-label">Beyond the paper · where it pays</div>
+  <h2>The saving follows the arithmetic: <span data-bind="X3:bins.0.rel_median_txt"></span>% for the smallest plans, <span data-bind="X3:big.rel_txt"></span>% for the largest</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="sizetrend" data-trace="X3"></div>
+    <div>
+      <table class="tbl" style="font-size: 0.5em; width: 100%">
+        <tr><th>flops of the MinFill plan</th><th class="r">circuits</th><th class="r">saving, median</th><th class="r">break-even, median</th></tr>
+        <tr><td>below 2<sup data-bind="X3:bins.0.hi"></sup></td><td class="r" data-bind="X3:bins.0.circuits"></td><td class="r"><span data-bind="X3:bins.0.rel_median_txt"></span>%</td><td class="r" data-bind="X3:bins.0.nstar_median_txt"></td></tr>
+        <tr><td>2<sup data-bind="X3:bins.1.lo"></sup> to 2<sup data-bind="X3:bins.1.hi"></sup></td><td class="r" data-bind="X3:bins.1.circuits"></td><td class="r"><span data-bind="X3:bins.1.rel_median_txt"></span>%</td><td class="r" data-bind="X3:bins.1.nstar_median_txt"></td></tr>
+        <tr><td>2<sup data-bind="X3:bins.2.lo"></sup> to 2<sup data-bind="X3:bins.2.hi"></sup></td><td class="r" data-bind="X3:bins.2.circuits"></td><td class="r"><span data-bind="X3:bins.2.rel_median_txt"></span>%</td><td class="r" data-bind="X3:bins.2.nstar_median_txt"></td></tr>
+        <tr><td>2<sup data-bind="X3:bins.3.lo"></sup> to 2<sup data-bind="X3:bins.3.hi"></sup></td><td class="r" data-bind="X3:bins.3.circuits"></td><td class="r"><span data-bind="X3:bins.3.rel_median_txt"></span>%</td><td class="r" data-bind="X3:bins.3.nstar_median_txt"></td></tr>
+        <tr><td>above 2<sup data-bind="X3:bins.4.lo"></sup></td><td class="r" data-bind="X3:bins.4.circuits"></td><td class="r"><span data-bind="X3:bins.4.rel_median_txt"></span>%</td><td class="r" data-bind="X3:bins.4.nstar_median_txt"></td></tr>
+      </table>
+      <ul class="rp-facts" style="margin-top: 0.8em">
+        <li><b>Noise.</b> A best-of-seven saving under <span data-bind="X3:noise.floor_pct_txt"></span>% is what noise alone gives
+          (<span data-bind="X3:noise.equal_plans_pct_txt"></span>% expected if all seven plans were equally fast: the grey band).
+          Under <span data-bind="X3:noise.unclear_pct_txt"></span>% it isn't established.</li>
+        <li><b>Flops, not tensors.</b> The relative saving goes with the flops of the MinFill plan (Spearman <span data-bind="X3:spearman.flops_txt"></span>),
+          hardly with the number of tensors (<span data-bind="X3:spearman.tensors_txt"></span>).</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        On the release's circuits, choosing among seven plans doesn't pay unless a network is contracted hundreds of times.
+        It starts to pay where the arithmetic dominates: <span data-bind="X3:big.circuits"></span> circuits from 2<sup data-bind="X3:big.from_log2"></sup> flops up,
+        the upper end of what was timed. Larger circuits are the next run, not this one.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X3.json: one dot per circuit, x = log2 flops of its MinFill plan in hyperindex form (results/fp_plans.csv), y = 1 − t_best / t_mf
+    (fp_picks.csv, strategy oracle). Orange bars: the median of each bin of results/fp_size.csv; break-even is the bin's median N* with the measured
+    planning (10 s limits, one after another). Grey band: 0 to 2%, results/fp_noise.csv.
+    Noise: within one session a plan's mean is precise to 0.2%; two plans of one circuit differ by 1.3–1.7% for reasons other than the plan, and
+    identical plans by up to 3.5%. So below 2% a best-of-seven saving is what noise alone produces, and below 4% it is not established.
+    Size alone doesn't do it: of the seven circuits whose MinFill contraction takes over 1 s, five save 1.4% or less (Grover, pricing call:
+    thousands of steps, few flops) and two save 87–88% (QFT_29, RQC_3_7_46).
+    Where the pipeline could pay at N = 1 is an extrapolation in the notes, not a measurement: MinFill plans of about 2^43 to 2^46 flops
+    (a contraction of tens of seconds); for N = 10, 2^39.5 to 2^42.5. The largest plan timed here is 2^40.2. On a 16 GB card that range needs slicing.
+    The message, stated plainly: this is a finding about where plan selection applies, not a failure of the ranker.
+  </aside>
+</section>
+
+<section id="bx5">
+  <div class="act-label">Beyond the paper · a cost function</div>
+  <h2>A cost function in seconds: describe the steps once, calibrate each machine</h2>
+  <div class="cols" style="gap: 32px">
+    <div>
+      <ul class="rp-list" style="font-size: 0.58em">
+        <li><b>A step</b> is one pairwise contraction as the executor issues it: the call, the axes of both operands and of the result, and the order
+          in which they lie in memory. Nothing in it depends on the machine.</li>
+        <li><b>A price list</b> comes from a calibration on the target machine: <span data-bind="X4:calibration.seconds_txt"></span> s on a V100
+          for <span data-bind="X4:calibration.steps"></span> synthetic steps, with no circuit and no plan; it prices <span data-bind="X4:terms"></span> terms
+          (per call, per axis, per element copied, per multiply-add). A quick version takes <span data-bind="X4:calibration.quick_seconds_txt"></span> s
+          and predicts within <span data-bind="X4:calibration.quick_vs_full_pct_txt"></span>% of the full one.</li>
+        <li><b>A step's time</b> has two parts: the host time \(h\), until the call returns, and the device time \(w\), how long the GPU is busy with
+          what the call issued.</li>
+        <li><b>A plan's time</b> on a GPU isn't the sum over its steps: the host goes on issuing while the device computes.
+          The plain sum of the model's step times is <span data-bind="X4:additive.dense.pct_txt"></span>% (dense) and
+          <span data-bind="X4:additive.hyper.pct_txt"></span>% (hyperindex) above its own prediction, at the median.</li>
+      </ul>
+    </div>
+    <div>
+      <div data-fig="pipeline" data-trace="X4"></div>
+      <div class="bx-note">In this picture the host is done at <span data-bind="X4:toy.host_end"></span> and the device at
+        <span data-bind="X4:toy.pipeline"></span>, which is the prediction; the plain sum of all host and device times is <span data-bind="X4:toy.additive"></span>.</div>
+    </div>
+  </div>
+  <div class="fragment math-anchor" style="font-size: 0.66em">
+    With \(H_k = h_1 + \dots + h_k\), the device finishes step \(k\) at
+    \[ F_k = \max(F_{k-1},\, H_k) + w_k, \qquad \text{prediction} = F_n = \max_k \big( H_k + w_k + \dots + w_n \big). \]
+    On a CPU backend \(w = 0\) and the prediction is the sum of the steps' times.
+  </div>
+  <aside class="notes">
+    data/X4.json. The timeline is an illustration: six steps with host times 3 and device times 2, 2, 8, 7, 2, 2 in arbitrary units, run through the
+    recursion in traces/fig_beyond.py (pipeline), which is the one in src/notes/ext-cost-model.md, "A plan's time". The code is qctn.cost (not
+    imported by the slides).
+    Calibration: results/cm_calibrations.csv, calibration v100_a (Slurm job 256786, Tesla V100-SXM2-16GB, CuPy 14.2.0); quick against full on the
+    same-session plans. Terms: results/cm_terms.csv.
+    The comparison on the slide is between two predictions (cm_add / cm in results/cm_predictions.csv, median over the same-session plans): it says how
+    much the overlap matters for these plans, not how accurate either is.
+    Measured, from the notes only (per-step profile of 291 plans of 21 circuits, Slurm job 256726, a device synchronisation after every step): the
+    recursion applied to the measured h and w gives the end-to-end time to +1% (hyperindex) and +3% (dense) at the median, the plain sum of the
+    synchronised step times is 6% and 12% too high. Those figures aren't in results/ yet, so they aren't on the slide.
+    What the libraries do that the model has to know (ext-cost-model.md, facts 1–5): einsum results aren't C-contiguous, so the model tracks every
+    intermediate's memory order; whether an operand is copied depends on its axis groups; CuPy's element-wise kernels have a slow mode;
+    after a cuBLAS call the next element-wise kernel takes longer to issue; numpy.einsum has three speeds.
+  </aside>
+</section>
+
+<section id="bx6">
+  <div class="act-label">Beyond the paper · accuracy</div>
+  <h2>Predicted against measured: <span data-bind="X5:panels.dense.median_txt"></span>% and <span data-bind="X5:panels.hyper.median_txt"></span>% median error in the calibration's own session</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="predscatter" data-trace="X5"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>Same session</b> (calibrate, then time, in one job on one GPU): median error <span data-bind="X5:panels.dense.median_txt"></span>% dense,
+          <span data-bind="X5:panels.hyper.median_txt"></span>% hyperindex; <span data-bind="X5:panels.dense.within_10_txt"></span>% of the plans
+          within <span data-bind="X5:within_pct"></span>%.</li>
+        <li><b>One sign.</b> The predictions lie below the measurements (median <span data-bind="X5:panels.dense.bias_txt"></span>% and
+          <span data-bind="X5:panels.hyper.bias_txt"></span>%): a step inside a plan takes a little longer than the same step repeated alone. Not modelled.</li>
+        <li><b>Another session.</b> Against the full run of a month earlier the model is <span data-bind="X5:panels.dense.full.median_txt"></span>% and
+          <span data-bind="X5:panels.hyper.full.median_txt"></span>% low. Those nodes ran <span data-bind="X5:slower_pct_txt"></span>% slower that day:
+          measured over predicted is <span data-bind="X5:rest_txt"></span> on <span data-bind="X5:rest_nodes" data-fmt="list"></span> and
+          <span data-bind="X5:slow_txt"></span> on <span data-bind="X5:slow_node"></span>.</li>
+        <li><b>A shift per node.</b> With one fitted factor per node and mode the error is <span data-bind="X5:panels.dense.full.scaled_txt"></span>% and
+          <span data-bind="X5:panels.hyper.full.scaled_txt"></span>%. That locates the error; it isn't a prediction.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        A calibration predicts the level of its own session. Another day's level moves with the node, by a common factor,
+        so the order of a circuit's plans carries over (next slide).
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X5.json from results/cm_predictions.csv (set v100_same: 45 circuits of all 14 families, timed right after calibration v100_a in the same
+    job on the same GPU, Slurm job 256786), cm_accuracy.csv and cm_nodes.csv. Error = |predicted / measured − 1| per plan; measured = mean of the
+    repeats (1 warm-up + 50 runs, or fewer once a plan has run 1.5 s). Dashed lines: ±10%.
+    The full run (Phase 4, four nodes, a month earlier): 1503 dense and 1009 hyperindex plans; the 614 hyperindex RQC plans are left out because that
+    run didn't record the gate draw. 291 of its plans, timed again on 15 December on one node, took 6–9% less than in the full run on three of the
+    nodes, and the fourth node's full-run times were 28% above (ext-cost-model.md). Host-bound timings move 5–30% with the node and the session.
+    For comparison, a two-number model (a + b·steps + c·flops) fitted on the same timings has 15% (dense) and 6% (hyperindex) median error in the same
+    session.
+  </aside>
+</section>
+
+<section id="bx7">
+  <div class="act-label">Beyond the paper · ranking and limits</div>
+  <h2>Which plan of a circuit is fastest: the cost function finds it, the flop count doesn't</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div>
+      <table class="tbl" style="font-size: 0.56em; width: 100%">
+        <tr><th>V100</th><th class="r">circuits</th><th class="r" colspan="2">Spearman, median</th><th class="r" colspan="2">same best plan</th><th class="r" colspan="2">mean regret</th></tr>
+        <tr><th></th><th></th><th class="r">model</th><th class="r">flops</th><th class="r">model</th><th class="r">flops</th><th class="r">model</th><th class="r">flops</th></tr>
+        <tr><td>full run, dense</td><td class="r" data-bind="X6:ranking.v100_full.dense.model.circuits"></td>
+          <td class="r best" data-bind="X6:ranking.v100_full.dense.model.spearman_txt"></td><td class="r" data-bind="X6:ranking.v100_full.dense.flops.spearman_txt"></td>
+          <td class="r best"><span data-bind="X6:ranking.v100_full.dense.model.best_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_full.dense.flops.best_txt"></span>%</td>
+          <td class="r best"><span data-bind="X6:ranking.v100_full.dense.model.regret_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_full.dense.flops.regret_txt"></span>%</td></tr>
+        <tr><td>full run, hyperindex</td><td class="r" data-bind="X6:ranking.v100_full.hyper.model.circuits"></td>
+          <td class="r best" data-bind="X6:ranking.v100_full.hyper.model.spearman_txt"></td><td class="r" data-bind="X6:ranking.v100_full.hyper.flops.spearman_txt"></td>
+          <td class="r best"><span data-bind="X6:ranking.v100_full.hyper.model.best_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_full.hyper.flops.best_txt"></span>%</td>
+          <td class="r best"><span data-bind="X6:ranking.v100_full.hyper.model.regret_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_full.hyper.flops.regret_txt"></span>%</td></tr>
+        <tr class="pub"><td>same session, dense</td><td class="r" data-bind="X6:ranking.v100_same.dense.model.circuits"></td>
+          <td class="r best" data-bind="X6:ranking.v100_same.dense.model.spearman_txt"></td><td class="r" data-bind="X6:ranking.v100_same.dense.flops.spearman_txt"></td>
+          <td class="r best"><span data-bind="X6:ranking.v100_same.dense.model.best_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_same.dense.flops.best_txt"></span>%</td>
+          <td class="r best"><span data-bind="X6:ranking.v100_same.dense.model.regret_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_same.dense.flops.regret_txt"></span>%</td></tr>
+        <tr><td>same session, hyperindex</td><td class="r" data-bind="X6:ranking.v100_same.hyper.model.circuits"></td>
+          <td class="r best" data-bind="X6:ranking.v100_same.hyper.model.spearman_txt"></td><td class="r" data-bind="X6:ranking.v100_same.hyper.flops.spearman_txt"></td>
+          <td class="r best"><span data-bind="X6:ranking.v100_same.hyper.model.best_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_same.hyper.flops.best_txt"></span>%</td>
+          <td class="r best"><span data-bind="X6:ranking.v100_same.hyper.model.regret_txt"></span>%</td><td class="r"><span data-bind="X6:ranking.v100_same.hyper.flops.regret_txt"></span>%</td></tr>
+      </table>
+      <div class="bx-note">Per circuit, over its timed plans. Regret: time of the plan picked over the time of the best plan, minus one.
+        In the full run a circuit's fastest and slowest plan differ by <span data-bind="X6:ranking.v100_full.dense.model.spread_txt"></span>% (dense) and
+        <span data-bind="X6:ranking.v100_full.hyper.model.spread_txt"></span>% (hyperindex) at the median.
+        Ceiling from the repeats alone: the same best plan in <span data-bind="X6:ceiling.dense.best_txt"></span>% and <span data-bind="X6:ceiling.hyper.best_txt"></span>% of circuits.</div>
+    </div>
+    <div>
+      <div class="small" style="font-size: 0.6em; font-weight: 600; margin-bottom: 6px">Limits, and what is not established</div>
+      <ul class="rp-facts">
+        <li><b>No transfer between CPU and GPU:</b> with the other machine's calibration the predictions are <span data-bind="X6:transfer.all_txt"></span> times off.</li>
+        <li><b>CPU:</b> dense mode is <span data-bind="X6:cpu.dense.median_txt"></span>% low, unexplained; hyperindex <span data-bind="X6:cpu.hyper.median_txt"></span>%.</li>
+        <li><b>A slow mode in CuPy's element-wise kernels:</b> <span data-bind="X6:slow_kernel.ratio_txt"></span> times slower per element at
+          <span data-bind="X6:slow_kernel.axes.0"></span> or at <span data-bind="X6:slow_kernel.axes.1"></span> merged axes (copy and multiply).
+          Measured on CuPy <span data-bind="X6:slow_kernel.cupy"></span> and a <span data-bind="X6:slow_kernel.device"></span> only.</li>
+        <li><b>Out-of-memory</b> isn't predicted. One GPU type and one CPU type.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        <b>Still to come:</b> the cost function against the trained ranker on the same plans.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X6.json from results/cm_ranking_summary.csv (circuits with at least 3 timed plans), cm_split_half.csv, cm_accuracy.csv (predictor cm_other for
+    the transfer), cm_terms.csv and cm_cal_v100_a.json.
+    The full run's ranking doesn't suffer from the nodes' speed, since all plans of a circuit ran back to back on one GPU. A two-number model
+    (a + b·steps + c·flops) ranks like flops: every plan of a circuit has the same number of steps.
+    Hyperindex is harder: the plans of a circuit differ by 13% at the median, and by 4–11% in the families where the model's Spearman is lowest
+    (pricing call, QWalk, Random).
+    Transfer: the V100's prices on the CPU plans predict 10 and 36 times too long; the CPU's prices on the V100 plans 6 to 12 times too short. The
+    libraries route differently (numpy.einsum loops, cupy.einsum calls matmul) and the regimes differ.
+    Slow kernels: the range is the V100 calibration's price per element in the slow mode (per element and merged axis, at 18 and at 20 axes) over
+    the plain per-element price, for copies and for element-wise products; ext-cost-model.md describes the same effect as 1.0–1.3 ns against
+    0.02–0.05 ns per element. Not explained; one CuPy version, one GPU type.
+    On the CPU the flop count already ranks well in hyperindex mode (Spearman 0.79 against the model's 0.96).
+  </aside>
+</section>
+
+<section id="bx8">
+  <div class="act-label">Beyond the paper · next</div>
+  <h2>Next: our own plans timed, larger circuits, and a model of what the prices miss</h2>
+  <ul class="rp-list" style="font-size: 0.66em">
+    <li><b>Done:</b> the whole process against plain MinFill on the release's plans; a cost function in seconds, calibrated on a V100 and on a CPU.
+      <span class="rp-badge is-done">this section</span></li>
+    <li class="fragment"><b>An open benchmark</b> <span class="rp-badge is-planned">planned</span>. Time the plans our own generators make, so that plan, planning time and
+      contraction time come from one pipeline; seeded random circuits, recorded sessions, measured noise. Our Jdrasil and Tamaki plans have never been timed.</li>
+    <li class="fragment"><b>Larger circuits</b> <span class="rp-badge is-planned">planned</span>. MinFill plans from 2<sup data-bind="X3:big.from_log2"></sup> flops up,
+      where the best plan saves <span data-bind="X3:big.rel_txt"></span>% and a contraction takes seconds: the range where the whole process could pay within a few repeats.</li>
+    <li class="fragment"><b>A learned model on the cost function's errors</b> <span class="rp-badge is-planned">planned</span>. What the per-step prices miss, and the
+      head-to-head with the trained ranker on the same plans.</li>
+    <li class="fragment"><b>Review, then the authors</b> <span class="rp-badge is-planned">open</span>. Unchanged from the reproduction: the list of differences is reviewed first.</li>
+  </ul>
+  <aside class="notes">
+    The three planned items are the second wave of work; each gets its slides in this section, before this one, when its result is merged.
+    Open benchmark: the "what if the limits were shorter" scenarios of the break-even slide become measurements there. Larger circuits: the range
+    2^39 to 2^46 flops is the notes' extrapolation (ext-full-process.md), and on a 16 GB card it needs slicing. Learned model: the cost function's
+    in-plan bias of 3–4% and its CPU dense error are candidates for what such a model could pick up.
+    Not agreed: a second GPU type or new dependencies; cotengra's search only as a labelled extension.
+  </aside>
+</section>
