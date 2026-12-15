@@ -4,10 +4,18 @@
  "kind": "chart",
  "meta": {
   "title": "Break-even repeats against plain MinFill",
-  "source": "results/fp_breakeven.csv, fp_picks.csv; src/notes/ext-full-process.md"
+  "source": "results/fp_breakeven.csv, fp_picks.csv, bench_limits_best.csv; src/notes/ext-full-process.md, ext-benchmark.md"
  },
  "nodes": {},
  "edges": [],
+ "measured": {
+  "circuits": 229,
+  "nstar_10s_txt": "799",
+  "nstar_1s_txt": "335",
+  "saving_10s_pct_txt": "24.5",
+  "saving_1s_pct_txt": "23.2",
+  "assumed_1s_txt": "262"
+ },
  "rows": [
   {
    "group": "seven",

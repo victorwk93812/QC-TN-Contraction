@@ -1,0 +1,135 @@
+{
+ "schema": 1,
+ "id": "X8",
+ "kind": "chart",
+ "meta": {
+  "title": "Noise, level by level, and what it resolves",
+  "source": "results/bench_noise.csv, bench_resolved.csv, rr_noise_floor.csv, bench_vs_release.csv, p4full_timing.csv; src/notes/ext-benchmark.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "levels": [
+  {
+   "level": "repeats",
+   "label": "one 50-run mean: its standard error",
+   "pairs": 2969,
+   "circuits": 253,
+   "median": 0.0010670681756768958,
+   "p95": 0.003569237089938735,
+   "median_txt": "0.11",
+   "p95_txt": "0.36"
+  },
+  {
+   "level": "controls",
+   "label": "the MinFill plan, timed three times in a block",
+   "pairs": 813,
+   "circuits": 229,
+   "median": 0.005129788431101859,
+   "p95": 0.02697297110874904,
+   "median_txt": "0.51",
+   "p95_txt": "2.7"
+  },
+  {
+   "level": "identical",
+   "label": "the same plan under another generator's name, same block",
+   "pairs": 92,
+   "circuits": 46,
+   "median": 0.004624790201065693,
+   "p95": 0.02532789143641693,
+   "median_txt": "0.46",
+   "p95_txt": "2.5"
+  },
+  {
+   "level": "sessions_speedup",
+   "label": "another session, times relative to MinFill",
+   "pairs": 346,
+   "circuits": 42,
+   "median": 0.008095458655375424,
+   "p95": 0.03843042944737974,
+   "median_txt": "0.81",
+   "p95_txt": "3.8"
+  },
+  {
+   "level": "sessions",
+   "label": "another session, absolute times",
+   "pairs": 346,
+   "circuits": 42,
+   "median": 0.03497009432433024,
+   "p95": 0.08703029877421514,
+   "median_txt": "3.5",
+   "p95_txt": "8.7"
+  }
+ ],
+ "by_level": {
+  "repeats": {
+   "level": "repeats",
+   "label": "one 50-run mean: its standard error",
+   "pairs": 2969,
+   "circuits": 253,
+   "median": 0.0010670681756768958,
+   "p95": 0.003569237089938735,
+   "median_txt": "0.11",
+   "p95_txt": "0.36"
+  },
+  "controls": {
+   "level": "controls",
+   "label": "the MinFill plan, timed three times in a block",
+   "pairs": 813,
+   "circuits": 229,
+   "median": 0.005129788431101859,
+   "p95": 0.02697297110874904,
+   "median_txt": "0.51",
+   "p95_txt": "2.7"
+  },
+  "identical": {
+   "level": "identical",
+   "label": "the same plan under another generator's name, same block",
+   "pairs": 92,
+   "circuits": 46,
+   "median": 0.004624790201065693,
+   "p95": 0.02532789143641693,
+   "median_txt": "0.46",
+   "p95_txt": "2.5"
+  },
+  "sessions_speedup": {
+   "level": "sessions_speedup",
+   "label": "another session, times relative to MinFill",
+   "pairs": 346,
+   "circuits": 42,
+   "median": 0.008095458655375424,
+   "p95": 0.03843042944737974,
+   "median_txt": "0.81",
+   "p95_txt": "3.8"
+  },
+  "sessions": {
+   "level": "sessions",
+   "label": "another session, absolute times",
+   "pairs": 346,
+   "circuits": 42,
+   "median": 0.03497009432433024,
+   "p95": 0.08703029877421514,
+   "median_txt": "3.5",
+   "p95_txt": "8.7"
+  }
+ },
+ "resolution": 0.02665,
+ "resolution_txt": "2.7",
+ "resolved": {
+  "circuits": 253,
+  "with_mf": 229,
+  "from_mf": 159,
+  "from_second": 60,
+  "pairs": 7279,
+  "pairs_resolved": 4332,
+  "pairs_pct_txt": "60",
+  "spread_pct_txt": "27"
+ },
+ "vs_release": {
+  "pairs": 538,
+  "rel_median_txt": "1.00",
+  "rel_p95_txt": "6.6",
+  "slow_node": "DGX108",
+  "slow_node_pct_txt": "22",
+  "rest_pct_txt": "2\u20134"
+ }
+}

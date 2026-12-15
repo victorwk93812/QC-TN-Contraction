@@ -1,0 +1,192 @@
+{
+ "schema": 1,
+ "id": "X10",
+ "kind": "chart",
+ "meta": {
+  "title": "Picks against the noise floor",
+  "source": "results/rr_ranking_summary.csv, rr_noise_floor.csv, rr_paired.csv; src/notes/ext-residual-ranker.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "rows": [
+  {
+   "key": "flops|cv",
+   "predictor": "flops",
+   "label": "the flop count",
+   "held_out": "",
+   "group": "fixed",
+   "within": 0.504,
+   "within_txt": "50.4",
+   "regret_txt": "4.71",
+   "spearman_txt": "0.40",
+   "best_txt": "24.6"
+  },
+  {
+   "key": "paper_ndcg|cv",
+   "predictor": "paper_ndcg",
+   "label": "a ranker of the paper's kind, on our timings",
+   "held_out": "circuits held out",
+   "group": "learned",
+   "within": 0.68,
+   "within_txt": "68.0",
+   "regret_txt": "3.21",
+   "spearman_txt": "0.60",
+   "best_txt": "38.9"
+  },
+  {
+   "key": "paper_ndcg|lofo",
+   "predictor": "paper_ndcg",
+   "label": "a ranker of the paper's kind, on our timings",
+   "held_out": "a whole family held out",
+   "group": "learned",
+   "within": 0.556,
+   "within_txt": "55.6",
+   "regret_txt": "15.1",
+   "spearman_txt": "0.42",
+   "best_txt": "27.3"
+  },
+  {
+   "key": "cm|cv",
+   "predictor": "cm",
+   "label": "the cost function",
+   "held_out": "",
+   "group": "fixed",
+   "within": 0.972,
+   "within_txt": "97.2",
+   "regret_txt": "0.37",
+   "spearman_txt": "0.90",
+   "best_txt": "68.8"
+  },
+  {
+   "key": "res_order|cv",
+   "predictor": "res_order",
+   "label": "the cost function + a learned correction",
+   "held_out": "circuits held out",
+   "group": "learned",
+   "within": 0.98,
+   "within_txt": "98.0",
+   "regret_txt": "0.28",
+   "spearman_txt": "0.94",
+   "best_txt": "74.0"
+  },
+  {
+   "key": "res_order|lofo",
+   "predictor": "res_order",
+   "label": "the cost function + a learned correction",
+   "held_out": "a whole family held out",
+   "group": "learned",
+   "within": 0.964,
+   "within_txt": "96.4",
+   "regret_txt": "0.35",
+   "spearman_txt": "0.92",
+   "best_txt": "71.6"
+  }
+ ],
+ "by_key": {
+  "flops|cv": {
+   "key": "flops|cv",
+   "predictor": "flops",
+   "label": "the flop count",
+   "held_out": "",
+   "group": "fixed",
+   "within": 0.504,
+   "within_txt": "50.4",
+   "regret_txt": "4.71",
+   "spearman_txt": "0.40",
+   "best_txt": "24.6"
+  },
+  "paper_ndcg|cv": {
+   "key": "paper_ndcg|cv",
+   "predictor": "paper_ndcg",
+   "label": "a ranker of the paper's kind, on our timings",
+   "held_out": "circuits held out",
+   "group": "learned",
+   "within": 0.68,
+   "within_txt": "68.0",
+   "regret_txt": "3.21",
+   "spearman_txt": "0.60",
+   "best_txt": "38.9"
+  },
+  "paper_ndcg|lofo": {
+   "key": "paper_ndcg|lofo",
+   "predictor": "paper_ndcg",
+   "label": "a ranker of the paper's kind, on our timings",
+   "held_out": "a whole family held out",
+   "group": "learned",
+   "within": 0.556,
+   "within_txt": "55.6",
+   "regret_txt": "15.1",
+   "spearman_txt": "0.42",
+   "best_txt": "27.3"
+  },
+  "cm|cv": {
+   "key": "cm|cv",
+   "predictor": "cm",
+   "label": "the cost function",
+   "held_out": "",
+   "group": "fixed",
+   "within": 0.972,
+   "within_txt": "97.2",
+   "regret_txt": "0.37",
+   "spearman_txt": "0.90",
+   "best_txt": "68.8"
+  },
+  "res_order|cv": {
+   "key": "res_order|cv",
+   "predictor": "res_order",
+   "label": "the cost function + a learned correction",
+   "held_out": "circuits held out",
+   "group": "learned",
+   "within": 0.98,
+   "within_txt": "98.0",
+   "regret_txt": "0.28",
+   "spearman_txt": "0.94",
+   "best_txt": "74.0"
+  },
+  "res_order|lofo": {
+   "key": "res_order|lofo",
+   "predictor": "res_order",
+   "label": "the cost function + a learned correction",
+   "held_out": "a whole family held out",
+   "group": "learned",
+   "within": 0.964,
+   "within_txt": "96.4",
+   "regret_txt": "0.35",
+   "spearman_txt": "0.92",
+   "best_txt": "71.6"
+  }
+ },
+ "circuits": 250,
+ "resolution_txt": "2.7",
+ "ceiling": {
+  "within": 0.9807,
+  "within_txt": "98.1",
+  "regret_txt": "0.30",
+  "spearman_txt": "0.95",
+  "best_txt": "71.6"
+ },
+ "paired": {
+  "residual_vs_cm": {
+   "circuits": {
+    "faster": 4,
+    "slower": 2,
+    "differ": 6
+   },
+   "families": {
+    "faster": 2,
+    "slower": 4,
+    "differ": 6
+   }
+  },
+  "cm_vs_flops": {
+   "faster": 120,
+   "slower": 2,
+   "differ": 122
+  },
+  "cm_vs_paper_families": {
+   "faster": 101,
+   "slower": 1,
+   "differ": 102
+  }
+ }
+}
