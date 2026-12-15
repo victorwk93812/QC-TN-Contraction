@@ -1,15 +1,17 @@
 \section[Beyond the paper]{Beyond the paper: is choosing a plan worth it, and can its time be predicted?}
 \label{sec:beyond}
 
-% Two results that are not in the paper, both on our own timings (CuPy executor, Tesla V100-SXM2 16 GB, complex64).
+% Five results that are not in the paper, all on our own timings (CuPy executor, Tesla V100-SXM2 16 GB, complex64):
+% the whole process against plain MinFill, a calibrated cost function, an open benchmark, learning on top of the
+% cost function with the choice of generators (three frames each, on the release's circuits), and larger circuits (six frames).
 % Every number is copied from the repository's results and notes; the comment before an item names its file (paths
-% from the repository root). The talk deck (slides/, traces X1--X6 in slides/traces/fig_beyond.py) binds the same
+% from the repository root). The talk deck (slides/, traces X1--X18 in slides/traces/fig_beyond.py) binds the same
 % numbers from the same files and asserts them in slides/traces/tests/test_figures.py.
 % Where the notes print a number differently, this section follows the result file, as the deck does
 % (slides/notes/deviations.md lists the cases).
 % Figures: exported from the deck by slides/export/report_figs.mjs, not redrawn.
 
-\begin{frame}{The whole process against plain MinFill: what choosing costs}
+\begin{frame}{The whole process against plain MinFill: what choosing costs on the release's circuits}
     % src/notes/ext-full-process.md, "Question", "Data"; results/fp_plans.csv (hyperindex: 224 circuits, 1438 plans)
     \textbf{Question.} The same network is contracted $N$ times. Contract the MinFill plan directly, or run the whole pipeline first: generate the seven candidates, pick one, contract that? From which $N$ on does the pipeline pay? All times are our own: hyperindex form, 1438 plans of 224 circuits. The three solvers are stopped at their 10 s limit.
     \begin{center}
@@ -31,14 +33,14 @@
         % results/fp_summary.csv (hyper, limit 10, strategy oracle, group all)
         \item \textbf{What a choice can save.} The best of seven saves 6.2 ms per contraction at the median (5.2\% of MinFill's time), 140 ms at the 90th percentile and 915 ms at most; over the whole benchmark, 21.8\% of the contraction time. On 43\% of the circuits the best plan is within 4\% of MinFill.
         % results/fp_overheads.csv (features of one plan, model call for 7 plans)
-        \item \textbf{Selecting is cheap.} Features and one model call for seven plans cost about 8 ms; generating the candidates is what costs.
+        \item \textbf{Selecting is cheap.} Features and one model call for seven plans cost about 8 ms; with seven generators, generating the candidates is what costs.
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Break-even: hundreds of contractions before choosing among seven pays}
+\begin{frame}{Break-even on the release's circuits: hundreds of contractions before choosing among seven pays}
     % Figure: slides/deck/js/figs/beyond.js (breakeven) drawn from slides/data/X2.json, i.e. results/fp_breakeven.csv
     \begin{center}
-        \includegraphics[width=0.58\textwidth]{figures/beyond_break_even.png}
+        \includegraphics[width=0.52\textwidth]{figures/beyond_break_even.png}
     \end{center}
     \vspace{-0.8em}
     \small
@@ -49,8 +51,8 @@
         \item \textbf{Circuit by circuit}, none of the 224 breaks even within 10 repeats; the quickest, \texttt{RQC\_3\_7\_46}, needs 39 (MinFill 1.04 s, best plan 0.12 s). By $N=1000$, 24\% of the circuits break even with a perfect pick and 18\% with our ranker.
         % results/fp_breakeven.csv (pair_* strategies: overhead_median_s, nstar_total, never)
         \item \textbf{One fast extra generator} costs 0.1--2 s and breaks even sooner ($N=24$ for MinFill plus MinFill-MRS with a perfect pick of the two), with a lower ceiling: half the circuits gain nothing from the second plan.
-        % results/fp_breakeven.csv (oracle; limits 1 and 0.1 s, run par); src/notes/ext-full-process.md, "Other time limits and parallel planning"
-        \item \textbf{Not measured:} shorter limits and planning side by side. The model gives 179--308 repeats for the benchmark, assuming that a solver stopped earlier finds a plan as fast; no plan from a shorter run was timed.
+        % results/bench_limits_best.csv (break_even_repeats at 10 s and 1 s, 229 circuits); results/fp_breakeven.csv (oracle, limit 1 s, run seq: nstar_total 262)
+        \item \textbf{Shorter limits, measured since} on our own plans (the open benchmark, below): 799 repeats with the 10 s limits and 335 with 1 s limits. The what-if on this data had assumed 262: a solver stopped earlier does not always find a plan as fast.
     \end{itemize}
 \end{frame}
 
@@ -73,7 +75,7 @@
     \vspace{0.4em}
     \begin{block}{What this means}
         % src/notes/ext-full-process.md, "What this means" and "Limits"
-        On the release's circuits, choosing among seven plans does not pay unless a network is contracted hundreds of times. It starts to pay where the arithmetic dominates the MinFill contraction: 24 circuits from $2^{36}$ flops up, the upper end of what was timed. Larger circuits are a later run. \textbf{Limits:} planning was timed on a shared login node, contraction on V100 nodes; the Jdrasil and Tamaki plans that were timed are the release's, which our generators do not reproduce; one GPU type, one executor.
+        On the release's circuits, choosing among seven plans does not pay unless a network is contracted hundreds of times. It starts to pay where the arithmetic dominates the MinFill contraction: 24 circuits from $2^{36}$ flops up, the upper end of what was timed. Larger circuits: the last six frames of this section. \textbf{Limits:} planning was timed on a shared login node, contraction on V100 nodes; the Jdrasil and Tamaki plans that were timed are the release's, which our generators do not reproduce; one GPU type, one executor.
     \end{block}
 \end{frame}
 
@@ -99,11 +101,9 @@
         \[
             F_k=\max(F_{k-1},\,H_k)+w_k,\qquad \text{prediction}=F_n=\max_k\rbcs{H_k+w_k+\dots+w_n}.
         \]
-        % results/cm_predictions.csv (set v100_same: median of cm_add / cm - 1 per mode); slides/data/X4.json (additive)
-        % Measured, in the notes only (ext-cost-model.md, per-step profile of 291 plans, Slurm job 256726): the recursion on
-        % the measured h and w gives the end-to-end time to +1% (hyperindex) and +3% (dense) at the median; the plain sum of
-        % synchronised step times is 6% and 12% too high. Not in results/ yet, so not quoted in the frame.
-        The plain sum of the model's step times is an upper bound: 6\% (dense) and 4\% (hyperindex) above its own prediction at the median. On a CPU backend $w=0$ and the prediction is the sum.
+        % results/cm_pipeline.csv (step_statistic median: plain_sum_over_measured_median, pipeline_over_measured_median; 146 hyperindex
+        % and 145 dense plans of 21 circuits, per-step profile of Slurm job 256726); slides/data/X4.json (measured)
+        Measured step by step, the plain sum of the step times is 5.7\% (hyperindex) and 11.5\% (dense) above the end-to-end time; the recursion, 0.9\% and 3.1\%. On a CPU backend $w=0$ and the prediction is the sum.
     \end{block}
 \end{frame}
 
@@ -157,7 +157,335 @@
             % results/cm_cal_v100_a.json (CuPy 14.2.0, Tesla V100). The notes describe the same effect as about 50 times.
             \item \textbf{A slow mode in CuPy's element-wise kernels:} 35--64 times slower per element at 18 or at 20 merged axes (copy and multiply). Measured on CuPy 14.2.0 and a V100 only.
             % src/notes/ext-cost-model.md, "Limits and what is not established"
-            \item Out-of-memory is not predicted. One GPU type and one CPU type. Still to come: the cost function against the trained ranker on the same plans.
+            \item Out-of-memory is not predicted. One GPU type and one CPU type. The cost function against a trained ranker on the same plans: four frames on.
         \end{itemize}
     \end{block}
+\end{frame}
+
+\begin{frame}{An open benchmark: every timing carries its plan, its planning time and its controls}
+    % Figure: slides/deck/js/figs/beyond.js (records) drawn from slides/data/X7.json, i.e. results/bench_generation.csv, bench_circuits.csv, bench_timings.csv
+    \begin{center}
+        \includegraphics[width=0.6\textwidth]{figures/beyond_records.png}
+    \end{center}
+    \vspace{-0.8em}
+    \small
+    \begin{itemize}
+        % results/bench_circuits.csv (254 networks, 14 families, 24 to 29499 tensors); src/notes/ext-benchmark.md, "Step 1"
+        \item \textbf{Our own plans.} The seven generators run on 254 networks of 14 families (24 to 29{,}499 tensors) on compute nodes, each run recorded with its planning seconds. Until here the timed plans were the release's.
+        % src/notes/ext-benchmark.md, "Step 2: timing protocol"; results/bench_timings.csv (roles control: 614, duplicate: 92); bench_noise.csv (second session: 42 circuits)
+        \item \textbf{Controls in every block.} A circuit's plans run back to back on one GPU in a seeded random order, with the MinFill plan timed three times (first, middle, last). On 46 sampled circuits, plans that two generators share are timed again under the other name, and a second session repeats the block on other nodes (42 circuits).
+        % src/notes/ext-benchmark.md, "Seeded random circuits", "Format"
+        \item \textbf{Reproducible inputs.} The random circuits' gates are drawn with a recorded seed; a session rebuilds each network and checks its hash before timing. Adding a generator, a backend or a machine means adding records, not rerunning what exists.
+        % src/notes/release-issues.md entries 1--4
+        \item \textbf{Why.} The release's labels could not be traced (no timing code, sessions not recorded). Here the format and the controls are part of the result.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Noise, level by level, and what the benchmark resolves}
+    \begin{columns}[T]
+        \column{0.56\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (noiseladder) drawn from slides/data/X8.json, i.e. results/bench_noise.csv (hyper, all scales)
+        \includegraphics[width=\textwidth]{figures/beyond_noise.png}
+        \column{0.42\textwidth}
+        \small
+        \begin{itemize}
+            % results/bench_noise.csv (levels repeats, controls: median_abs, p95_abs)
+            \item \textbf{The repeats are not the noise.} A 50-run mean is precise to 0.11\%, yet two means of the same plan in one block differ by 0.51\% at the median and 2.7\% at the 95th percentile.
+            % results/bench_noise.csv (levels sessions, sessions_speedup)
+            \item \textbf{Another session} moves the absolute times by 3.5\% (8.7\%); relative to the block's MinFill time, by 0.81\% (3.8\%).
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{block}{What that resolves: two plans closer than 2.7\% cannot be told apart}
+        \small
+        \begin{itemize}
+            % results/bench_resolved.csv (best_beats_mf: 159 of 229; best_beats_second: 60 of 253; pairs_resolved 4332 of 7279)
+            \item The fastest plan is resolved from MinFill's on 159 of 229 circuits and from the second-fastest on 60 of 253: \enquote{the best plan} is a measured fact on a quarter of the circuits. 60\% of the pairs of plans of a circuit are resolved.
+            % results/bench_vs_release.csv (hyper, not RQC, identical, not mf: rel_ratio; 538 pairs) with results/p4full_timing.csv (node); slides/data/X8.json (vs_release)
+            \item Against the release's plans, timed a month earlier, identical plans agree relative to MinFill (median 1.00, 95\% within 6.6\%); in absolute time the earlier run was 22\% slower on one node. Compare plans within one block, or relative to MinFill across sessions, never absolute times across nodes.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{What a time limit buys}
+    \begin{columns}[T]
+        \column{0.56\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (limits) drawn from slides/data/X9.json, i.e. results/bench_generation.csv, bench_table.csv, bench_limits_summary.csv
+        \includegraphics[width=\textwidth]{figures/beyond_limits.png}
+        \column{0.42\textwidth}
+        \small
+        \begin{itemize}
+            % results/bench_generation.csv (same plan hash at 1 s as at 10 s: 226 of 254); bench_limits_summary.csv (total_time_ratio 1.011)
+            \item \textbf{FlowCutter} at 1 s returns its 10 s plan on 226 of 254 networks, at $+1\%$ in contraction time.
+            % results/bench_limits_summary.csv (tamaki, jdrasil at 1 s: total_time_ratio 1.357, 1.170); bench_table.csv (82 Tamaki plans not run)
+            \item \textbf{Tamaki and Jdrasil} at 1 s cost $+36\%$ and $+17\%$, and 82 of Tamaki's plans are too large to run.
+            % results/bench_generation.csv (fallback at 0.1 s: tamaki 236, jdrasil 253)
+            \item At 0.1 s the two Java solvers have no answer yet: the plan is MinFill's on 236 and 253 networks.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{center}
+    % results/bench_limits_best.csv (229 circuits with a timed MinFill plan; generators one after another)
+    \begin{tabular}{L{4.6cm} C{1.8cm} C{2.2cm} C{1.8cm}}
+        best of seven against MinFill & time saved & planning, median & break-even \\ \hline
+        anytime solvers at 10 s & 24.5\% & 32.1 s & 799 \\
+        at 1 s & 23.2\% & 5.6 s & 335 \\
+        at 0.1 s & 21.5\% & 2.9 s & 305
+    \end{tabular}
+    \end{center}
+    \small
+    % results/rr_vs_full_process.csv (all7 | oracle: saving_total 0.245 against fp 0.218; nstar_total 799 against 782)
+    On our own plans the earlier numbers hold: 24.5\% saved and 799 repeats to break even, against 21.8\% and 782 from the release's plans. Shorter limits help, and the fast, reliable generator is FlowCutter.
+\end{frame}
+
+\begin{frame}{The cost function's pick is at the noise floor; learning adds nothing measurable}
+    \begin{columns}[T]
+        \column{0.56\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (picks) drawn from slides/data/X10.json, i.e. results/rr_ranking_summary.csv (bench_hyper, all), rr_noise_floor.csv
+        \includegraphics[width=\textwidth]{figures/beyond_picks.png}
+        \column{0.42\textwidth}
+        \small
+        \begin{itemize}
+            % results/rr_ranking_summary.csv (cm: tie_best 0.972, regret_rel_mean 0.0037); rr_noise_floor.csv (second timing: 0.981)
+            \item \textbf{The cost function} picks a plan within the resolution of the fastest on 97.2\% of 250 circuits (mean regret 0.37\%). A second timing of the same plans would reach 98.1\%.
+            % results/rr_ranking_summary.csv (res_order cv, lofo); rr_paired.csv (res_order against cm, cv: 4 faster, 2 slower)
+            \item \textbf{A model trained on its errors} reaches 98.0\% with circuits held out and 96.4\% with a whole family held out. Its pick differs beyond the resolution on 6 circuits: 4 better, 2 worse.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \small
+    \begin{itemize}
+        % results/rr_ranking_summary.csv (paper_ndcg cv: 0.680, 0.0321; lofo: 0.556, 0.151; flops: 0.504, 0.0471)
+        \item \textbf{A ranker of the paper's kind,} trained on our timings: 68.0\% and a regret of 3.21\% with circuits held out. On a family it has not seen its regret is 15.1\%, worse than the flop count's 4.71\%.
+    \end{itemize}
+    \begin{block}{A negative result, stated as one}
+        % src/notes/ext-residual-ranker.md, "Questions and short answers", "What is not established (question 1)"
+        For choosing a plan, learning adds no measurable amount to a calibrated cost function on this benchmark. It does reduce the cost function's large errors on a few slow plans, which are not picked. \textbf{Not established:} another GPU or executor; a correction trained in one session and applied on another day.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Which generators to run depends on how often the network is contracted}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (byn) drawn from slides/data/X11.json, i.e. results/rr_select_by_n.csv
+        \includegraphics[width=\textwidth]{figures/beyond_by_n.png}
+        \column{0.48\textwidth}
+        \small
+        % results/rr_select_by_n.csv (ratio; strategies mf+fc@1 | cm, gate@N (cv) | cm, all7 | cm, oracle_pay@N | oracle); bold: the best realisable choice
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{L{1.15cm} C{1.0cm} C{0.95cm} C{0.7cm} C{0.85cm}}
+            repeats & MF + FC & FC, gated & all seven & bound \\ \hline
+            1 & 3.51 & 1.00 & 87.6 & 0.96 \\
+            10 & 1.36 & \textbf{0.95} & 18.6 & 0.85 \\
+            100 & 0.87 & \textbf{0.84} & 2.75 & 0.79 \\
+            1{,}000 & \textbf{0.82} & 0.82 & 0.96 & 0.76 \\
+            10{,}000 & 0.81 & 0.81 & \textbf{0.78} & 0.76
+        \end{tabular}
+
+        \vspace{0.4em}
+        Total time over MinFill alone, 229 circuits as one job, by the number of contractions. MF + FC: MinFill plus FlowCutter at 1 s; gated: FlowCutter only where the MinFill plan is above a flops threshold; picks by the cost function. For one contraction nothing beats plain MinFill.
+    \end{columns}
+    \vspace{0.3em}
+    \small
+    \begin{itemize}
+        % results/rr_select_summary.csv (mf+fc@1 | cm: nstar_total 31.7); rr_select_by_n.csv (all7 | cm below mf+fc@1 | cm first at N = 10^4)
+        \item \textbf{One fast generator is the middle ground.} MinFill plus FlowCutter at 1 s breaks even after 32 contractions and stays ahead of all seven up to about $10^4$.
+        % results/rr_select_by_n.csv (N = 100: pay@N cv 0.840, lofo 0.907; gate@N cv 0.843, lofo 0.846)
+        \item \textbf{A learned selector is no better than one threshold} on the flops of the MinFill plan (0.84 against 0.84 at 100 contractions) and worse on a family it has not seen (0.91 against 0.85). A negative result as well.
+        \item What costs is planning, so the question is not which plan to pick but which generators to pay for.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{The practical recipe on the release's circuits}
+    \begin{columns}[T]
+        \column{0.54\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (recipe) drawn from slides/data/X12.json, i.e. results/rr_select_by_flops.csv
+        \includegraphics[width=\textwidth]{figures/beyond_recipe.png}
+        \column{0.44\textwidth}
+        \small
+        \begin{itemize}
+            % results/rr_select_summary.csv (mf+fc@1 | cm: saving_total 0.191, nstar_total 31.7, overhead_sum_s 302; all7 | cm: 0.242, 835, 10101)
+            \item \textbf{MinFill plus FlowCutter at 1 s,} the faster of the two by the cost function, saves 19.1\% of the MinFill time against 24.2\% for all seven: 79\% of the saving for 3\% of the fixed cost. Break-even: 32 repeats against 835.
+            % results/rr_select_summary.csv (gate@100 (cv) | cm: nstar_total 13.95, generators_mean 1.39); rr_select_picks.csv.gz (threshold 29 in four folds, 30 in one)
+            \item \textbf{Gated by size:} with FlowCutter run only where the MinFill plan has at least $2^{29}$ flops (39\% of the circuits), break-even after 14 repeats.
+            % results/rr_select_by_flops.csv (mf+fc@1 | cm: nstar_total per bin)
+            \item Below $2^{30}$ flops nothing pays within hundreds of repeats; from $2^{36}$ the pair pays within 7.9.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{block}{What these four results say together, on the release's circuits}
+        \small
+        % src/notes/ext-residual-ranker.md, "Questions and short answers", "The full-process analysis again", "What is not established (question 2)"
+        Predict in seconds with a calibrated cost function; the pick is then at the noise floor. What costs is planning, so run one fast extra generator, and only where the MinFill plan is large. The rerun on our own plans confirms the earlier analysis and corrects three of its statements: the 1 s what-if (335 repeats measured, 262 assumed), the what-ifs for Jdrasil at short limits, and \enquote{the selector is not the bottleneck}, which holds for seven generators and not for cheap sets. \textbf{Not established:} that the same threshold holds on another GPU, executor or mix of circuits. Larger circuits: the next frames.
+    \end{block}
+\end{frame}
+
+% ---- Larger circuits: src/notes/ext-bench-large.md (stage 2), results/bl_*.csv; deck slides lc1--lc4, bx8, backups B7, B8.
+% Girvan--Newman is counted with a 30 s limit in every number below unless the text says otherwise; that limit is our
+% choice, and the tables hold the 300 s variant.
+
+\begin{frame}{Larger circuits: a MinFill contraction of 1.1 to 7.7 s, as far as the card's memory goes}
+    \begin{columns}[T]
+        \column{0.44\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (funnel) drawn from slides/data/X13.json, i.e. results/bl_families.csv, bl_res_circuits.csv
+        \includegraphics[width=\textwidth]{figures/beyond_large_range.png}
+        \column{0.54\textwidth}
+        \small
+        \begin{itemize}
+            % results/fp_overheads.csv (all generators, one after another: median 32.89 s); fp_picks.csv (t_mf, hyperindex: median 0.114 s)
+            \item \textbf{Why.} On the release's circuits planning costs 32.9 s and one MinFill contraction 0.114 s, and the saving grows with the size of the plan. So: networks whose MinFill contraction takes seconds.
+            % results/bl_families.csv (summed over 14 families: swept 5101, fits_1s 373, memory 1798); bl_res_circuits.csv (t_mf up to 7.66 s)
+            \item \textbf{The range.} Of 5{,}101 networks swept in 14 families, 373 have a MinFill plan that fits a 16 GB V100 and takes a second or more; the slowest takes 7.7 s. On 1{,}798 networks MinFill's plan needs more memory than the card has: contractions of 10 to 60 s need slicing, which was not done.
+            % results/bl_res_circuits.csv (group "candidates, large steps": 49 networks, 47 RQC on 21 grids and 2 random, t_mf summed 118.9 s); bl_sessions.csv (s1: 9.7 GPU-hours)
+            \item \textbf{The reference set.} 49 networks with their time in large steps (47 random circuits on 21 grids, 2 random networks), 118.9 s of MinFill contractions together. Every plan of the seven generators that fits was timed, in one session (9.7 GPU-hours).
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{block}{Girvan--Newman is counted with a 30 s limit: our choice, not the paper's}
+        \small
+        % src/notes/ext-bench-large.md, "Stage 2: the run"; results/bl_res_strategies.csv (gn_limit_s 30.0 and 300.0)
+        A run that takes longer gives no plan and costs 30 s. The runs were given 300 s and every table has that variant; the next frames give it where it changes a number.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Here the best of seven saves 47\%, and the set breaks even after 51 contractions, not hundreds}
+    \begin{columns}[T]
+        \column{0.4\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (breakevens) drawn from slides/data/X14.json, i.e. results/bl_res_circuits.csv, bl_res_strategies.csv
+        \includegraphics[width=\textwidth]{figures/beyond_large_break_even.png}
+        \column{0.58\textwidth}
+        \small
+        \begin{itemize}
+            % results/bl_res_circuits.csv (best7: saving_share quartiles 0.035, 0.659, 0.874; 12 networks at 0; breakeven 10.9 to 1036, median 34)
+            \item \textbf{All or nothing, per network.} A quarter of the networks save under 4\%, a quarter over 87\%; on 12 no plan that fits beats MinFill's. The set's numbers are carried by the networks with large savings: per network the best of seven breaks even after 10.9 to 1{,}036 contractions (median 34).
+            % results/bl_res_strategies.csv (mf_fc1: pays_within_1 13, pays_within_10 18, never 30)
+            \item \textbf{MinFill plus FlowCutter at 1 s} pays within the first contraction on 13 networks, within ten on 18, and never on 30.
+            % results/bl_res_strategies.csv (gn_limit_s 300.0: best7 breakeven_set 129, best7_1s 111)
+            \item With Girvan--Newman as it ran (up to 300 s): the same contraction times, set break-even 129 (111 with 1 s limits).
+        \end{itemize}
+    \end{columns}
+    \vspace{0.2em}
+    \begin{center}
+    \small
+    % results/bl_res_strategies.csv (group "candidates, large steps", gn_limit_s 30.0): time_sum, saving_share_sum, breakeven_set, pays_within_1, pays_within_10, never
+    \begin{tabular}{L{3.8cm} C{1.2cm} C{0.9cm} C{1.5cm} C{1.4cm} C{0.8cm}}
+        49 networks as one job & time, sum & saved & break-even, set & within 1 / 10 & never \\ \hline
+        MinFill alone & 118.9 s & & & & \\
+        best of seven, 10 s limits & 63.6 s & 47\% & 51 & 0 / 0 & 12 \\
+        best of seven, 1 s limits & 66.8 s & 44\% & 29 & 0 / 12 & 12 \\
+        all seven, the cost function's pick & 63.6 s & 46\% & 53 & 0 / 0 & 12 \\
+        all seven, fewest flops & 71.3 s & 40\% & 62 & 0 / 0 & 13 \\
+        MinFill + FlowCutter at 1 s & 91.4 s & 23\% & \textbf{1.85} & 13 / 18 & 30 \\
+        the same two, the cost function's pick & 91.4 s & 23\% & 3.1 & 9 / 18 & 30
+    \end{tabular}
+    \end{center}
+\end{frame}
+
+\begin{frame}{It depends on the network: one fast generator pays at once up to 2{,}000 tensors, not on the deep narrow grids}
+    \begin{columns}[T]
+        \column{0.54\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (savings) drawn from slides/data/X15.json, i.e. results/bl_res_circuits.csv, bl_res_add_circuits.csv
+        \includegraphics[width=\textwidth]{figures/beyond_large_savings.png}
+        \column{0.44\textwidth}
+        \small
+        \begin{itemize}
+            % results/bl_res_circuits.csv (mf_fc1, networks of at most 2000 tensors: breakeven <= 1 on 13 of 25, inf on 7; over 2000: inf on 23 of 24)
+            \item \textbf{Which networks.} Up to 2{,}000 tensors (the wide, shallow grids) MinFill plus FlowCutter at 1 s pays within the first contraction on 13 of 25 networks and never on 7. Over 2{,}000 (the deep circuits on 16 to 24 qubits) FlowCutter's 1 s plan doesn't fit the card or isn't faster: never on 23 of 24.
+            \item What decides is the network, not its MinFill time: networks of the same 1.1 to 7.7 s save nothing or nearly everything.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.2em}
+    \begin{center}
+    \small
+    % Summed from the per-network rows of results/bl_res_circuits.csv with the definitions of bl_res_strategies.csv (slides/data/X15.json, by_size);
+    % src/notes/ext-bench-large.md, S3, "By size"
+    \begin{tabular}{L{2.6cm} C{1.2cm} C{1.8cm} C{1.8cm} C{2.6cm}}
+        reference set, by size & networks & best of seven & at 1 s limits & MinFill + FlowCutter at 1 s \\ \hline
+        up to 2{,}000 tensors & 25 & 74\%, 34 & 68\%, 14.2 & \textbf{62\%, 0.92} \\
+        over 2{,}000 tensors & 24 & 30\%, 77 & 29\%, 49 & 0.1\%, 349
+    \end{tabular}
+
+    \vspace{0.2em}
+    Share of the MinFill time saved, and the break-even of the group as one job.
+    \end{center}
+    \small
+    \begin{itemize}
+        % results/bl_res_add_strategies.csv (added: more depths), bl_res_combined.csv (combined; gn_limit_s 300.0: best7 breakeven_set 154)
+        \item \textbf{Added afterwards, kept apart from the reference numbers:} 40 more depths (best of seven 35\% saved, break-even 89). With the reference set, 89 networks: 42\% saved and 63 (33 at 1 s limits; 154 with Girvan--Newman at 300 s); MinFill plus FlowCutter 20\% and 2.4, within one contraction on 13 networks, never on 53.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{The cost function picks the plan without timing anything: 63.61 s against the oracle's 63.60 s}
+    \begin{columns}[T]
+        \column{0.54\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (lcscatter) drawn from slides/data/X16.json, i.e. results/bl_res_plans.csv, bl_res_model.csv
+        \includegraphics[width=\textwidth]{figures/beyond_large_model.png}
+        \column{0.44\textwidth}
+        \small
+        \begin{itemize}
+            % results/bl_res_strategies.csv (time_sum: model7 63.61, best7 63.60, flops7 71.27, minfill 118.89; model7 failed_picks 1)
+            \item \textbf{The pick.} Over the 49 reference networks the cost function's picks take 63.61 s, the fastest plans 63.60 s, the plans with the fewest flops 71.3 s (MinFill's 118.9 s). One pick ran out of memory and fell back to MinFill's plan.
+            % results/bl_res_model.csv (large steps, a_median: mf -0.089, tamaki -0.363, the other five -0.071 to -0.109); bl_res_ranking.csv (calibration a, 37 networks)
+            \item \textbf{The level is low, the order holds.} Beyond its calibration grid it predicts MinFill's plans 8.9\% low, the other generators' 7--11\%, Tamaki's 36.3\%. Its pick is still the fastest plan on 92\% of 37 networks (mean regret 0.1\%; fewest flops: 15\%).
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \small
+    \begin{itemize}
+        % results/bl_res_memory.csv, bl_res_add_memory.csv ((11.0, 13.0]: other generators ran 10 + 6, out of memory 8 + 0, of which cotengra's 4; MinFill ran 136 of 136)
+        \item \textbf{Memory.} MinFill's plans up to 13 GB, counted with einsum's copies, all ran (136). Of other generators' plans between 11 and 13 GB, 8 of 24 ran out of memory (4 of them plans of the extension, next frame); below 11 GB all 429 ran.
+    \end{itemize}
+    \begin{block}{Not established}
+        \small
+        % src/notes/ext-bench-large.md, S8 and S10
+        Why those plans run out of memory; the prices of steps on tensors larger than the calibration's, which Tamaki's plans need; another GPU model, another executor, another night; contractions of 10 to 60 s, which need slicing.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Kept apart from the reference numbers: other gate draws, and an extension}
+    \begin{columns}[T]
+        \column{0.46\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (draws) drawn from slides/data/X17.json, i.e. results/bl_res_seeds.csv
+        \includegraphics[width=\textwidth]{figures/beyond_large_draws.png}
+        \column{0.52\textwidth}
+        \small
+        \begin{itemize}
+            % results/bl_res_seeds.csv (12 networks; draws_with_minfill >= 2 on 11: same_best_generator on 11, saving_holds on 9; t_mf_spread up to 1.56)
+            \item \textbf{Other gate draws.} 12 reference networks built again with two other draws of the random gates. On all 11 with a MinFill time in more than one draw the same generator gives the fastest plan in every draw; the saving stays within ten points on 9.
+            \item The MinFill time moves with the draw (by up to a factor of 1.56), and on 2 networks another draw puts MinFill's plan over the card's memory. The list of what fits belongs to the draw.
+            \item \textbf{Not established:} whether this holds on more than these 12 networks.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{block}{Extension: cotengra search (not one of the paper's seven generators)}
+        \small
+        % results/bl_res_cotengra_summary.csv (group "candidates, large steps": flops 30 / 28 / 14 / 9, seconds 30 / 29 / 17 / 7, both_ran 22;
+        % best7_planning_median 64.4; all: trials median 5); bl_res_cotengra.csv (frontier: 7 networks where only the search's plan ran)
+        cotengra's hyper-optimiser with its defaults, two searches per network (its own flops objective; the seconds this project's cost function predicts), each given the time the seven took to plan that network (64.4 s at the median). On the 49 reference networks its plan ran on 28 and 29, faster than the best of seven on 14 and 17 and slower on 9 and 7; on 14 neither search gives a plan that runs. Where MinFill's plan doesn't fit (42 networks), its plans ran on 7 where no plan of the seven did. \textbf{Caveat:} the time was equal in the request, not in the outcome: a search made 5 trials at the median and ran over its budget. A weak test, not a comparison of planners.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Where choosing a plan pays: it depends on how often the network is contracted, and how large it is}
+    \begin{center}
+    \small
+    % Left column: results/fp_picks.csv, rr_select_summary.csv (all7 | cm planning_median_s 32.1; mf+fc@1 | cm 0.191, 31.7; gate@100 13.95),
+    % rr_vs_full_process.csv (all7 | oracle 0.245, 799; all7@1s | oracle 335). Right column: results/bl_res_strategies.csv
+    % (best7, best7_1s, mf_fc1_model; gn_limit_s 30.0), bl_res_circuits.csv.
+    \begin{tabular}{L{4.9cm} C{2.9cm} C{3.1cm}}
+        as one job, against plain MinFill & the release's circuits & larger circuits (the reference set) \\ \hline
+        one contraction of the MinFill plan & 0.114 s at the median & 1.1 to 7.7 s \\
+        planning with all seven generators, median & 32.1 s & 64.4 s \\
+        the best of seven saves & 24.5\% & 47\% (nothing on 12 of 49 networks) \\
+        \dots\ and breaks even after & 799 contractions (335 at 1 s limits) & 51 (29 at 1 s limits) \\
+        MinFill plus FlowCutter at 1 s, picked by the cost function, saves & 19.1\% & 23\% (nothing on 30) \\
+        \dots\ and breaks even after & 32 contractions (14 gated by size) & \textbf{3.1}; within the first on 9 networks
+    \end{tabular}
+    \end{center}
+    \vspace{0.3em}
+    \small
+    \begin{itemize}
+        \item \textbf{What holds at both sizes.} A calibrated cost function picks the plan; what costs is planning; the first thing worth paying for is one fast extra generator. What changes with size is how soon it pays, and on which networks.
+        \item Both columns are sums over a set, carried by the networks with large savings; per network the saving is close to all or nothing. With the timings in hand the pair of the right column breaks even after 1.85 contractions and pays within the first on 13 networks.
+        \item \textbf{Not established.} Another GPU model, another executor, another day; contractions of 10 to 60 s, which need slicing; a rule that says beforehand on which large networks the extra generator pays.
+    \end{itemize}
 \end{frame}

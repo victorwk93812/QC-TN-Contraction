@@ -1,0 +1,7 @@
+mode,step_statistic,plans,circuits,pipeline_over_measured_median,pipeline_over_measured_p10,pipeline_over_measured_p90,pipeline_over_measured_min,pipeline_over_measured_max,plain_sum_over_measured_median,plain_sum_over_measured_p10,plain_sum_over_measured_p90,plain_sum_over_measured_min,plain_sum_over_measured_max,host_sum_over_measured_median,host_sum_over_measured_p10,host_sum_over_measured_p90,host_sum_over_measured_min,host_sum_over_measured_max,plain_sum_over_pipeline_median,model_over_measured_median,model_sum_over_measured_median,model_sum_over_model_median
+hyper,median,146,21,1.0086,0.99386,1.0248,0.97473,1.0441,1.0567,1.039,1.0748,1.0163,1.1136,1.0084,0.99198,1.0246,0.42676,1.0437,1.0475,0.96039,0.99435,1.0354
+dense,median,145,21,1.0309,1.0106,1.0437,0.97727,1.0831,1.1153,1.0899,1.1513,1.016,1.1991,1.0297,1.0011,1.0433,0.070837,1.0822,1.0809,0.97546,1.0316,1.0586
+hyper,min,146,21,0.99984,0.98536,1.011,0.954,1.0229,1.0468,1.029,1.062,0.99467,1.1054,0.99936,0.98338,1.011,0.42278,1.0227,1.0476,0.96039,0.99435,1.0354
+dense,min,145,21,1.0183,0.99867,1.0315,0.96341,1.0449,1.1025,1.0778,1.134,1.0149,1.1891,1.0176,0.98438,1.0313,0.070055,1.0448,1.0818,0.97546,1.0316,1.0586
+hyper,mean,146,21,1.0187,1.0021,1.0433,0.98238,1.112,1.0671,1.0477,1.0942,1.0289,1.1582,1.0185,1.0003,1.0432,0.43185,1.1119,1.0473,0.96039,0.99435,1.0354
+dense,mean,145,21,1.0438,1.027,1.0662,0.99319,1.1253,1.1297,1.1047,1.1684,1.0173,1.2281,1.0418,1.0215,1.0637,0.07207,1.1244,1.0805,0.97546,1.0316,1.0586

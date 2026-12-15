@@ -1,0 +1,55 @@
+plans,count_with_copies_gb,ran,out_of_memory
+all,"(0.0, 8.0]",363.0,0.0
+all,"(8.0, 11.0]",66.0,0.0
+all,"(11.0, 13.0]",23.0,8.0
+all,"(13.0, 13.65]",2.0,0.0
+all,"(13.65, 14.5]",0.0,2.0
+all,largest that ran / smallest out of memory,13.13300408422947,12.00001759827137
+MinFill,"(0.0, 8.0]",38.0,0.0
+MinFill,"(8.0, 11.0]",24.0,0.0
+MinFill,"(11.0, 13.0]",13.0,0.0
+MinFill,largest that ran / smallest out of memory,13.0,
+other generators,"(0.0, 8.0]",325.0,0.0
+other generators,"(8.0, 11.0]",42.0,0.0
+other generators,"(11.0, 13.0]",10.0,8.0
+other generators,"(13.0, 13.65]",2.0,0.0
+other generators,"(13.65, 14.5]",0.0,2.0
+other generators,largest that ran / smallest out of memory,13.13300408422947,12.00001759827137
+cotengra_flops,"(0.0, 8.0]",40.0,0.0
+cotengra_flops,"(8.0, 11.0]",3.0,0.0
+cotengra_flops,"(11.0, 13.0]",2.0,2.0
+cotengra_flops,largest that ran / smallest out of memory,12.00028881430626,12.000053346157074
+cotengra_seconds,"(0.0, 8.0]",38.0,0.0
+cotengra_seconds,"(8.0, 11.0]",1.0,0.0
+cotengra_seconds,"(11.0, 13.0]",4.0,2.0
+cotengra_seconds,"(13.65, 14.5]",0.0,1.0
+cotengra_seconds,largest that ran / smallest out of memory,12.003912284970284,12.00001759827137
+fc,"(0.0, 8.0]",48.0,0.0
+fc,"(8.0, 11.0]",6.0,0.0
+fc,"(11.0, 13.0]",2.0,1.0
+fc,"(13.0, 13.65]",1.0,0.0
+fc,largest that ran / smallest out of memory,13.03731444478035,12.056421488523483
+gn,"(0.0, 8.0]",17.0,0.0
+gn,"(8.0, 11.0]",3.0,0.0
+gn,largest that ran / smallest out of memory,10.6563720703125,
+jdrasil,"(0.0, 8.0]",73.0,0.0
+jdrasil,"(8.0, 11.0]",14.0,0.0
+jdrasil,"(11.0, 13.0]",0.0,2.0
+jdrasil,"(13.0, 13.65]",1.0,0.0
+jdrasil,"(13.65, 14.5]",0.0,1.0
+jdrasil,largest that ran / smallest out of memory,13.13300408422947,12.115818336606026
+mf,"(0.0, 8.0]",38.0,0.0
+mf,"(8.0, 11.0]",24.0,0.0
+mf,"(11.0, 13.0]",13.0,0.0
+mf,largest that ran / smallest out of memory,13.0,
+minfill_mrs,"(0.0, 8.0]",23.0,0.0
+minfill_mrs,"(8.0, 11.0]",9.0,0.0
+minfill_mrs,"(11.0, 13.0]",1.0,1.0
+minfill_mrs,largest that ran / smallest out of memory,12.23610506951809,12.13134990632534
+minfillbg_mrs,"(0.0, 8.0]",18.0,0.0
+minfillbg_mrs,"(8.0, 11.0]",5.0,0.0
+minfillbg_mrs,"(11.0, 13.0]",1.0,0.0
+minfillbg_mrs,largest that ran / smallest out of memory,12.037848562002182,
+tamaki,"(0.0, 8.0]",68.0,0.0
+tamaki,"(8.0, 11.0]",1.0,0.0
+tamaki,largest that ran / smallest out of memory,10.000689804553986,
