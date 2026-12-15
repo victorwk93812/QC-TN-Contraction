@@ -17,7 +17,8 @@ in how the order is found:
 Tree decompositions become orders with QXGraphDecompositions `order_from_tree_decomposition`. If a solver
 returns no complete decomposition by the time limit (see `qctn.plans.pace.run`), or one of the two non-anytime
 MinFill heuristics had to be stopped, the order falls back to `min_fill`, as `flow_cutter_contraction_plan` does
-(QXTools `contraction_planning.jl`, l. 102–106).
+(QXTools `contraction_planning.jl`, l. 102–106). Output that can't be read as a decomposition counts as none
+(`meta["unparseable"]` has the parser's message).
 """
 from __future__ import annotations
 
@@ -62,7 +63,13 @@ def generate(tn, generator: str, *, time_limit: float = 10.0, seed: int | None =
     else:
         r = pace.run(generator, lg.to_gr(), time_limit=time_limit, seed=seed, wait=wait)
         meta.update(solver_elapsed=round(r.elapsed, 3), stopped=r.stopped, returncode=r.returncode)
-        td = qx.parse_td(r.td_text)
+        try:
+            td = qx.parse_td(r.td_text)
+        except (ValueError, IndexError) as e:
+            # The solver printed something that isn't a decomposition (seen once: Jdrasil stopped after 0.1 s,
+            # while the JVM was starting). Same as no output: MinFill's order, with the reason kept.
+            td = None
+            meta["unparseable"] = f"{type(e).__name__}: {e}"[:200]
         # The two MinFill heuristics aren't anytime: stopped early, minfillbg_mrs prints a near-trivial
         # decomposition (a few huge bags) and minfill_mrs nothing. The release falls back to MinFill there.
         interrupted = r.stopped and generator not in pace.ANYTIME
