@@ -18,14 +18,20 @@ record; a mismatch stops that circuit.
 
 Sessions (`--session`; a session is one process, named `<session>-<Slurm job>`):
 
-- `s1`: every circuit in hyperindex mode; on the sampled circuits (`sample` in `bench_circuits.csv`) also a
-  dense block, and plans that several generators produced are timed again under each further generator's name
-  (`qctn.bench.protocol.duplicates`, at most `--max-dups` per circuit and mode, role `duplicate`);
+- `s1`: every circuit in hyperindex mode. On the sampled circuits (`sample` in `bench_circuits.csv`), plans that
+  several generators produced are timed again in that block under each further generator's name
+  (`qctn.bench.protocol.duplicates`, at most `--max-dups` per circuit, role `duplicate`), and a dense block
+  follows;
 - `s2`: the sampled circuits again in hyperindex mode, to be run on another node.
 
+The dense blocks and the `s2` blocks are extras: `inventory` leaves out those predicted to take more than
+`--extra-cap` seconds (column `dropped` in the inventory), to keep the GPU time for the reference blocks. A
+session refuses to start on a GPU another process is using (`--allow-shared` overrides).
+
 `inventory` writes `results/bench_inventory.csv` (one row per planned timing: circuit, mode, session, plan id,
-role, control, compiled size from the plan record's `cost`, predicted run time, `skip`) and
-`results/bench_shards.csv` (session, circuit, shard, predicted seconds). Skip rules as in the phase 4 full run:
+role, control, compiled size from the plan record's `cost`, predicted run time, `skip`, `dropped`) and
+`results/bench_shards.csv` (session, circuit, shard, predicted seconds, the modes of its blocks). Skip rules as
+in the phase 4 full run:
 `compile` (the plan record has no compiled size in that mode: over 52 einsum labels), `memory` (largest sum of
 live tensors over `--max-gb`), `predicted_slow` (over `--max-run` seconds per run, by `results/p4_estimate.csv`).
 Skipped plans get a timing record with that status and no times.
@@ -57,15 +63,16 @@ SESSIONS = ("s1", "s2")
 
 
 def modes_of(session: str, sampled: bool) -> tuple[str, ...]:
+    """The blocks a circuit can have in a session; `inventory` drops the extra ones that are too long."""
     return ("hyper", "dense") if (session == "s1" and sampled) else ("hyper",)
 
 
-def planned(plans: list[dict], sampled: bool, max_dups: int) -> tuple[list[dict], list[dict]]:
+def planned(plans: list[dict], dups: bool, max_dups: int) -> tuple[list[dict], list[dict]]:
     """(distinct plans of repeat 0, records to time again as duplicates) for one circuit."""
     from qctn.bench.protocol import distinct, duplicates
 
     rep0 = [p for p in plans if p["repeat"] == 0 and p["hash"]]
-    return distinct(rep0), (duplicates(rep0, max_dups) if sampled else [])
+    return distinct(rep0), (duplicates(rep0, max_dups) if dups else [])
 
 
 def size_of(plan: dict, mode: str, coef, max_gb: float, max_run: float) -> dict:
@@ -86,9 +93,10 @@ def size_of(plan: dict, mode: str, coef, max_gb: float, max_run: float) -> dict:
 
 
 def block_of(circuit: str, plans: list[dict], mode: str, session: str, sampled: bool, max_dups: int):
+    """Duplicates are re-timed only in the reference block: session s1, hyperindex mode, sampled circuits."""
     from qctn.bench.protocol import block_order, stable_seed
 
-    d, dups = planned(plans, sampled, max_dups)
+    d, dups = planned(plans, sampled and session == "s1" and mode == "hyper", max_dups)
     return block_order(d, dups, seed=stable_seed(circuit, mode, session))
 
 
@@ -116,23 +124,30 @@ def inventory(a) -> None:
                                      time_limit=p["time_limit"], role=role, control=control,
                                      **size_of(p, mode, coefs[mode], a.max_gb, a.max_run)))
     df = pd.DataFrame(rows)
+    # GPU seconds of a block: the runs, plus per timing a transfer and bookkeeping share
+    df["pred_s"] = np.where(df.skip.fillna("") == "", df.pred_run_s * (a.warmup + a.repeats) + 0.3, 0.0) + 0.1
+    block = df.groupby(["session", "circuit", "mode"]).pred_s.sum()
+    # The extra blocks (dense mode, second session) are dropped where they are predicted to take over the cap.
+    extra = [(s, c, m) for (s, c, m), sec in block.items() if (s, m) != ("s1", "hyper") and sec > a.extra_cap]
+    df["dropped"] = [k in set(extra) for k in zip(df.session, df.circuit, df["mode"])]
     df.to_csv(RESULTS / "bench_inventory.csv", index=False)
-    ok = df[df.skip.fillna("") == ""]
-    # GPU seconds of a circuit: the runs, plus per timing a transfer and bookkeeping share, plus a fixed setup
-    load = (ok.assign(s=ok.pred_run_s * (a.warmup + a.repeats) + 0.3).groupby(["session", "circuit"]).s.sum()
-            .add(df.groupby(["session", "circuit"]).size() * 0.1, fill_value=0) + 5.0)
+    keep = df[~df.dropped]
+    load = keep.groupby(["session", "circuit"]).pred_s.sum() + 5.0  # 5 s per circuit: building the network
+    modes = keep.groupby(["session", "circuit"])["mode"].agg(lambda x: ",".join(dict.fromkeys(x)))
     out = []
     for s, n in (("s1", a.shards), ("s2", a.shards2)):
         heap = [(0.0, k) for k in range(n)]
         for c, sec in load[s].sort_values(ascending=False).items():
             tot, k = heapq.heappop(heap)
-            out.append(dict(session=s, circuit=c, shard=k, pred_s=round(float(sec), 1)))
+            out.append(dict(session=s, circuit=c, shard=k, pred_s=round(float(sec), 1), modes=modes[(s, c)]))
             heapq.heappush(heap, (tot + sec, k))
     sh = pd.DataFrame(out)
     sh.to_csv(RESULTS / "bench_shards.csv", index=False)
-    print(df.groupby(["session", "mode", "role"]).size().to_string())
-    print(df.assign(skip=df.skip.fillna("").str.split(":").str[0]).groupby(["session", "mode"]).skip.value_counts()
-          .to_string())
+    print(keep.groupby(["session", "mode", "role"]).size().to_string())
+    print(keep.assign(skip=keep.skip.fillna("").str.split(":").str[0]).groupby(["session", "mode"]).skip
+          .value_counts().to_string())
+    print(f"extra blocks over {a.extra_cap:g} s, dropped:", sorted(extra))
+    print("blocks:", keep.drop_duplicates(["session", "circuit", "mode"]).groupby(["session", "mode"]).size().to_dict())
     print("predicted GPU hours:", (sh.groupby("session").pred_s.sum() / 3600).round(2).to_dict())
     print("per shard (s):", sh.groupby(["session", "shard"]).pred_s.sum().round(0).to_dict())
 
@@ -140,7 +155,8 @@ def inventory(a) -> None:
 # ---------------------------------------------------------------- run (GPU)
 
 def run_circuit(row: dict, plans: list[dict], net: dict, ds, a, coefs, env: dict, counter: list[int],
-                out_dir: Path) -> dict:
+                out_dir: Path, modes: tuple[str, ...] | None = None) -> dict:
+    """Time one circuit's blocks. `modes`: the blocks to run (from the shards file); default `modes_of`."""
     from qctn.bench import from_ssa, make, network_hash
     from qctn.bench.protocol import DTYPE, PROTOCOL
     from qctn.bench.provenance import device_state
@@ -159,7 +175,7 @@ def run_circuit(row: dict, plans: list[dict], net: dict, ds, a, coefs, env: dict
     part = out_dir / f"{row['circuit']}.jsonl.part"
     n_timed = 0
     with open(part, "w") as f:
-        for mode in modes_of(a.session, sampled):
+        for mode in modes or modes_of(a.session, sampled):
             programs: dict[str, tuple] = {}
             mf_failed = False
             state = device_state() if a.backend == "cupy" else {}
@@ -220,11 +236,14 @@ def run(a) -> None:
         by_c.setdefault(p["circuit"], []).append(p)
     circ = pd.read_csv(a.circuits_file).set_index("circuit", drop=False)
     k = a.shard if a.shard is not None else int(os.environ.get("SLURM_ARRAY_TASK_ID", -1))
+    block_modes: dict[str, tuple] = {}
     if a.circuits:
         mine = a.circuits.split(",")
     else:
         sh = pd.read_csv(a.shards_file)
-        mine = sh[(sh.session == a.session) & (sh.shard == k)].sort_values("pred_s", ascending=False).circuit.tolist()
+        sh = sh[(sh.session == a.session) & (sh.shard == k)].sort_values("pred_s", ascending=False)
+        mine = sh.circuit.tolist()
+        block_modes = {r.circuit: tuple(r.modes.split(",")) for r in sh.itertuples()}
     job = os.environ.get("SLURM_JOB_ID") or f"local{os.getpid()}"
     env = dict(session=f"{a.session}-{job}", node=node_name(), versions=library_versions(a.backend),
                device=device(a.backend), slurm_job=os.environ.get("SLURM_JOB_ID"),
@@ -256,7 +275,8 @@ def run(a) -> None:
             info["stopped_at_deadline"] = c
             break
         before = gpu_snapshot()[0] if gpu else None
-        res = run_circuit(circ.loc[c].to_dict(), by_c.get(c, []), nets[c], ds, a, coefs, env, counter, tdir)
+        res = run_circuit(circ.loc[c].to_dict(), by_c.get(c, []), nets[c], ds, a, coefs, env, counter, tdir,
+                          block_modes.get(c))
         res.update(gpu_before=before, gpu_after=gpu_snapshot()[0] if gpu else None)
         info["circuits"].append(res)
         task_file.write_text(json.dumps(info, indent=1))
@@ -322,6 +342,8 @@ def main(argv=None):
     p = sub.choices["inventory"]
     p.add_argument("--shards", type=int, default=12, help="shards of session s1")
     p.add_argument("--shards2", type=int, default=3, help="shards of session s2")
+    p.add_argument("--extra-cap", type=float, default=300.0,
+                   help="predicted seconds above which a dense or second-session block is left out")
     p = sub.choices["run"]
     p.add_argument("--out", required=True)
     p.add_argument("--session", required=True, choices=SESSIONS)

@@ -24,9 +24,12 @@ sessions. The statistic is the mean of the 50 runs. Writes
   sampled circuits: distinct plans, range of flops and width.
 - `results/bench_vs_release.csv` and `bench_vs_release_summary.csv`: our plan against the release's plan of the
   same generator on the same network: identical or not, our time against the full run's time of the
-  release's plan. `rqc_hyper` marks RQC rows in hyperindex mode, where the full run's networks had other
-  (unrecorded) gate draws.
+  release's plan (`ratio`), and the same with each time divided by its own run's MinFill time (`rel_ratio`),
+  which removes what the two runs' sessions differ by. `rqc_hyper` marks RQC rows in hyperindex mode, where
+  the full run's networks had other (unrecorded) gate draws.
 - `results/bench_planning.csv`: planning seconds per generator and limit, next to phase 3's (login node).
+- `results/bench_planning_load.csv` (only if `--loaded` exists): the generator runs of four shards that first
+  ran on a node under heavy load from other jobs, against their reruns in the dataset.
 """
 from __future__ import annotations
 
@@ -161,7 +164,7 @@ def limits(tab: pd.DataFrame, gen: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataF
         ref = d[d.time_limit == 10.0].set_index("circuit")
         for lim in sorted(d.time_limit.dropna().unique(), reverse=True):
             x = d[d.time_limit == lim].set_index("circuit")
-            j = x.join(ref, rsuffix="_10", how="inner")
+            j = x.join(ref.add_suffix("_10"), how="inner")
             m = meta.loc[x.plan_id]
             both = j[(j.timing_status == "ok") & (j.timing_status_10 == "ok")]
             r = both["mean"] / both.mean_10
@@ -258,19 +261,26 @@ def release(ds, tab: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                          identical=hashes[r.plan] is not None and hashes[r.plan] == o.hash,
                          ours_fallback=o.fallback, ours_status=o.timing_status, release_status=r.status,
                          ours_mean=o["mean"], release_mean=r.mean if r.status == "ok" else np.nan,
+                         ours_speedup=o.speedup, release_speedup=r.sp_mean if r.status == "ok" else np.nan,
                          ours_log2_flops=o.log2_flops, release_log2_flops=r.log2_flops,
                          ours_hash=o.hash, release_hash=hashes[r.plan]))
     R = pd.DataFrame(rows)
+    # ratio: our time over the full run's time of the release's plan. rel_ratio: the same with each time
+    # divided by its own run's MinFill time, which removes what the two runs' sessions differ by.
     R["ratio"] = R.ours_mean / R.release_mean
+    R["rel_ratio"] = R.release_speedup / R.ours_speedup
     out = []
     for (m, rq, g, same), d in R.groupby(["mode", "rqc_hyper", "generator", "identical"]):
-        x = d.ratio.dropna()
+        x, y = d.ratio.dropna(), d.rel_ratio.dropna()
+        both = d.dropna(subset=["ratio"])
         out.append(dict(mode=m, rqc_hyper=rq, generator=g, identical=same, plans=len(d), timed_both=len(x),
                         ratio_median=x.median(), ratio_p10=x.quantile(0.1), ratio_p90=x.quantile(0.9),
                         abs_dev_median=(x - 1).abs().median(), abs_dev_p95=(x - 1).abs().quantile(0.95),
-                        ours_faster_5pct=int((x < 1 / 1.05).sum()), ours_slower_5pct=int((x > 1.05).sum()),
-                        total_ratio=d.dropna(subset=["ratio"]).ours_mean.sum()
-                        / d.dropna(subset=["ratio"]).release_mean.sum() if len(x) else np.nan,
+                        total_ratio=both.ours_mean.sum() / both.release_mean.sum() if len(x) else np.nan,
+                        rel_pairs=len(y), rel_ratio_median=y.median(), rel_ratio_p10=y.quantile(0.1),
+                        rel_ratio_p90=y.quantile(0.9), rel_abs_dev_median=(y - 1).abs().median(),
+                        rel_abs_dev_p95=(y - 1).abs().quantile(0.95),
+                        ours_faster_5pct=int((y < 1 / 1.05).sum()), ours_slower_5pct=int((y > 1.05).sum()),
                         d_log2_flops_median=(d.ours_log2_flops - d.release_log2_flops).median()))
     return R, pd.DataFrame(out)
 
@@ -294,12 +304,40 @@ def planning(gen: pd.DataFrame) -> pd.DataFrame:
     return out.sort_values(["time_limit", "order"], ascending=[False, True], na_position="first").drop(columns="order")
 
 
+def loaded(gen: pd.DataFrame, raw: Path) -> pd.DataFrame:
+    """The same generator runs on a node under heavy load from other jobs (`raw`: the set-aside output of
+    `bench_generate.py run`), against the dataset's runs of the same circuits: planning seconds and plans."""
+    from qctn.bench import read_jsonl
+
+    rows = [flat(r) for f in sorted(raw.glob("plans/*.jsonl")) for r in read_jsonl(f) if r["record"] == "plan"]
+    if not rows:
+        return pd.DataFrame()
+    j = pd.DataFrame(rows).merge(gen, on="id", suffixes=("_loaded", ""))
+    j = j[(j.status == "ok") & (j.status_loaded == "ok")]
+    out = []
+    for (g, lim), d in j.groupby(["generator", "time_limit"], dropna=False):
+        r = d.planning_s_loaded / d.planning_s
+        df = d.hyper_log2_flops_loaded.astype(float) - d.hyper_log2_flops.astype(float)
+        out.append(dict(generator=g, time_limit=lim, runs=len(d), circuits=d.circuit.nunique(),
+                        load1_loaded=d.meta_load1_loaded.median(), load1=d.meta_load1.median(),
+                        planning_ratio_median=r.median(), planning_ratio_p90=r.quantile(0.9), planning_ratio_max=r.max(),
+                        same_plan=int((d.hash == d.hash_loaded).sum()),
+                        fallback_loaded=int(d.fallback_loaded.sum()), fallback=int(d.fallback.sum()),
+                        d_log2_flops_median=df.median(), d_log2_flops_p90=df.quantile(0.9), d_log2_flops_max=df.max(),
+                        worse_plans=int((df > 1e-9).sum()), better_plans=int((df < -1e-9).sum())))
+    out = pd.DataFrame(out)
+    out["order"] = out.generator.map(GENS.index)
+    return out.sort_values(["time_limit", "order"], ascending=[False, True], na_position="first").drop(columns="order")
+
+
 def main(argv=None):
     from qctn.bench import Dataset
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", default=str(DATASET))
     ap.add_argument("--out", default=str(RESULTS))
+    ap.add_argument("--loaded", default=str(RESULTS / "raw" / "bench" / "gen1_loaded"),
+                    help="raw output of generator runs on a loaded node, if any")
     a = ap.parse_args(argv)
     out = Path(a.out)
     ds = Dataset.load(a.dataset)
@@ -326,9 +364,13 @@ def main(argv=None):
     VS.to_csv(out / "bench_vs_release_summary.csv", index=False)
     PL = planning(gen)
     PL.to_csv(out / "bench_planning.csv", index=False)
+    LD = loaded(gen, Path(a.loaded)) if Path(a.loaded).is_dir() else pd.DataFrame()
+    if len(LD):
+        LD.to_csv(out / "bench_planning_load.csv", index=False)
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.float_format", "{:.4g}".format)
     for name, df in (("noise", N), ("limits", L), ("best of seven", B), ("repeated runs", RS),
-                     ("against the release's plans", VS), ("planning", PL.drop(columns="hosts"))):
+                     ("against the release's plans", VS), ("planning", PL.drop(columns="hosts")),
+                     ("planning on a loaded node", LD)):
         print(f"\n== {name}\n{df.to_string(index=False)}")
     h = tab[tab["mode"] == "hyper"]
     print(f"\n{len(ds.networks)} networks, {len(ds.plans)} plan records, {len(ds.steps)} distinct plans, "

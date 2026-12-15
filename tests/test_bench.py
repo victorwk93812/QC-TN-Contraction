@@ -267,19 +267,24 @@ def test_timing_run_on_cpu(tmp_path):
                            max_gb=15.0, max_dups=3, calibration="calib/test.json")
     env = dict(session="s1-test", node="n1", versions=dict(numpy=np.__version__), device=dict(model="cpu", index=None))
     row = dict(circuit="QFT_5", source=c.label(), sample=True, aliases="")
+    (tmp_path / "h").mkdir()
     res = bench_time.run_circuit(row, plans, net, ds, a, fit_coefficients(), env, [0], tmp_path)
     recs = read_jsonl(tmp_path / "QFT_5.jsonl")
-    assert res["timed"] == len(recs) == 10  # per mode: MinFill x3, gn, and the duplicate under minfill_mrs
+    # per mode: MinFill x3 and gn; in the hyperindex block also the duplicate under minfill_mrs
+    assert res["timed"] == len(recs) == 9
     ds.timings = recs
     assert ds.validate() == []
     amp = statevector(circ)[0]
-    for mode in ("hyper", "dense"):
+    for mode, dup in (("hyper", ["duplicate"]), ("dense", [])):
         r = [x for x in recs if x["mode"] == mode]
         assert [x["control"] for x in r if x["control"]] == ["start", "mid", "end"]
-        assert sorted(x["role"] for x in r) == ["control", "control", "duplicate", "plan", "plan"]
+        assert sorted(x["role"] for x in r) == ["control", "control"] + dup + ["plan", "plan"]
         assert all(x["status"] == "ok" and len(x["times"]) == 3 and x["calibration"] == "calib/test.json" for x in r)
         assert all(abs(complex(*x["result"]) - amp) < 1e-5 for x in r)
-    assert [x["position"] for x in recs] == list(range(10))
+    assert [x["position"] for x in recs] == list(range(9))
+    only = bench_time.run_circuit(dict(row, circuit="QFT_5"), plans, net, ds, a, fit_coefficients(), env, [0],
+                                  tmp_path / "h", modes=("hyper",))
+    assert only["timed"] == 5 and {x["mode"] for x in read_jsonl(tmp_path / "h" / "QFT_5.jsonl")} == {"hyper"}
     dup = next(x for x in recs if x["role"] == "duplicate")
     assert dup["plan_id"] == "QFT_5/minfill_mrs/10.0/0" and dup["plan"] == plans[0]["hash"]
     t = ds.table()
