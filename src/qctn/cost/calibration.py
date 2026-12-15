@@ -293,6 +293,11 @@ def measure(backend: str = "numpy", *, kinds=KINDS, steps: dict[str, list[Step]]
                 row.update(status="skipped: slow", estimate=float(s.flops * rate), ran=False)
                 continue
             try:
+                if gpu:
+                    # an empty pool for every step, as a plan finds it: with free blocks of other sizes left in
+                    # it, CuPy's pool splits one for each temporary and merges it back when released, and a
+                    # step with several temporaries (einsum's matmul route) issues some 10% slower
+                    xp.get_default_memory_pool().free_all_blocks()
                 a, b = instantiate(s, xp, dtype, seed=i)
                 f = call(s, xp)
                 sync()

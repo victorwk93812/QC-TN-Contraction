@@ -16,7 +16,9 @@ right after it, on the same node and cores. In order:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,12 +41,22 @@ def main(argv=None):
     a = ap.parse_args(argv)
     import cm_steps
     import cm_time
+    import p4full_timing
     from qctn.cost.__main__ import main as cost
+
+    def neighbours(phase):
+        """Log the jobs on this node: another job's load changes the host's speed (see the notes)."""
+        node = os.environ.get("SLURMD_NODENAME")
+        if node:
+            jobs = p4full_timing.sh(["squeue", "-h", "-w", node, "-o", "%i %C %b %T"]).splitlines()
+            print(f"{time.strftime('%H:%M:%S')} {phase}: jobs on {node}: {jobs}", flush=True)
 
     raw = ROOT / "results" / "raw" / "cm"
     cal = ["calibrate", "--backend", a.backend] + a.calibrate_args.split()
+    neighbours("start")
     cost(cal + ["--out", str(ROOT / "results" / f"cm_cal_{a.name}.json"),
                 "--measurement", str(raw / "cal" / f"{a.name}.raw.json")])
+    neighbours("calibrated")
     if a.quick_too:
         for short in ("quick", "tiny"):
             cost(cal + [f"--{short}", "--out", str(ROOT / "results" / f"cm_cal_{a.name}_{short}.json"),
@@ -52,9 +64,11 @@ def main(argv=None):
     if a.circuits:
         cm_time.main(["run", "--backend", a.backend, "--circuits", a.circuits,
                       "--out", str(raw / "time" / a.name)] + extra)
+        neighbours("timed")
     if a.profile:
         cm_steps.main(["profile", "--backend", a.backend, "--circuits", a.profile,
                        "--out", str(raw / "steps" / a.name)])
+    neighbours("end")
 
 
 if __name__ == "__main__":
