@@ -1,15 +1,30 @@
 \section{Summary}
 
-\begin{frame}{Summary}
+% Two frames since the "beyond the paper" section has four results: the first frame is the review, the directions and the
+% benchmark proposal, word for word as before; the second is the reproduction and what followed it.
+
+\begin{frame}{Summary: the paper, three directions, the benchmark proposal}
     \begin{itemize}
         \item \textbf{Paper.} Classical simulation cost of any bounded-arity circuit is $T^{O(1)}\exp[O(\tw(\GC))]$, via $\cc(G)=\tw(G^*)$ and near-optimal orders from tree decompositions. Sharp: depth 3 easy, depth 4 can be $\Omega(n)$. MBQC on $\ket{G}$ costs $\exp[O(\tw(G))]$.
         \item \textbf{Direction 1.} Treewidth is not tight: rank-width and linear rank-width methods (FeynmanDD, ZX, sums-of-powers) beat it on structured circuits. Build the parameter hierarchy and a rewrite engine; revisit modular exponentiation.
         \item \textbf{Direction 2.} Contraction ordering still has topology-specific slack (local refinement, learned rankers). Quantify the optimality gap with exact solvers; exploit circuit-derived decompositions.
         \item \textbf{Direction 3.} Bridge exact contraction with BP corrections and Pauli-path truncation through an effective contraction complexity under noise.
+        \item \textbf{Benchmark idea.} Worth doing as a predictive two-axis study with a common deliverable and measured hardness parameters; the deliverable is a decision rule for compilers and simulator front-ends.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Summary: the reproduction, and beyond the paper}
+    \begin{itemize}
         % Section 4; src/notes/release-issues.md entries 3, 4, 7, 9
         \item \textbf{Reproduction.} The learned ranker's code reproduces (Table 6 with the notebook's two-model recipe, features, five of seven generators, executor); Table 7, the win rate and the baselines do not. Supported, moderately: its labels follow host-side overhead of the authors' stack, not GPU work, with about 10\% noise per plan. Not established: that they are exactly those times.
-        % Section 5; src/notes/ext-full-process.md, src/notes/ext-cost-model.md; results/fp_breakeven.csv, fp_size.csv, cm_calibrations.csv, cm_accuracy.csv, cm_ranking_summary.csv
-        \item \textbf{Beyond the paper.} On the release's circuits, choosing among seven plans pays only after hundreds of contractions of one network; the saving is 3.2\% below $2^{30}$ flops, 58--88\% from $2^{36}$ up. A cost function calibrated in 146 s predicts a plan's seconds to 4\% in its own session and ranks a circuit's plans far better than the flop count.
-        \item \textbf{Benchmark idea.} Worth doing as a predictive two-axis study with a common deliverable and measured hardness parameters; the deliverable is a decision rule for compilers and simulator front-ends.
+        % Section 5; src/notes/ext-full-process.md; results/fp_breakeven.csv, fp_size.csv, bench_limits_best.csv
+        \item \textbf{The whole process.} On the release's circuits, choosing among seven plans pays only after hundreds of contractions of one network (about 800 for the whole benchmark); the saving is 3.2\% below $2^{30}$ flops of the MinFill plan and 58--88\% from $2^{36}$ up.
+        % Section 5; src/notes/ext-cost-model.md; results/cm_calibrations.csv, cm_accuracy.csv
+        \item \textbf{A cost function in seconds.} Calibrated in 146 s on the target machine, it predicts a plan's time to 4\% in its own session; another session's level moves with the node, the order of a circuit's plans carries over.
+        % Section 5; src/notes/ext-benchmark.md; results/bench_noise.csv, bench_resolved.csv, bench_limits_summary.csv
+        \item \textbf{An open benchmark.} Our own plans with their planning times and controls. Two plans closer than 2.7\% cannot be told apart: \enquote{the best plan} is a measured fact on a quarter of the circuits. FlowCutter keeps its plan at a 1 s limit; Tamaki and Jdrasil do not.
+        % Section 5; src/notes/ext-residual-ranker.md; results/rr_ranking_summary.csv, rr_select_summary.csv, rr_select_by_n.csv
+        \item \textbf{Selection.} The cost function's pick is at the noise floor (97.2\% of circuits within the resolution, 98.1\% for a second timing); learning on top of it adds nothing measurable. What costs is planning: MinFill plus FlowCutter for 1 s, run where the MinFill plan is large, breaks even after 14 to 32 repeats against 835 for all seven. For one contraction nothing beats plain MinFill.
+        \item \textbf{Not established.} Another GPU, executor or day; larger circuits (being measured).
     \end{itemize}
 \end{frame}
