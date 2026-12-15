@@ -428,7 +428,7 @@ plan records of the seven generators, 967 distinct plans, 1294 timing records), 
 - **The 13 GB memory rule holds for MinFill's plans and not for the others**: between 11 and 13 GB by the count
   with copies, 8 of the 18 plans of other generators (the extension's included) ran out of memory. Below 11 GB
   all 429 ran.
-- **The cost model's bias beyond its grid is the same for the other generators' plans as for MinFill's (-8 to
+- **The cost model's bias beyond its grid is the same for the other generators' plans as for MinFill's (-7 to
   -11%), except Tamaki's (-36%)** and those of the extension (cotengra search).
 - **Extension: cotengra search**, at about the seven's planning time: where its plan fits (28 or 29 of the 49
   candidates per objective) it is faster than the best of seven on 14 to 17 and slower on 7 to 9; on 14
@@ -536,7 +536,7 @@ needs; it is carried by the networks with the large savings. The per-network num
   (`best7_1s`: 94% for 53%). The cost model picks the faster of the two on all 49; its break-even is higher
   (3.1) because compiling both plans is counted.
 - By size. Up to 2000 tensors (25 networks): `best7` saves 74% in the sum (87% at the median), set break-even
-  34; `best7_1s` 68%, 14; `mf_fc1` 62%, **0.9**. Over 2000 tensors (24 networks, the deep grids of 16 to 22
+  34; `best7_1s` 68%, 14; `mf_fc1` 62%, **0.9**. Over 2000 tensors (24 networks, the deep grids of 16 to 24
   qubits): `best7` 30%, 77 (median network 150); `mf_fc1` 0.1%.
 
 **The other candidates and the near networks** (Girvan-Newman limit 30 s):
