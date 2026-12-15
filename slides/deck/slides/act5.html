@@ -8,7 +8,10 @@
     <li class="fragment">The order, not the network, decides the cost: one ring already shows rank <span data-bind="F04:trees.good.max_rank"></span> against rank <span data-bind="F04:trees.bad.max_rank"></span>.</li>
     <li class="fragment">Bottom-up greedy rules see distance-2 structure; top-down separator methods see the global cut — but balance alone does not minimize width.</li>
     <li class="fragment">Width, FLOPs, memory and GPU runtime are four different objectives, and they disagree on real graphs.</li>
-    <li class="fragment">Ranking a diverse pool of plans beats committing to any single heuristic.</li>
+    <!-- PROPOSED WORDING (Dec 2026, after the larger-circuits result); the takeaways' wording is the user's to decide.
+         The text before the proposal, to restore it: "Ranking a diverse pool of plans beats committing to any single heuristic." -->
+    <li class="fragment">Ranking a diverse pool of plans beats committing to any single heuristic, per contraction; whether generating the pool pays
+      depends on how often the network is contracted and how large it is.</li>
   </ol>
   <div class="fragment math-anchor">
     \[ \chi^{\tw(L(G))}\ \le\ \text{peak memory of the best order},\qquad \tw\ \asymp\ \text{balanced separator size},\qquad \text{runtime}=F(\text{plan shape},\ \text{hardware}) \]

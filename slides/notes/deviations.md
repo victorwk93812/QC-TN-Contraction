@@ -87,8 +87,11 @@ Where the larger-circuit slides and the notes word a number differently, or a sl
 - `lc3` says the networks of over 2000 tensors are on 16 to 24 qubits (`bl_res_plans.csv`; a 2x12 grid of depth 133 is among them); the
   notes say "the deep grids of 16 to 22 qubits".
 - The slides say "cost function" where the notes on larger circuits say "cost model": one name for it throughout the deck.
-Not changed, and in tension with `bx3` and `bl2`: takeaway 4 of Act V ("ranking a diverse pool of plans beats committing to any
-single heuristic") holds per contraction; whether it pays depends on how often and how large (see the rounds' reports).
+Proposed, for the user to decide (one commit of its own, the earlier texts kept in comments next to the new ones): takeaway 4 of
+Act V was "Ranking a diverse pool of plans beats committing to any single heuristic", which holds per contraction and is in tension
+with `bx3`, `bl2` and `lc2`; the proposal adds "per contraction; whether generating the pool pays depends on how often the network
+is contracted and how large it is". The roadmap's title on deck slide 8 was "Roadmap: from a cost problem to a learned ranker"; the
+proposal adds "and to when choosing a plan pays".
 Proposal slide 10 (spectrum) became "Certificates that treewidth is large" (K₅ and the 4×4 grid); the spectrum
 picture moved into the primer. Act I is 9 min, Act II 9 min (F00).
 
