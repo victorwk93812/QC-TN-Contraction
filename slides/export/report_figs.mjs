@@ -7,10 +7,17 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 
-const FIGS = [
-  ["rp6", '[data-fig="forest"]', "repro_labels_forest"],       // deck slide 56, trace R6
-  ["rp8", '[data-fig="copies"]', "repro_identical_plans"],     // deck slide 58, trace R8
+//   node export/report_figs.mjs beyond_    only the figures whose name contains an argument (leaves the other PNGs alone)
+const ALL = [
+  ["rp6", '[data-fig="forest"]', "repro_labels_forest"],            // deck slide 56, trace R6
+  ["rp8", '[data-fig="copies"]', "repro_identical_plans"],          // deck slide 58, trace R8
+  ["bx3", '[data-fig="breakeven"]', "beyond_break_even"],           // deck slide 62, trace X2
+  ["bx4", '[data-fig="sizetrend"]', "beyond_saving_by_size"],       // deck slide 63, trace X3
+  ["bx5", '[data-fig="pipeline"]', "beyond_pipeline"],              // deck slide 64, trace X4
+  ["bx6", '[data-fig="predscatter"]', "beyond_predicted_measured"], // deck slide 65, trace X5
 ];
+const only = process.argv.slice(2);
+const FIGS = only.length ? ALL.filter(([, , name]) => only.some((a) => name.includes(a))) : ALL;
 const out = "../report/figures";
 fs.mkdirSync(out, { recursive: true });
 
