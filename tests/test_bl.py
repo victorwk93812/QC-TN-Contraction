@@ -78,6 +78,25 @@ def test_plan_size_and_fit_class():
     assert B.fit_class(dict(error="more than 52 labels"), B.CARD_GB) == "labels"
 
 
+def test_sweep_selection_helpers():
+    import pandas as pd
+
+    import bl_sizes as S
+
+    df = pd.DataFrame(dict(
+        circuit=["RQC_2_8_20", "RQC_2_8_21", "RQC_2_8_22", "RQC_2_8_30", "QFT_qasm_30", "QFT_qasm_31"],
+        series=["RQC 2x8"] * 4 + ["qasm:qft"] * 2, gates=[100, 100, 110, 150, 500, 500],
+        tensors=[200, 200, 220, 300, 900, 900], peak_copy_gb=[1.0, 1.0, 14.0, None, 2.0, 2.0],
+        pred_a_s=[0.5, 0.5, 2.0, None, 1.0, 4.0], error=[None, None, None, "more than 52 labels", None, None]))
+    d = S.distinct_networks(df)
+    # depth 21 adds no gate on this grid: the same network as depth 20. QASM files are never merged.
+    assert d.circuit.tolist() == ["RQC_2_8_20", "RQC_2_8_22", "RQC_2_8_30", "QFT_qasm_30", "QFT_qasm_31"]
+    assert S.classify(d, B.FIT_GB).tolist() == ["fits", "memory", "labels", "fits", "fits"]
+    t = pd.DataFrame(dict(pred_a_s=[1.0, 1.1, 2.0, 4.0, 4.1, 8.0]))
+    assert S.thin(t, 3).pred_a_s.tolist() == [1.0, 2.0, 8.0] and len(S.thin(t, 10)) == 6
+    assert S.spaced(pd.DataFrame(dict(x=range(10))), 2).x.tolist() == [4, 9]
+
+
 def test_repeats_rule():
     assert B.repeats_for(0.1, 120) == 50  # short plans keep the standard 50
     assert B.repeats_for(2.4, 120) == 50

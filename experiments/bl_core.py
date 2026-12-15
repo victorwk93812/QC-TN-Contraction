@@ -22,9 +22,9 @@ CALIBRATIONS = {"a": RESULTS / "cm_cal_v100_a.json", "b": RESULTS / "cm_cal_v100
 GRID_MAX_ELEMENTS = 1 << 26
 GRID_MAX_FLOPS = 1 << 36
 CARD_GB = 15.8  # Tesla V100-SXM2-16GB, as CuPy reports it
-# What fits, by the count with copies (`step_memory`). From the probes and the open benchmark: every MinFill plan
-# up to 13.02 GB ran (18 plans), every one from 13.65 GB ran out of memory (11 plans). The run holds more than the
-# count: CuPy's pool had 1.0 to 1.4 times as much after a run.
+# What fits, by the count with copies (`step_memory`). From the probes and the open benchmark: the 30 probed
+# MinFill plans up to 13.02 GB ran, the 10 from 13.65 GB up ran out of memory. A run holds more than the count:
+# CuPy's pool had 1.0 to 1.5 times as much after a run (at most 14.9 GB). Between 13.02 and 13.65 nothing was run.
 FIT_GB = 13.0
 
 

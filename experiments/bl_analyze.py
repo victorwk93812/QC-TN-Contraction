@@ -11,7 +11,9 @@ writes
 - `results/bl_generators.csv`: per generator and limit on the candidate networks: planning seconds, plans that
   fit, fallbacks; `results/bl_frontier.csv`: the networks whose MinFill plan doesn't fit, with the generators
   whose plan does;
-- `results/bl_gn.csv`: Girvan-Newman's seconds against the network's size, and what a time limit costs;
+- `results/bl_series.csv`: per generated series (each RQC grid, QFT, QFT_IQFT, GHZ), how far MinFill's plan fits;
+- `results/bl_gn.csv`: Girvan-Newman's seconds against the network's size; `results/bl_gn_limits.csv`: what a
+  time limit on it costs in planning seconds and in the predicted best plan;
 - `results/bl_size_list.csv`: the list (one row per network): size, MinFill plan, generators that fit, planning
   seconds, predicted best plan, GPU seconds to time it under the long-run rule;
 - `results/bl_options.csv`: the options for the run, with their GPU-hours;
@@ -164,6 +166,76 @@ def gn_table(pl: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
+def gn_limits(pl: pd.DataFrame, bias: float) -> pd.DataFrame:
+    """What a time limit on Girvan-Newman costs, on the networks whose MinFill plan fits: planning seconds of
+    all seven (10 s limits) and the predicted time of the best plan that fits, when `gn` counts only where it
+    finished within the limit. The runs here were stopped at 300 s, so that is the longest limit shown."""
+    d = pl[pl.role.isin(["candidate", "near"])]
+    d = d[d.time_limit.isna() | (d.time_limit == 10.0)]
+    ok = d[(d.status == "ok") & (d.fit == "fits")]
+    gn = d[d.generator == "gn"].set_index("circuit")
+    rest = d[d.generator != "gn"].groupby("circuit").planning_s.sum()
+    mf = ok[ok.generator == "mf"].set_index("circuit").pred_a_s * bias
+    rows = []
+    for lim in (0.0, 10.0, 30.0, 60.0, 120.0, 300.0):
+        done = gn[(gn.status == "ok") & (gn.planning_s <= lim)].index
+        use = ok[(ok.generator != "gn") | ok.circuit.isin(done)]
+        best = use.groupby("circuit").pred_a_s.min() * bias
+        g = gn[gn.plan.isin(use.plan) & gn.index.isin(done)]
+        wins = int((g.pred_a_s * bias <= best.reindex(g.index) * 1.0001).sum())
+        rows.append(dict(gn_limit_s=lim, networks=len(mf), gn_finished=len(done), gn_plan_fits=len(g),
+                         gn_plan_is_best=wins, gn_s=gn.planning_s.clip(upper=lim).sum(),
+                         planning_all_s=rest.sum() + gn.planning_s.clip(upper=lim).sum(),
+                         planning_median_s=(rest + gn.planning_s.clip(upper=lim).reindex(rest.index)).median(),
+                         mf_sum_s=mf.sum(), best_sum_s=best.reindex(mf.index).sum(),
+                         saving_share=1 - best.reindex(mf.index).sum() / mf.sum()))
+    return pd.DataFrame(rows)
+
+
+def gn_limits_bench() -> pd.DataFrame:
+    """The same question on the open benchmark, with measured times (`results/bench_table.csv`, hyperindex,
+    standard limits, the circuits whose MinFill plan was timed): what a time limit on Girvan-Newman would have
+    cost there."""
+    t = pd.read_csv(R / "bench_table.csv")
+    t = t[(t["mode"] == "hyper") & (t.time_limit.isna() | (t.time_limit == 10.0))]
+    mf = t[(t.generator == "mf") & t["mean"].notna()].set_index("circuit")["mean"]
+    t = t[t.circuit.isin(mf.index)]
+    gn = t[t.generator == "gn"].set_index("circuit")
+    rest = t[t.generator != "gn"].groupby("circuit").planning_s.sum()
+    ok = t[t["mean"].notna()]
+    rows = []
+    for lim in (0.0, 10.0, 30.0, 60.0, 120.0, 600.0):
+        done = gn[gn.planning_s <= lim].index
+        use = ok[(ok.generator != "gn") | ok.circuit.isin(done)]
+        best = use.groupby("circuit")["mean"].min().reindex(mf.index)
+        gs = gn.planning_s.fillna(0).clip(upper=lim).reindex(mf.index).fillna(0)
+        rows.append(dict(gn_limit_s=lim, networks=len(mf), gn_finished=len(done), gn_s=gs.sum(),
+                         planning_all_s=rest.reindex(mf.index).sum() + gs.sum(), mf_sum_s=mf.sum(),
+                         best_sum_s=best.sum(), saving_share=1 - best.sum() / mf.sum(),
+                         breakeven_all=(rest.reindex(mf.index).sum() + gs.sum()) / (mf.sum() - best.sum())))
+    return pd.DataFrame(rows)
+
+
+def series(sw: pd.DataFrame) -> pd.DataFrame:
+    """Per generated series (an RQC grid, QFT, ...): how far MinFill's plan fits."""
+    rows = []
+    d = S.distinct_networks(sw[sw.catalog_family & ~sw.series.str.startswith("qasm:") & (sw.fit != "error")])
+    d = d.assign(size=d.circuit.str.extract(r"(\d+)$")[0].astype(int))
+    for s, g in d.groupby("series"):
+        g = g.sort_values("size")
+        fits, over = g[g.fit == "fits"], g[g.fit != "fits"]
+        top = fits.sort_values("pred_a_s").tail(1)
+        rows.append(dict(series=s, qubits=int(g.qubits.max()) if s != "GHZ" and not s.startswith("QFT") else None,
+                         size_min=g["size"].min(), size_max=g["size"].max(), networks=len(g), fits=len(fits),
+                         first_not_fitting=over["size"].min() if len(over) else None,
+                         last_fitting=fits["size"].max() if len(fits) else None,
+                         fits_1s=int((fits.pred_a_s >= 1).sum()),
+                         slowest_fit=top.circuit.iloc[0] if len(top) else "",
+                         slowest_fit_s=top.pred_a_s.iloc[0] if len(top) else None,
+                         slowest_fit_log2_flops=top.log2_flops.iloc[0] if len(top) else None))
+    return pd.DataFrame(rows)
+
+
 def slicing(sw: pd.DataFrame, limit: float, bias: float) -> pd.DataFrame:
     rows = []
     cat = S.distinct_networks(sw[sw.catalog_family])
@@ -207,7 +279,7 @@ def options(sl: pd.DataFrame, a) -> pd.DataFrame:
     sets = {
         "A: every family, shallow": pd.concat([pick(c, 3, 1), pick(sl[sl.role == "near"], 1)]),
         "B: arithmetic-bound only, deep": pick(c[c.device_bound], 4, 4),
-        "C: B plus the networks MinFill can't run": pd.concat([pick(c[c.device_bound], 4, 3), f]),
+        "C: every network of the list with a plan that fits": pd.concat([c, sl[sl.role == "near"], f]),
     }
     rows = []
     for name, d in sets.items():
@@ -244,6 +316,9 @@ def main(argv=None):
     sl = slicing(sw, a.limit_gb, a.bias)
     sl.to_csv(R / "bl_slicing.csv", index=False)
     print(sl.round(2).to_string())
+    se = series(sw)
+    se.to_csv(R / "bl_series.csv", index=False)
+    print(se.round(2).to_string())
     if not (R / "bl_planning.csv").exists():
         return
     pl = pd.read_csv(R / "bl_planning.csv")
@@ -260,6 +335,12 @@ def main(argv=None):
     gn = gn_table(pl)
     gn.to_csv(R / "bl_gn.csv", index=False)
     print(gn.round(1).to_string())
+    gl = gn_limits(pl, a.bias)
+    gl.to_csv(R / "bl_gn_limits.csv", index=False)
+    print(gl.round(2).to_string())
+    gb = gn_limits_bench()
+    gb.to_csv(R / "bl_gn_limits_bench.csv", index=False)
+    print(gb.round(3).to_string())
     lst = size_list(cands, pl, a.cap, a.bias)
     lst.to_csv(R / "bl_size_list.csv", index=False)
     fr = lst[lst.role == "frontier"]
