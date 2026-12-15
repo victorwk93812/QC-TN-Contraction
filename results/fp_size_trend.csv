@@ -1,0 +1,9 @@
+x,circuits,spearman_saving_s,spearman_saving_rel,loglog_slope,mode
+tensors,224,0.534921,0.124462,1.0676,hyper
+log2_flops,224,0.655087,0.52661,,hyper
+t_mf,224,0.745007,0.380797,1.41456,hyper
+arith_share,224,0.582838,0.533667,,hyper
+tensors,203,0.406273,0.278151,1.6901,dense
+log2_flops,203,0.603911,0.593519,,dense
+t_mf,203,0.666202,0.575558,1.774,dense
+arith_share,203,0.552303,0.567258,,dense

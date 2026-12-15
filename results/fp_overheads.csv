@@ -1,0 +1,16 @@
+item,n,median_s,mean_s,p90_s,max_s,note
+generator mf,224,0.07,0.131473,0.257,3.92,"login node, one process, 10 s limit for the solvers"
+generator gn,218,2.065,9.27982,27.972,121.05,"login node, one process, 10 s limit for the solvers"
+generator minfill_mrs,224,0.11,0.390848,0.48,14.09,"login node, one process, 10 s limit for the solvers"
+generator minfillbg_mrs,224,0.415,1.86339,6.058,39.87,"login node, one process, 10 s limit for the solvers"
+generator fc,224,10.04,10.052,10.09,10.59,"login node, one process, 10 s limit for the solvers"
+generator jdrasil,224,10.15,9.01955,10.26,11.36,"login node, one process, 10 s limit for the solvers"
+generator tamaki,224,10.21,10.2757,10.34,13.88,"login node, one process, 10 s limit for the solvers"
+"all generators, one after another",224,32.89,40.7642,63.606,163.42,
+"all generators, side by side",224,10.21,16.11,28.348,121.05,
+compile one plan (hyper),1438,0.044,0.0859089,0.208,3.03,recorded to 1 ms
+compile one plan (dense),1304,0.012,0.024191,0.062,0.72,recorded to 1 ms
+features of one plan,1438,0.000866562,0.00125433,0.00198162,0.0656344,from the plan's ranks
+parse one plan file,1438,0.0217059,0.0273324,0.041077,0.234237,not part of the pipeline: its plans are in memory
+"model call, 7 plans",50,0.00147474,,,0.00354034,"xgboost predict, release's opt_ndcg"
+model load,1,0.399531,,,,once per process
