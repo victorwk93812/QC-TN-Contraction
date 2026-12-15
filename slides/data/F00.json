@@ -101,24 +101,24 @@
    "label": "REPRODUCTION",
    "title": "Our rebuild, and beyond the paper",
    "first": 51,
-   "last": 73,
-   "slides": 23,
+   "last": 77,
+   "slides": 27,
    "minutes": null,
    "group": 6,
-   "meta": "slides 51\u201373"
+   "meta": "slides 51\u201377"
   },
   {
    "id": "V",
    "label": "ACT V",
    "title": "Conclusion and open questions",
-   "first": 74,
-   "last": 76,
+   "first": 78,
+   "last": 80,
    "slides": 3,
    "minutes": 4,
    "group": 7,
-   "meta": "slides 74\u201376 \u00b7 4 min"
+   "meta": "slides 78\u201380 \u00b7 4 min"
   }
  ],
- "total_slides": 76,
+ "total_slides": 80,
  "total_minutes": 62
 }

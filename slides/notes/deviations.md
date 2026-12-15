@@ -64,6 +64,29 @@ Where these slides and the notes word a number differently:
 - `bn2` compares identical plans with the release's on the 538 pairs that have a time relative to MinFill in both runs (the notes'
   table counts 555 pairs timed in both); median and 95th percentile are the same (1.00, 6.6%).
 - `bn3` counts Jdrasil at 0.1 s as MinFill's plan on 253 networks and no plan on one (an error), as the notes do; the bar shows 254.
+A fifth result joined the section (Dec 2026), before its last slide: `lc1`–`lc4` larger circuits (`src/notes/ext-bench-large.md`: the
+range and the reference set, break-even per network and for the set, which networks, the cost function on these plans). `bx8` is no
+longer "Next": it puts the release's circuits and the larger ones side by side and ends the section on "it depends on how often the
+network is contracted, and how large it is". Two backups follow B6: B7 (other gate draws) and B8 (extension: cotengra search, the
+only place where a planner outside the paper's seven appears). The section is now deck slides 60–77, the arc's box 51–77, Act V
+78–80, backups 81–88; from proposal slide 49 on **deck number = proposal number + 29**; the deck has 80 slides + B1–B8. Traces
+X13–X18 read `results/bl_*.csv`. The slides on the first four results (`bx2`–`bl3`) now say in their titles or boxes that they are
+about the release's circuits (a MinFill contraction of 0.1 s at the median).
+Where the larger-circuit slides and the notes word a number differently, or a slide number is derived:
+- Girvan–Newman is counted with a 30 s limit on every one of these slides, and `lc1` and `lc2` say that the limit is our choice and
+  give the 300 s variant (set break-even 129 and 111).
+- `lc3`'s two rows (up to 2000 tensors, over 2000) are summed in the trace from the per-network rows of `bl_res_circuits.csv` with the
+  definitions of `bl_res_strategies.csv`; that table has no row for them. They agree with the notes' text (74%, 34; 62%, 0.9; 30%, 77;
+  0.1%). The counts next to them (the pair pays within one contraction on 13 of the 25 smaller networks, never on 7) are counted
+  from the same rows.
+- `lc4` gives the cost function's bias per generator from `bl_res_model.csv`: MinFill's plans 8.9% low, the others' 7–11% (Girvan–Newman
+  7.1% on three plans; the notes' summary says 8–11%), Tamaki's 36.3%. "8 of 24 plans of other generators ran out of memory between
+  11 and 13 GB" counts the reference session and the additions together and includes four plans of the extension, which the slide says.
+- B7 counts "the same generator in every draw" and "saving within ten points" among the 11 networks with a MinFill time in more than
+  one draw (11 and 9); `bl_res_seeds.csv` marks the twelfth network, which has one such draw, as holding too (12 and 10 of 12).
+- `lc3` says the networks of over 2000 tensors are on 16 to 24 qubits (`bl_res_plans.csv`; a 2x12 grid of depth 133 is among them); the
+  notes say "the deep grids of 16 to 22 qubits".
+- The slides say "cost function" where the notes on larger circuits say "cost model": one name for it throughout the deck.
 Not changed, and in tension with `bx3` and `bl2`: takeaway 4 of Act V ("ranking a diverse pool of plans beats committing to any
 single heuristic") holds per contraction; whether it pays depends on how often and how large (see the rounds' reports).
 Proposal slide 10 (spectrum) became "Certificates that treewidth is large" (K₅ and the 4×4 grid); the spectrum

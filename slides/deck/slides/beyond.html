@@ -1,12 +1,18 @@
-<!-- Beyond the paper — what choosing a plan is worth, and predicting a plan's seconds (deck slides 60–73; not in the proposal).
+<!-- Beyond the paper — what choosing a plan is worth, and predicting a plan's seconds (deck slides 60–77; not in the proposal).
      bx1: the two questions and where the section goes; bx2–bx4: the whole process against plain MinFill;
      bx5–bx7: a calibrated cost function; bn1–bn3: an open benchmark (our own plans, noise, time limits);
-     bl1–bl3: learning on top of the cost function, and which generators to run; bx8: next.
+     bl1–bl3: learning on top of the cost function, and which generators to run; lc1–lc4: larger circuits
+     (the range and the reference set, break-even, which networks, the cost model); bx8: the two sizes side by side.
      The section's line: predict seconds with a calibrated cost function; the choice of a plan is then at the noise
-     floor; what costs is planning; one fast extra generator, run where the MinFill plan is large, is the practical
-     recipe on circuits of this size; larger circuits are being measured and get their slides before bx8.
-     Numbers: data/X1–X12.json, built by traces/fig_beyond.py from results/fp_*.csv, cm_*, bench_*.csv and rr_*.csv.
-     Findings and wording: src/notes/ext-full-process.md, ext-cost-model.md, ext-benchmark.md, ext-residual-ranker.md. -->
+     floor; what costs is planning. On the release's circuits (a MinFill contraction of 0.1 s) choosing among seven
+     plans pays after hundreds of contractions and one fast extra generator, gated by size, after tens; on larger
+     circuits (1 to 8 s) the seven pay after tens and the one fast generator within the first contraction, on the
+     networks where it works. It depends on how often the network is contracted and how large it is.
+     bx2–bl3 are about the release's circuits and say so; lc1–lc4 are about the larger ones.
+     Numbers: data/X1–X18.json, built by traces/fig_beyond.py from results/fp_*.csv, cm_*, bench_*.csv, rr_*.csv and
+     bl_*.csv. Findings and wording: src/notes/ext-full-process.md, ext-cost-model.md, ext-benchmark.md,
+     ext-residual-ranker.md, ext-bench-large.md. Backups B7 (gate draws) and B8 (extension: cotengra search) are in
+     backup.html. -->
 
 <section id="bx1">
   <div class="act-label">Beyond the paper · two questions</div>
@@ -26,12 +32,13 @@
       <tr><td>A cost function in seconds, calibrated per machine</td><td><span class="rp-badge is-done">done: three slides</span></td></tr>
       <tr><td>An open benchmark: our own plans timed, seeded circuits, measured noise</td><td><span class="rp-badge is-done">done: three slides</span></td></tr>
       <tr><td>Learning on top of the cost function, and which generators to run</td><td><span class="rp-badge is-done">done: three slides</span></td></tr>
-      <tr><td>Larger circuits, where the arithmetic dominates</td><td><span class="rp-badge is-planned">running now</span></td></tr>
+      <tr><td>Larger circuits, where the arithmetic dominates</td><td><span class="rp-badge is-done">done: four slides</span></td></tr>
     </table>
   </div>
   <div class="fragment math-anchor" style="font-size: 0.66em">
     Where it leads: predict seconds with a calibrated cost function; the choice of a plan is then as good as the timings can tell;
-    what costs is planning, so run one fast extra generator and only where the MinFill plan is large.
+    what costs is planning. Whether paying for it is worth it depends on how often the network is contracted and how large it is:
+    the first four results are on the release's circuits, the last on larger ones.
     None of this is in the paper. Its seven generators stay the candidates.
   </div>
   <aside class="notes">
@@ -40,14 +47,15 @@
     The reproduction's finding is release-issues.md entry 3 (deck slide 56). The two results here use only our own timings: the Phase 4 full run
     (CuPy on V100-SXM2-16GB, complex64, 1 warm-up + 50 runs, the mean) and a new calibration session for the cost function.
     The benchmark and the selection results use the open benchmark's own timings (src/notes/ext-benchmark.md, ext-residual-ranker.md).
-    The larger-circuit run is in progress and has no slides yet; it is named so the audience knows what the four results don't cover.
-    A search such as cotengra's would enter only as a labelled extension.
+    The larger-circuit run (src/notes/ext-bench-large.md) is the last result: networks whose MinFill contraction takes 1 to 8 s on the same card.
+    "The release's circuits" on the slides that follow: the 224 to 254 networks of the release, a MinFill contraction of 0.1 s at the median.
+    cotengra's search enters only as a labelled extension, on a backup slide.
   </aside>
 </section>
 
 <section id="bx2">
   <div class="act-label">Beyond the paper · the whole process</div>
-  <h2>The whole process: <span data-bind="X1:seq.median_txt"></span> s of planning before a <span data-bind="X1:t_mf.median_txt"></span> s contraction</h2>
+  <h2>The whole process on the release's circuits: <span data-bind="X1:seq.median_txt"></span> s of planning before a <span data-bind="X1:t_mf.median_txt"></span> s contraction</h2>
   <div class="cols c-wide-left" style="gap: 28px">
     <div data-fig="budget" data-trace="X1"></div>
     <div>
@@ -84,7 +92,7 @@
 
 <section id="bx3">
   <div class="act-label">Beyond the paper · break-even</div>
-  <h2>Break-even: choosing among seven pays after hundreds of contractions of the same network</h2>
+  <h2>Break-even on the release's circuits: choosing among seven pays after hundreds of contractions of one network</h2>
   <div class="cols c-wide-left" style="gap: 28px">
     <div data-fig="breakeven" data-trace="X2"></div>
     <div>
@@ -151,7 +159,7 @@
       <div class="fragment math-anchor" style="font-size: 0.52em">
         On the release's circuits, choosing among seven plans doesn't pay unless a network is contracted hundreds of times.
         It starts to pay where the arithmetic dominates: <span data-bind="X3:big.circuits"></span> circuits from 2<sup data-bind="X3:big.from_log2"></sup> flops up,
-        the upper end of what was timed. Larger circuits are being measured.
+        the upper end of what was timed. Larger circuits: the last four slides of this section.
       </div>
     </div>
   </div>
@@ -407,7 +415,7 @@
         <tr><td>at <span data-bind="X9:best.2.limit_txt"></span></td><td class="r"><span data-bind="X9:best.2.saving_pct_txt"></span>%</td><td class="r"><span data-bind="X9:best.2.planning_median_txt"></span> s</td><td class="r" data-bind="X9:best.2.break_even_txt"></td></tr>
       </table>
       <div class="fragment math-anchor" style="font-size: 0.52em">
-        On our own plans the earlier numbers hold: <span data-bind="X12:rerun.saving_txt"></span>% saved and <span data-bind="X12:rerun.nstar_txt"></span> repeats to break even,
+        On our own plans of the release's circuits the earlier numbers hold: <span data-bind="X12:rerun.saving_txt"></span>% saved and <span data-bind="X12:rerun.nstar_txt"></span> repeats to break even,
         against <span data-bind="X12:rerun.saving_before_txt"></span>% and <span data-bind="X12:rerun.nstar_before_txt"></span> from the release's plans.
         Shorter limits help, and the fast, reliable generator is FlowCutter.
       </div>
@@ -482,8 +490,8 @@
         <tr><td data-bind="X11:n_txt.3"></td><td class="r first" data-bind="X11:by_key.fc1.points.3.txt"></td><td class="r" data-bind="X11:by_key.gate.points.3.txt"></td><td class="r" data-bind="X11:by_key.all7.points.3.txt"></td><td class="r" data-bind="X11:by_key.bound.points.3.txt"></td></tr>
         <tr><td data-bind="X11:n_txt.4"></td><td class="r" data-bind="X11:by_key.fc1.points.4.txt"></td><td class="r" data-bind="X11:by_key.gate.points.4.txt"></td><td class="r first" data-bind="X11:by_key.all7.points.4.txt"></td><td class="r" data-bind="X11:by_key.bound.points.4.txt"></td></tr>
       </table>
-      <div class="bx-note">Total time over MinFill alone, the benchmark's <span data-bind="X11:circuits"></span> circuits as one job; green: the best realisable choice in the row.
-        For one contraction nothing beats plain MinFill.</div>
+      <div class="bx-note">Total time over MinFill alone, the benchmark's <span data-bind="X11:circuits"></span> circuits (the release's) as one job; green: the best realisable choice in the row.
+        For one contraction of circuits of this size nothing beats plain MinFill.</div>
       <ul class="rp-facts" style="margin-top: 0.7em">
         <li><b>One fast generator is the middle ground.</b> MinFill plus FlowCutter at 1 s breaks even after <span data-bind="X12:fc1.nstar_txt"></span> contractions
           and stays ahead of all seven up to about 10<sup data-bind="X11:all7_first_log10"></sup>.</li>
@@ -514,7 +522,7 @@
 
 <section id="bl3">
   <div class="act-label">Beyond the paper · the practical recipe</div>
-  <h2>On circuits of this size: MinFill, plus FlowCutter for a second where the MinFill plan is large</h2>
+  <h2>On the release's circuits: MinFill, plus FlowCutter for a second where the MinFill plan is large</h2>
   <div class="cols c-wide-left" style="gap: 28px">
     <div data-fig="recipe" data-trace="X12"></div>
     <div>
@@ -532,7 +540,7 @@
       <div class="fragment math-anchor" style="font-size: 0.52em">
         Predict in seconds with a calibrated cost function; the pick is then at the noise floor. What costs is planning:
         one fast generator, gated by the size of the MinFill plan, is the recipe here. <b>Not established:</b> that the same threshold holds on another GPU,
-        executor or mix of circuits; larger circuits are being measured.
+        executor or mix of circuits. Larger circuits: the next four slides.
       </div>
     </div>
   </div>
@@ -553,23 +561,216 @@
   </aside>
 </section>
 
+<section id="lc1">
+  <div class="act-label">Beyond the paper · larger circuits</div>
+  <h2>Larger circuits: a MinFill contraction of <span data-bind="X13:reference.t_mf_min_txt"></span> to <span data-bind="X13:reference.t_mf_max_txt"></span> s, as far as the card's memory goes</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="funnel" data-trace="X13"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>Why.</b> On the release's circuits planning costs <span data-bind="X1:seq.median_txt"></span> s and one MinFill contraction
+          <span data-bind="X1:t_mf.median_txt"></span> s, and the saving grows with the size of the plan. So: networks whose MinFill contraction takes seconds.</li>
+        <li><b>The range.</b> Of <span data-bind="X13:by_step.swept.n_txt"></span> networks swept in <span data-bind="X13:sweep.families"></span> families,
+          <span data-bind="X13:by_step.fits_1s.n_txt"></span> have a MinFill plan that fits a <span data-bind="X13:session.device"></span> and takes a second or more;
+          the slowest takes <span data-bind="X13:reference.t_mf_max_txt"></span> s. On <span data-bind="X13:sweep.memory_txt"></span> networks MinFill's plan needs more memory
+          than the card has: longer contractions need slicing, which wasn't done.</li>
+        <li><b>The reference set.</b> <span data-bind="X13:reference.circuits"></span> networks with their time in large steps
+          (<span data-bind="X13:reference.families.RQC"></span> random circuits on <span data-bind="X13:reference.grids"></span> grids,
+          <span data-bind="X13:reference.families.Random"></span> random networks), <span data-bind="X13:reference.t_mf_sum_txt"></span> s of MinFill contractions together.
+          Every plan of the seven generators that fits was timed, in one session (<span data-bind="X13:session.gpu_hours_txt"></span> GPU-hours).</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        <b>Girvan–Newman is counted with a <span data-bind="X13:gn.limit_s"></span> s limit:</b> a run that takes longer gives no plan and costs
+        <span data-bind="X13:gn.limit_s"></span> s. That limit is our choice, not the paper's. The runs were given <span data-bind="X13:gn.as_run_s"></span> s;
+        the next slides give that variant where it changes a number.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Source: src/notes/ext-bench-large.md (stage 1: the size list; stage 2: the run). data/X13.json from results/bl_families.csv (the sweep, summed
+    over the catalog's 14 families), bl_res_circuits.csv and bl_res_strategies.csv (group "candidates, large steps"), bl_sessions.csv.
+    All times: hyperindex mode, complex64, V100-SXM2-16GB, CuPy; the benchmark's protocol with fewer repeats for long plans.
+    The sweep sized MinFill plans without contracting them (cost model plus a memory count that includes einsum's operand copies);
+    41 probes checked it. "Fits": at most 13 GB by that count. Of the 373 networks of a second or more, 328 have their time in large steps
+    (326 random circuits, 2 random networks); the others are long chains of small steps (GHZ, Grover, pricing call, QWalk), timed as a control:
+    8% saved, break-even 448. The reference set takes at most four depths per grid, evenly spaced in log seconds.
+    The two slowest networks that fit: RQC 4x5 depth 258 and 2x11 depth 318, 7.5 and 7.7 s. A range of 10 to 60 s exists only with slicing.
+    Also timed and not on the slides: 15 smaller networks that tie this range to the benchmark's, and 42 networks whose MinFill plan doesn't fit
+    (a plan of the seven ran on 17 of them).
+    Girvan–Newman: three quarters of the planning time and the fastest plan on one network; stopped at 300 s on 19 of 75 networks in stage 1.
+  </aside>
+</section>
+
+<section id="lc2">
+  <div class="act-label">Beyond the paper · larger circuits · break-even</div>
+  <h2>Here the best of seven saves <span data-bind="X13:by_strategy.best7.saved_sum_txt"></span>%, and the set breaks even after
+    <span data-bind="X13:by_strategy.best7.breakeven_set_txt"></span> contractions, not hundreds</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="breakevens" data-trace="X14"></div>
+    <div>
+      <table class="tbl" style="font-size: 0.46em; width: 100%">
+        <tr><th><span data-bind="X13:reference.circuits"></span> networks as one job</th><th class="r">time, sum</th><th class="r">saved</th><th class="r">break-even, set</th><th class="r">within 1 / 10</th><th class="r">never</th></tr>
+        <tr><td>MinFill alone</td><td class="r"><span data-bind="X13:reference.t_mf_sum_txt"></span> s</td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r"></td></tr>
+        <tr><td data-bind="X13:strategies.0.label"></td><td class="r"><span data-bind="X13:strategies.0.time_sum_txt"></span> s</td><td class="r"><span data-bind="X13:strategies.0.saved_sum_txt"></span>%</td><td class="r" data-bind="X13:strategies.0.breakeven_set_txt"></td><td class="r"><span data-bind="X13:strategies.0.within_1"></span> / <span data-bind="X13:strategies.0.within_10"></span></td><td class="r" data-bind="X13:strategies.0.never"></td></tr>
+        <tr><td data-bind="X13:strategies.1.label"></td><td class="r"><span data-bind="X13:strategies.1.time_sum_txt"></span> s</td><td class="r"><span data-bind="X13:strategies.1.saved_sum_txt"></span>%</td><td class="r" data-bind="X13:strategies.1.breakeven_set_txt"></td><td class="r"><span data-bind="X13:strategies.1.within_1"></span> / <span data-bind="X13:strategies.1.within_10"></span></td><td class="r" data-bind="X13:strategies.1.never"></td></tr>
+        <tr><td data-bind="X13:strategies.2.label"></td><td class="r"><span data-bind="X13:strategies.2.time_sum_txt"></span> s</td><td class="r"><span data-bind="X13:strategies.2.saved_sum_txt"></span>%</td><td class="r" data-bind="X13:strategies.2.breakeven_set_txt"></td><td class="r"><span data-bind="X13:strategies.2.within_1"></span> / <span data-bind="X13:strategies.2.within_10"></span></td><td class="r" data-bind="X13:strategies.2.never"></td></tr>
+        <tr><td data-bind="X13:strategies.3.label"></td><td class="r"><span data-bind="X13:strategies.3.time_sum_txt"></span> s</td><td class="r"><span data-bind="X13:strategies.3.saved_sum_txt"></span>%</td><td class="r" data-bind="X13:strategies.3.breakeven_set_txt"></td><td class="r"><span data-bind="X13:strategies.3.within_1"></span> / <span data-bind="X13:strategies.3.within_10"></span></td><td class="r" data-bind="X13:strategies.3.never"></td></tr>
+        <tr><td data-bind="X13:strategies.4.label"></td><td class="r"><span data-bind="X13:strategies.4.time_sum_txt"></span> s</td><td class="r"><span data-bind="X13:strategies.4.saved_sum_txt"></span>%</td><td class="r first" data-bind="X13:strategies.4.breakeven_set_txt"></td><td class="r"><span data-bind="X13:strategies.4.within_1"></span> / <span data-bind="X13:strategies.4.within_10"></span></td><td class="r" data-bind="X13:strategies.4.never"></td></tr>
+        <tr><td data-bind="X13:strategies.5.label"></td><td class="r"><span data-bind="X13:strategies.5.time_sum_txt"></span> s</td><td class="r"><span data-bind="X13:strategies.5.saved_sum_txt"></span>%</td><td class="r" data-bind="X13:strategies.5.breakeven_set_txt"></td><td class="r"><span data-bind="X13:strategies.5.within_1"></span> / <span data-bind="X13:strategies.5.within_10"></span></td><td class="r" data-bind="X13:strategies.5.never"></td></tr>
+      </table>
+      <ul class="rp-facts" style="margin-top: 0.7em">
+        <li><b>All or nothing, per network.</b> A quarter of the networks save under <span data-bind="X13:reference.quartiles.q25_txt"></span>%, a quarter over
+          <span data-bind="X13:reference.quartiles.q75_txt"></span>%; on <span data-bind="X13:reference.no_saving"></span> no plan that fits beats MinFill's.
+          The set's numbers are carried by the networks with large savings: per network the best of seven breaks even after
+          <span data-bind="X14:by_key.best7.min_txt"></span> to <span data-bind="X14:by_key.best7.max_txt"></span> contractions (median <span data-bind="X14:by_key.best7.median_txt"></span>).</li>
+        <li><b>MinFill plus FlowCutter at 1 s</b> pays within the first contraction on <span data-bind="X13:by_strategy.mf_fc1.within_1"></span> networks,
+          within ten on <span data-bind="X13:by_strategy.mf_fc1.within_10"></span>, and never on <span data-bind="X13:by_strategy.mf_fc1.never"></span>.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        Girvan–Newman counted at <span data-bind="X13:gn.limit_s"></span> s (our choice). As it ran, up to <span data-bind="X13:gn.as_run_s"></span> s, the contraction times
+        are the same and the set's break-even is <span data-bind="X13:gn.best7_breakeven_txt"></span> (<span data-bind="X13:gn.best7_1s_breakeven_txt"></span> with 1 s limits).
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X13.json and X14.json from results/bl_res_strategies.csv and bl_res_circuits.csv (group "candidates, large steps", Girvan–Newman limit 30 s).
+    Definitions as on the full-process slides: saving = MinFill's time minus the pick's; overhead = the strategy's planning and selection seconds
+    minus MinFill's planning; break-even = overhead / saving. For the set: summed overhead over summed saving, every network contracted N times.
+    "Best of seven" is an oracle (the fastest plan that ran); the cost model's pick needs no timing and counts the compiling of the plans.
+    The two last rows are MinFill and FlowCutter's 1 s plan: the faster of the two, and the one the cost model predicts faster (it picks the faster
+    on all 49; its break-even is higher because compiling both plans is counted).
+    Chart: each strategy's networks sorted by their own break-even; the networks without a saving are the dots above the axis.
+    With all seven at the standard limits no network pays within 10 contractions (smallest: RQC 5x5 depth 42, 3.49 s against 0.24 s, 35.6 s of
+    planning); at 1 s limits 12 do. Planning all seven costs 64 s per network at the median (38 s at 1 s limits); FlowCutter at 1 s, 1.3 s.
+    The fastest plan is FlowCutter's on 13 networks, MinFill's on 12, Jdrasil's and Tamaki's on 9 each, MinFill-BG's on 5, Girvan–Newman's on 1.
+    Say it next to every set-level number: it is a sum, and the networks with large savings carry it.
+  </aside>
+</section>
+
+<section id="lc3">
+  <div class="act-label">Beyond the paper · larger circuits · which networks</div>
+  <h2>It depends on the network: one fast generator pays at once up to <span data-bind="X15:split_txt"></span> tensors, and not on the deep narrow grids</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="savings" data-trace="X15"></div>
+    <div>
+      <table class="tbl" style="font-size: 0.48em; width: 100%">
+        <tr><th>reference set, by size</th><th class="r">networks</th><th class="r">best of seven</th><th class="r">at 1 s limits</th><th class="r">MinFill + FlowCutter at 1 s</th></tr>
+        <tr><td>up to <span data-bind="X15:split_txt"></span> tensors</td><td class="r" data-bind="X15:by_size.wide.circuits"></td>
+          <td class="r"><span data-bind="X15:by_size.wide.best7.saved_txt"></span>%, <span data-bind="X15:by_size.wide.best7.breakeven_txt"></span></td>
+          <td class="r"><span data-bind="X15:by_size.wide.best7_1s.saved_txt"></span>%, <span data-bind="X15:by_size.wide.best7_1s.breakeven_txt"></span></td>
+          <td class="r first"><span data-bind="X15:by_size.wide.mf_fc1.saved_txt"></span>%, <span data-bind="X15:by_size.wide.mf_fc1.breakeven_txt"></span></td></tr>
+        <tr><td>over <span data-bind="X15:split_txt"></span> tensors</td><td class="r" data-bind="X15:by_size.deep.circuits"></td>
+          <td class="r"><span data-bind="X15:by_size.deep.best7.saved_txt"></span>%, <span data-bind="X15:by_size.deep.best7.breakeven_txt"></span></td>
+          <td class="r"><span data-bind="X15:by_size.deep.best7_1s.saved_txt"></span>%, <span data-bind="X15:by_size.deep.best7_1s.breakeven_txt"></span></td>
+          <td class="r"><span data-bind="X15:by_size.deep.mf_fc1.saved_txt"></span>%, <span data-bind="X15:by_size.deep.mf_fc1.breakeven_txt"></span></td></tr>
+      </table>
+      <div class="bx-note">Share of the MinFill time saved, and the break-even of the group as one job. Up to <span data-bind="X15:split_txt"></span> tensors
+        the pair pays within the first contraction on <span data-bind="X15:by_size.wide.mf_fc1.within_1"></span> networks and never on
+        <span data-bind="X15:by_size.wide.mf_fc1.never"></span>. Over <span data-bind="X15:split_txt"></span>: the deep circuits on <span data-bind="X15:by_size.deep.qubits_txt"></span> qubits,
+        where FlowCutter's 1 s plan doesn't fit the card or isn't faster (never on <span data-bind="X15:by_size.deep.mf_fc1.never"></span>).</div>
+      <ul class="rp-facts" style="margin-top: 0.7em">
+        <li><b>Added afterwards, kept apart:</b> <span data-bind="X15:sets.added"></span> more depths.
+          Best of seven: <span data-bind="X15:added.best7.saved_sum_txt"></span>% saved, break-even <span data-bind="X15:added.best7.breakeven_set_txt"></span>.
+          With the reference set, <span data-bind="X15:combined.circuits"></span> networks: <span data-bind="X15:combined.best7.saved_sum_txt"></span>% and
+          <span data-bind="X15:combined.best7.breakeven_set_txt"></span> (<span data-bind="X15:combined.best7_1s.breakeven_set_txt"></span> at 1 s limits);
+          MinFill plus FlowCutter <span data-bind="X15:combined.mf_fc1.saved_sum_txt"></span>% and <span data-bind="X15:combined.mf_fc1.breakeven_set_txt"></span>,
+          within one contraction on <span data-bind="X15:combined.mf_fc1.within_1"></span> networks, never on <span data-bind="X15:combined.mf_fc1.never"></span>.</li>
+        <li><b>Other gate draws</b> of <span data-bind="X17:networks"></span> networks: the same generator gives the fastest plan in every draw
+          (<span data-bind="X17:same_best"></span> of <span data-bind="X17:compared"></span> that can be compared). Backup B7.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        What decides is the network, not its MinFill time: networks of the same <span data-bind="X13:reference.t_mf_min_txt"></span> to
+        <span data-bind="X13:reference.t_mf_max_txt"></span> s save nothing or nearly everything.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X15.json: one point per network from results/bl_res_circuits.csv (reference set) and bl_res_add_circuits.csv (40 networks of other depths,
+    chosen by rules fixed before any of them was planned or timed); the two rows of the table are the reference set's halves summed from the
+    per-network rows with the table's own definitions; "added" and "combined" are rows of bl_res_add_strategies.csv and bl_res_combined.csv.
+    Girvan–Newman limit 30 s throughout; with Girvan–Newman as it ran the combined break-even is 154.
+    The split at 2000 tensors is the notes': below it are the wide, shallow grids (5x5 to 10x10, 3x8 to 3x12 at depths 17 to 101), above it the
+    deep circuits on 16 to 24 qubits (depths 133 to 498; the notes say 16 to 22, a 2x12 grid of depth 133 is among them) and the two random networks. On the deep grids the fastest plan, where there is one, is
+    Tamaki's, Jdrasil's or MinFill-BG's and costs 43 to 79 s of planning.
+    The added depths: 24 on the narrow grids (25% saved, break-even 108; MinFill + FlowCutter 1.3%) and 16 on grids not in the list, MinFill
+    0.6 to 1 s (77% saved; MinFill + FlowCutter 75%, break-even 1.6, within ten contractions on all 16 and within one on none).
+    Gate draws: backup B7. The networks with other draws repeat reference networks and are in no sum here.
+  </aside>
+</section>
+
+<section id="lc4">
+  <div class="act-label">Beyond the paper · larger circuits · the cost function</div>
+  <h2>The cost function picks the plan without timing anything: <span data-bind="X16:picks.model_txt"></span> s against the oracle's <span data-bind="X16:picks.oracle_txt"></span> s</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="lcscatter" data-trace="X16"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>The pick.</b> Over the <span data-bind="X16:picks.circuits"></span> reference networks the cost function's picks take <span data-bind="X16:picks.model_txt"></span> s,
+          the fastest plans <span data-bind="X16:picks.oracle_txt"></span> s, the plans with the fewest flops <span data-bind="X16:picks.flops_txt"></span> s
+          (MinFill's <span data-bind="X16:picks.minfill_txt"></span> s). Of its picks, <span data-bind="X16:picks.failed_picks"></span> ran out of memory and fell back to MinFill's plan.</li>
+        <li><b>The level is low, the order holds.</b> Beyond its calibration grid it predicts MinFill's plans <span data-bind="X16:bias.by_key.mf.low_txt"></span>% low,
+          the other generators' <span data-bind="X16:bias.others_range_txt"></span>%, Tamaki's <span data-bind="X16:bias.by_key.tamaki.low_txt"></span>%.
+          Its pick is still the fastest plan on <span data-bind="X16:ranking.same_best_pct_txt"></span>% of <span data-bind="X16:ranking.networks"></span> networks
+          (mean regret <span data-bind="X16:ranking.regret_model_txt"></span>%; fewest flops: <span data-bind="X16:ranking.regret_flops_txt"></span>%).</li>
+        <li><b>Memory.</b> MinFill's plans up to <span data-bind="X16:memory.edge_hi"></span> GB, counted with einsum's copies, all ran
+          (<span data-bind="X16:memory.minfill_ran"></span>). Of other generators' plans between <span data-bind="X16:memory.edge_lo"></span> and
+          <span data-bind="X16:memory.edge_hi"></span> GB, <span data-bind="X16:memory.others_oom"></span> of <span data-bind="X16:memory.others"></span> ran out of memory
+          (<span data-bind="X16:memory.extension_oom"></span> of them plans of the extension, backup B8).</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        <b>Not established:</b> why those plans run out of memory; the prices of steps on tensors larger than the calibration's, which Tamaki's plans need;
+        another GPU model, another executor, another night; contractions of 10 to 60 s, which need slicing.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X16.json from results/bl_res_plans.csv (the 366 distinct plans of the seven generators timed in the reference session; predicted with the
+    stored calibration of 15 December, uncorrected), bl_res_model.csv, bl_res_strategies.csv, bl_res_ranking.csv, bl_res_memory.csv and
+    bl_res_add_memory.csv, bl_res_predicted.csv.
+    "Large steps": over 30% of the predicted time is in steps beyond the calibration grid (matrix products of 2^38 to 2^42 multiply-adds run at
+    0.61 ps per multiply-add, the calibration, with a grid up to 2^36, has 0.50). Small-step plans are 10% low with the stored calibration and 2%
+    with the session's own: that part is the host's speed on the night.
+    Tamaki's plans on the deep grids contract the network along the circuit: hundreds of steps that combine a tensor of 2^27 or 2^28 elements
+    with one of 4 or 8. Their per-element terms were priced on arrays of up to 2^26 elements. Eleven plans are between −36% and −38%.
+    The plans of a network differ by a factor of 5.3 at the median, so a bias of 10% or 36% doesn't change the pick.
+    Stage 1 predicted the savings before the run: the predicted best generator is the measured one on 46 of 49 networks.
+    Memory: 11 GB is the limit that held for every generator (429 of 429 plans ran below it in the reference session), 13 GB the one for
+    MinFill's plans. The eight failures are at 12.0 to 12.15 GB; which step allocates more than the count was not profiled.
+  </aside>
+</section>
+
 <section id="bx8">
-  <div class="act-label">Beyond the paper · next</div>
-  <h2>Next: larger circuits, where choosing a plan could pay within a few contractions</h2>
-  <ul class="rp-list" style="font-size: 0.66em">
-    <li><b>Done:</b> the whole process against plain MinFill; a cost function in seconds; an open benchmark of our own plans with its noise measured;
-      what learning adds to the cost function, and which generators to run.
-      <span class="rp-badge is-done">this section</span></li>
-    <li class="fragment"><b>Larger circuits</b> <span class="rp-badge is-planned">running now</span>. MinFill plans from 2<sup data-bind="X3:big.from_log2"></sup> flops up,
-      where the best plan saves <span data-bind="X3:big.rel_txt"></span>% and a contraction takes seconds: does the recipe, and its threshold, carry over, and does the whole
-      process pay within a few repeats there?</li>
-    <li class="fragment"><b>Not measured yet</b> <span class="rp-badge is-planned">open</span>. Another GPU model, another executor, another day; plans too large for the card (no slicing);
-      the threshold in its machine-independent form.</li>
+  <div class="act-label">Beyond the paper · where it pays</div>
+  <h2>Where choosing a plan pays: it depends on how often the network is contracted, and how large it is</h2>
+  <table class="tbl" style="font-size: 0.56em; width: 100%">
+    <tr><th>as one job, against plain MinFill</th><th class="r">the release's circuits</th><th class="r">larger circuits (the reference set)</th></tr>
+    <tr><td>one contraction of the MinFill plan</td><td class="r"><span data-bind="X1:t_mf.median_txt"></span> s at the median</td>
+      <td class="r"><span data-bind="X13:reference.t_mf_min_txt"></span> to <span data-bind="X13:reference.t_mf_max_txt"></span> s</td></tr>
+    <tr><td>planning with all seven generators, median</td><td class="r"><span data-bind="X12:all7.planning_median_txt"></span> s</td>
+      <td class="r"><span data-bind="X13:by_strategy.best7.planning_median_txt"></span> s</td></tr>
+    <tr><td>the best of seven saves</td><td class="r"><span data-bind="X12:rerun.saving_txt"></span>%</td>
+      <td class="r"><span data-bind="X13:by_strategy.best7.saved_sum_txt"></span>% (nothing on <span data-bind="X13:reference.no_saving"></span> of <span data-bind="X13:reference.circuits"></span> networks)</td></tr>
+    <tr><td>… and breaks even after</td><td class="r"><span data-bind="X12:rerun.nstar_txt"></span> contractions (<span data-bind="X12:rerun.nstar_1s_txt"></span> at 1 s limits)</td>
+      <td class="r"><span data-bind="X13:by_strategy.best7.breakeven_set_txt"></span> (<span data-bind="X13:by_strategy.best7_1s.breakeven_set_txt"></span> at 1 s limits)</td></tr>
+    <tr><td>MinFill plus FlowCutter at 1 s, picked by the cost function, saves</td><td class="r"><span data-bind="X12:fc1.saving_txt"></span>%</td>
+      <td class="r"><span data-bind="X13:by_strategy.mf_fc1_model.saved_sum_txt"></span>% (nothing on <span data-bind="X13:by_strategy.mf_fc1_model.never"></span>)</td></tr>
+    <tr><td>… and breaks even after</td><td class="r"><span data-bind="X12:fc1.nstar_txt"></span> contractions (<span data-bind="X12:gate.nstar_txt"></span> gated by size)</td>
+      <td class="r first"><span data-bind="X13:by_strategy.mf_fc1_model.breakeven_set_txt"></span>; within the first on <span data-bind="X13:by_strategy.mf_fc1_model.within_1"></span> networks</td></tr>
+  </table>
+  <ul class="rp-list" style="font-size: 0.6em; margin-top: 0.8em">
+    <li class="fragment"><b>What holds at both sizes.</b> A calibrated cost function picks the plan; what costs is planning; the first thing worth paying for
+      is one fast extra generator. What changes with size is how soon it pays, and on which networks.</li>
+    <li class="fragment"><b>Not established</b> <span class="rp-badge is-planned">open</span>. Another GPU model, another executor, another day;
+      contractions of 10 to 60 s, which need slicing; a rule that says beforehand on which large networks the extra generator pays.</li>
     <li class="fragment"><b>Review, then the authors</b> <span class="rp-badge is-planned">open</span>. Unchanged from the reproduction: the list of differences is reviewed first.</li>
   </ul>
   <aside class="notes">
-    The larger-circuit run gets its slides in this section, before this one, when its result is merged. The range 2^39 to 2^46 flops is the
-    full-process notes' extrapolation (ext-full-process.md); on a 16 GB card it needs slicing or a larger card.
-    Not agreed: a second GPU type or new dependencies; cotengra's search only as a labelled extension.
+    The section's last slide: the two sizes side by side. Left column: the open benchmark's 229 circuits (data/X12.json, X1.json: best of seven
+    with the timings in hand, deck slide 69; MinFill + FlowCutter at 1 s picked by the cost function, deck slide 72). Right column: the 49
+    networks of the reference set (data/X13.json), Girvan–Newman counted at 30 s (our choice; as it ran, 129).
+    Both columns are sums over a set, carried by the networks with large savings; per network the saving is close to all or nothing.
+    The right column's last row counts compiling both plans; with the timings in hand the pair breaks even after 1.85 contractions and pays within
+    the first on 13 networks.
+    Not agreed: a second GPU type or new dependencies. cotengra's search is a labelled extension (backup B8).
   </aside>
 </section>

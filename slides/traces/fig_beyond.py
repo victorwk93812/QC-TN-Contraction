@@ -1,6 +1,6 @@
 """fig_beyond.py — builders for the "beyond the paper" section (deck slides after the reproduction section).
 
-Four results, all read from the repository's committed result files, never from results/raw/ and never typed:
+Five results, all read from the repository's committed result files, never from results/raw/ and never typed:
   X1–X3    the whole process against plain MinFill   results/fp_*.csv   (experiments/fp_full_process.py),
                                                      notes src/notes/ext-full-process.md
   X4–X6    a calibrated cost function                results/cm_*.csv, results/cm_cal_v100_a.json
@@ -10,6 +10,8 @@ Four results, all read from the repository's committed result files, never from 
                                                      notes src/notes/ext-benchmark.md
   X10–X12  learning on the cost function, and        results/rr_*.csv (experiments/rr_*.py),
            which generators to run                   notes src/notes/ext-residual-ranker.md
+  X13–X18  larger circuits (X17, X18: backups)       results/bl_*.csv (experiments/bl_*.py),
+                                                     notes src/notes/ext-bench-large.md
 Every text is formatted from the unrounded value. Where a trace derives a number that the notes don't state in
 the same form, its docstring gives the definition. Registered into figures.BUILDERS.
 """
@@ -671,4 +673,294 @@ def X12():
     })
 
 
-BUILDERS = {f.__name__: f for f in [X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12]}
+# ---- larger circuits ---------------------------------------------------------------------------------------------
+
+LC_GROUP = "candidates, large steps"   # the reference set: the 49 arithmetic-bound candidates of the reference session
+LC_GN = "30.0"                         # Girvan–Newman counted with a 30 s limit: our choice, not the paper's
+LC_GN_AS_RUN = "300.0"                 # ... and as it ran (up to 300 s): the variant every table carries
+LC_SPLIT = 2000                        # tensors: the notes' split between the shallow wide grids and the deep narrow ones
+LC_LARGE = 0.3                         # "large steps": over 30% of a plan's predicted time lies beyond the calibration grid
+LC_ORDER = ["mf", "minfill_mrs", "minfillbg_mrs", "gn", "fc", "jdrasil", "tamaki"]
+LC_SEEDS = ["42", "1", "2"]            # gate draws of bl_res_seeds.csv; 42 is the reference set's
+LC_STRATEGIES = [  # (strategy in bl_res_strategies.csv, label on the slide, picks with the timings in hand)
+    ("best7", "best of seven, 10 s limits", True),
+    ("best7_1s", "best of seven, 1 s limits", True),
+    ("model7", "all seven, the cost function's pick", False),
+    ("flops7", "all seven, fewest flops", False),
+    ("mf_fc1", "MinFill + FlowCutter at 1 s", True),
+    ("mf_fc1_model", "the same two, the cost function's pick", False),
+]
+
+
+def _n_txt(v) -> str:
+    """A break-even count: two decimals under 2, one under 20, whole numbers above; 'never' where nothing is saved."""
+    if not math.isfinite(v):
+        return "never"
+    return f"{v:.2f}" if v < 2 else f"{v:.1f}" if v < 20 else f"{v:,.0f}"
+
+
+def _lc_strategy(r):
+    """One row of bl_res_strategies.csv (or of a table with its columns) as the texts the slides show."""
+    planning = float(r["planning_median"])
+    return {"circuits": int(r["circuits"]), "time_sum": float(r["time_sum"]), "time_sum_txt": f"{float(r['time_sum']):.1f}",
+            "time_sum_txt2": f"{float(r['time_sum']):.2f}",
+            "saved_sum_txt": _pct(r["saving_share_sum"], 0), "saved_median_txt": _pct(r["saving_share_median"], 0),
+            "faster": int(r["faster_than_mf"]), "planning_sum_txt": f"{float(r['planning_sum']):,.0f}",
+            "planning_median_txt": f"{planning:.{2 if planning < 10 else 1}f}",
+            "breakeven_set": float(r["breakeven_set"]), "breakeven_set_txt": _n_txt(float(r["breakeven_set"])),
+            "breakeven_median_txt": _n_txt(float(r["breakeven_median"])),
+            "within_1": int(r["pays_within_1"]), "within_10": int(r["pays_within_10"]), "within_30": int(r["pays_within_30"]),
+            "within_100": int(r["pays_within_100"]), "never": int(r["never"]), "failed_picks": int(r["failed_picks"])}
+
+
+def _lc_table(name, group, gn=LC_GN):
+    """{strategy: row} of a set-level table for one group of networks and one Girvan–Newman limit."""
+    return {r["strategy"]: r for r in _rows(name) if r["group"] == group and r["gn_limit_s"] == gn}
+
+
+def _lc_circuits(name, group, gn=LC_GN):
+    """{network: {strategy: row}} of a per-network table (bl_res_circuits.csv, bl_res_add_circuits.csv)."""
+    out = {}
+    for r in _rows(name):
+        if r["group"] == group and r["gn_limit_s"] == gn:
+            out.setdefault(r["circuit"], {})[r["strategy"]] = r
+    return out
+
+
+def _lc_set(per, names, strategy):
+    """Some networks as one job, with the definitions of bl_res_strategies.csv: summed saving over summed MinFill time, and
+    summed planning overhead over summed saving."""
+    rows = [per[n][strategy] for n in names]
+    saving, t_mf = sum(float(r["saving_s"]) for r in rows), sum(float(r["t_mf"]) for r in rows)
+    overhead = sum(float(r["overhead_s"]) for r in rows)
+    n = [float(r["breakeven"]) for r in rows]
+    return {"saved": saving / t_mf, "saved_txt": _pct(saving / t_mf, 0 if saving / t_mf >= 0.01 else 1),
+            "breakeven_txt": _n_txt(overhead / saving if saving > 0 else math.inf), "t_mf_sum_txt": f"{t_mf:.1f}",
+            "within_1": sum(v <= 1 for v in n), "within_10": sum(v <= 10 for v in n), "never": sum(not math.isfinite(v) for v in n)}
+
+
+def X13():
+    """Larger circuits: where a MinFill contraction takes seconds, and the reference set.
+
+    `steps`: bl_families.csv summed over the catalog's families (networks swept; MinFill's plan fits the card; fits and is
+    predicted at 1 s or more; of those, the arithmetic-bound ones), then the reference set: the 49 arithmetic-bound
+    candidates of bl_res_circuits.csv (group LC_GROUP), with their MinFill times as measured. `grids` counts the distinct
+    RQC grids among their names (RQC_<rows>_<columns>_<depth>). `strategies`: bl_res_strategies.csv with Girvan–Newman
+    counted at a 30 s limit (LC_GN, our choice); `gn` has the same with Girvan–Newman as it ran, up to 300 s.
+    `quartiles`: of the per-network best-of-seven saving (linear interpolation). `session`: the reference session's tasks
+    in bl_sessions.csv (ids s1-…), their seconds summed."""
+    fam = _rows("bl_families.csv")
+    tot = lambda k: sum(int(r[k]) for r in fam)
+    per = _lc_circuits("bl_res_circuits.csv", LC_GROUP)
+    best = [d["best7"] for d in per.values()]
+    t_mf = [float(r["t_mf"]) for r in best]
+    share = [float(r["saving_share"]) for r in best]
+    tab, run = _lc_table("bl_res_strategies.csv", LC_GROUP), _lc_table("bl_res_strategies.csv", LC_GROUP, LC_GN_AS_RUN)
+    rows = [{"key": k, "label": label, "oracle": oracle, **_lc_strategy(tab[k])} for k, label, oracle in LC_STRATEGIES]
+    sess = [r for r in _rows("bl_sessions.csv") if r["session"].startswith("s1-")]
+    steps = [("swept", "networks swept, in the catalog's families", tot("swept")),
+             ("fits", "MinFill's plan fits the card", tot("fits")),
+             ("fits_1s", "… and takes a second or more", tot("fits_1s")),
+             ("arithmetic", "… most of it in large steps", tot("fits_1s_device_bound")),
+             ("reference", "the reference set, timed with the seven generators' plans", len(per))]
+    steps = [{"key": k, "label": label, "n": n, "n_txt": f"{n:,}"} for k, label, n in steps]
+    return _fig().write_doc("X13", "chart", {"title": "Larger circuits: the range and the reference set",
+                                             "source": "results/bl_families.csv, bl_res_circuits.csv, bl_res_strategies.csv, bl_sessions.csv; src/notes/ext-bench-large.md"}, {
+        "steps": steps, "by_step": {s["key"]: s for s in steps},
+        "sweep": {"families": len(fam), "memory": tot("memory"), "memory_txt": f"{tot('memory'):,}", "labels": tot("labels")},
+        "reference": {"circuits": len(per), "families": dict(Counter(r["family"] for r in best)),
+                      "grids": len({tuple(r["circuit"].split("_")[1:3]) for r in best if r["family"] == "RQC"}),
+                      "t_mf_min_txt": f"{min(t_mf):.1f}", "t_mf_max_txt": f"{max(t_mf):.1f}", "t_mf_sum_txt": f"{sum(t_mf):.1f}",
+                      "no_saving": sum(s == 0 for s in share),
+                      "quartiles": {"q25_txt": _pct(_quantile(share, 0.25), 0), "median_txt": _pct(_quantile(share, 0.5), 0),
+                                    "q75_txt": _pct(_quantile(share, 0.75), 0)},
+                      "fastest_by": [{"key": g, "name": GEN_NAMES[g], "networks": n} for g, n in Counter(r["pick"] for r in best).most_common()]},
+        "strategies": rows, "by_strategy": {r["key"]: r for r in rows},
+        "gn": {"limit_s": int(float(LC_GN)), "as_run_s": int(float(LC_GN_AS_RUN)),
+               "best7_breakeven_txt": _n_txt(float(run["best7"]["breakeven_set"])),
+               "best7_1s_breakeven_txt": _n_txt(float(run["best7_1s"]["breakeven_set"])),
+               "planning_sum_txt": f"{float(run['best7']['planning_sum']):,.0f}"},
+        "session": {"tasks": len(sess), "gpu_hours_txt": f"{sum(float(r['seconds']) for r in sess) / 3600:.1f}",
+                    "device": sorted({r["device"] for r in sess})[0].removeprefix("Tesla "), "nodes": sorted({r["node"] for r in sess})},
+    })
+
+
+def X14():
+    """Break-even per network of the reference set, sorted, for three strategies (bl_res_circuits.csv, column `breakeven`:
+    the strategy's planning overhead over its saving per contraction; a network without a saving never breaks even), next
+    to the set's break-even (bl_res_strategies.csv: summed overhead over summed saving, every network contracted N times)."""
+    per = _lc_circuits("bl_res_circuits.csv", LC_GROUP)
+    tab = _lc_table("bl_res_strategies.csv", LC_GROUP)
+    labels = {k: label for k, label, _ in LC_STRATEGIES}
+    series = []
+    for key in ("best7", "best7_1s", "mf_fc1"):
+        n = sorted(v for v in (float(d[key]["breakeven"]) for d in per.values()) if math.isfinite(v))
+        series.append({"key": key, "label": labels[key], "values": n, "with_saving": len(n), "never": len(per) - len(n),
+                       "min_txt": _n_txt(n[0]), "median_txt": _n_txt(statistics.median(n)), "max_txt": _n_txt(n[-1]),
+                       "set": float(tab[key]["breakeven_set"]), "set_txt": _n_txt(float(tab[key]["breakeven_set"])),
+                       "within_1": sum(v <= 1 for v in n), "within_10": sum(v <= 10 for v in n)})
+    return _fig().write_doc("X14", "chart", {"title": "Break-even per network, sorted",
+                                             "source": "results/bl_res_circuits.csv, bl_res_strategies.csv; src/notes/ext-bench-large.md"}, {
+        "circuits": len(per), "series": series, "by_key": {s["key"]: s for s in series},
+        "axis": {"lo": 0.2, "hi": 2000, "ticks": [1, 10, 100, 1000]},
+    })
+
+
+def X15():
+    """Saving against the MinFill time, one point per network: the reference set and the 40 networks of other depths added
+    after it (bl_res_add_circuits.csv, group 'added: more depths'), for the best of seven and for MinFill + FlowCutter at
+    1 s. `wide`: at most LC_SPLIT tensors (the notes' split: the shallow, wide grids; above it the deep circuits on 16 to 24
+    qubits). `by_size`: the reference set's two halves as one job each, summed from the per-network rows with the
+    definitions of bl_res_strategies.csv (`_lc_set`). `added` and `combined` are rows of bl_res_add_strategies.csv and
+    bl_res_combined.csv; the networks with other gate draws (X17) repeat reference networks and are in neither the points
+    nor `combined`."""
+    ref = _lc_circuits("bl_res_circuits.csv", LC_GROUP)
+    add = _lc_circuits("bl_res_add_circuits.csv", "added: more depths")
+    points = []
+    for name, per in (("reference", ref), ("added", add)):
+        for c, d in per.items():
+            b = d["best7"]
+            points.append({"circuit": c, "set": name, "tensors": int(b["tensors"]), "wide": int(b["tensors"]) <= LC_SPLIT,
+                           "t_mf": round(float(b["t_mf"]), 4), "best7": round(float(b["saving_share"]), 4),
+                           "mf_fc1": round(float(d["mf_fc1"]["saving_share"]), 4)})
+    wide = [c for c, d in ref.items() if int(d["best7"]["tensors"]) <= LC_SPLIT]
+    deep = [c for c in ref if c not in wide]
+    qubits = {r["circuit"]: int(r["qubits"]) for r in _rows("bl_res_plans.csv")}
+    size = lambda names: {"circuits": len(names), "qubits_txt": f"{min(qubits[c] for c in names)} to {max(qubits[c] for c in names)}",
+                          **{k: _lc_set(ref, names, k) for k in ("best7", "best7_1s", "mf_fc1")}}
+    pick = lambda tab: {k: _lc_strategy(tab[k]) for k in ("best7", "best7_1s", "model7", "mf_fc1")}
+    comb = _lc_table("bl_res_combined.csv", "combined")
+    return _fig().write_doc("X15", "chart", {"title": "Saving against the MinFill time, by the size of the network",
+                                             "source": "results/bl_res_circuits.csv, bl_res_add_circuits.csv, bl_res_add_strategies.csv, bl_res_combined.csv; src/notes/ext-bench-large.md"}, {
+        "points": points, "split": LC_SPLIT, "split_txt": f"{LC_SPLIT:,}",
+        "panels": [{"key": "best7", "label": "best of seven"}, {"key": "mf_fc1", "label": "MinFill + FlowCutter at 1 s"}],
+        "sets": {"reference": len(ref), "added": len(add)}, "axis": {"t_max": 8},
+        "by_size": {"wide": size(wide), "deep": size(deep)},
+        "added": pick(_lc_table("bl_res_add_strategies.csv", "added: more depths")),
+        "combined": {**pick(comb), "circuits": int(comb["best7"]["circuits"]), "t_mf_sum_txt": f"{float(comb['best7']['t_mf_sum']):.1f}",
+                     "gn_as_run_breakeven_txt": _n_txt(float(_lc_table("bl_res_combined.csv", "combined", LC_GN_AS_RUN)["best7"]["breakeven_set"]))},
+    })
+
+
+def X16():
+    """The cost model on the larger circuits' plans.
+
+    `points`: every distinct plan of the seven generators timed in the reference session (bl_res_plans.csv, timing ok):
+    the measured mean against the seconds predicted with the stored calibration (pred_a_s, uncorrected). A plan that
+    several generators return is counted once, under the first of LC_ORDER (MinFill first) and at its longest limit, which
+    gives the per-generator counts of bl_res_model.csv. Classes: Tamaki's plans with large steps, other plans with large
+    steps (LC_LARGE), plans of small steps. `bias`: bl_res_model.csv, the median of predicted / measured − 1 on the
+    large-step plans, per generator. `picks`: bl_res_strategies.csv, the contraction time of the 49 reference networks
+    summed. `ranking`: bl_res_ranking.csv with the stored calibration, the reference networks with at least three timed
+    plans. `memory`: bl_res_memory.csv and bl_res_add_memory.csv, by the count with copies. `predicted`: bl_res_predicted.csv,
+    stage 1's predicted best generator against the measured one on the reference networks."""
+    timed = [r for r in _rows("bl_res_plans.csv") if r["timing"] == "ok"]
+    plans = {}
+    for r in sorted(timed, key=lambda r: (LC_ORDER.index(r["generator"]), -float(r["time_limit"] or 99))):
+        plans.setdefault((r["circuit"], r["plan"]), r)
+    cls = lambda r: "small" if float(r["beyond_grid_share"]) <= LC_LARGE else "tamaki" if r["generator"] == "tamaki" else "large"
+    points = sorted(([round(float(r["mean"]), 5), round(float(r["pred_a_s"]), 5), cls(r)] for r in plans.values()),
+                    key=lambda p: (p[2] == "tamaki", p[0]))
+    model = {(r["set"], r["kind"].split(" (")[0]): r for r in _rows("bl_res_model.csv")}
+    low = lambda r: _pct(-float(r["a_median"]))
+    gens = [{"key": g, "name": GEN_NAMES[g], "plans": int(model[(f"generator {g}", "large steps")]["plans"]),
+             "low_txt": low(model[(f"generator {g}", "large steps")]), "low": -float(model[(f"generator {g}", "large steps")]["a_median"])} for g in LC_ORDER]
+    others = [g["low"] for g in gens if g["key"] not in ("mf", "tamaki")]
+    tab = _lc_table("bl_res_strategies.csv", LC_GROUP)
+    ref = set(_lc_circuits("bl_res_circuits.csv", LC_GROUP))
+    rank = [r for r in _rows("bl_res_ranking.csv") if r["group"] == LC_GROUP and r["calibration"] == "a"]
+    mem = {(r["plans"], r["count_with_copies_gb"]): r for r in _rows("bl_res_memory.csv")}
+    mem_add = {(r["plans"], r["count_with_copies_gb"]): r for r in _rows("bl_res_add_memory.csv")}
+    n = lambda tab_, who, bin_, col: int(float(tab_[(who, bin_)][col])) if (who, bin_) in tab_ else 0
+    edge = "(11.0, 13.0]"
+    ran = n(mem, "other generators", edge, "ran") + n(mem_add, "other generators", edge, "ran")
+    oom = n(mem, "other generators", edge, "out_of_memory") + n(mem_add, "other generators", edge, "out_of_memory")
+    pred = [r for r in _rows("bl_res_predicted.csv") if r["circuit"] in ref]
+    return _fig().write_doc("X16", "chart", {"title": "The cost model on the larger circuits' plans",
+                                             "source": "results/bl_res_plans.csv, bl_res_model.csv, bl_res_strategies.csv, bl_res_ranking.csv, bl_res_memory.csv, bl_res_add_memory.csv, bl_res_predicted.csv; src/notes/ext-bench-large.md"}, {
+        "points": points, "plans": len(points), "classes": dict(Counter(p[2] for p in points)), "axis": {"lo": 0.02, "hi": 20},
+        "bias": {"generators": gens, "by_key": {g["key"]: g for g in gens},
+                 "large_plans": int(model[("all", "large steps")]["plans"]), "large_txt": low(model[("all", "large steps")]),
+                 "others_range_txt": f"{100 * min(others):.0f}–{100 * max(others):.0f}"},
+        "picks": {"circuits": int(tab["best7"]["circuits"]), "minfill_txt": f"{float(tab['minfill']['time_sum']):.1f}",
+                  "oracle_txt": f"{float(tab['best7']['time_sum']):.2f}", "model_txt": f"{float(tab['model7']['time_sum']):.2f}",
+                  "flops_txt": f"{float(tab['flops7']['time_sum']):.1f}", "failed_picks": int(tab["model7"]["failed_picks"])},
+        "ranking": {"networks": len(rank), "spread_median_txt": f"{statistics.median(float(r['spread']) for r in rank):.1f}",
+                    "same_best_pct_txt": _pct(sum(r["same_best_model"] == "True" for r in rank) / len(rank), 0),
+                    "regret_model_txt": _pct(statistics.fmean(float(r["regret_model"]) for r in rank)),
+                    "regret_flops_txt": _pct(statistics.fmean(float(r["regret_flops"]) for r in rank), 0)},
+        "memory": {"edge_lo": 11, "edge_hi": 13, "others_ran": ran, "others_oom": oom, "others": ran + oom,
+                   "extension_oom": sum(n(mem, g, edge, "out_of_memory") for g in ("cotengra_flops", "cotengra_seconds")),
+                   "below_ran": n(mem, "all", "(0.0, 8.0]", "ran") + n(mem, "all", "(8.0, 11.0]", "ran"),
+                   "below_oom": n(mem, "all", "(0.0, 8.0]", "out_of_memory") + n(mem, "all", "(8.0, 11.0]", "out_of_memory"),
+                   "minfill_ran": sum(n(t, "MinFill", b, "ran") for t in (mem, mem_add) for b in ("(0.0, 8.0]", "(8.0, 11.0]", edge)),
+                   "minfill_oom": sum(n(t, "MinFill", b, "out_of_memory") for t in (mem, mem_add) for b in ("(0.0, 8.0]", "(8.0, 11.0]", edge))},
+        "predicted": {"circuits": len(pred), "same_best": sum(r["best_pred_generator"] == r["best_measured_generator"] for r in pred)},
+    })
+
+
+def X17():
+    """Twelve reference networks built again with two other gate draws (bl_res_seeds.csv; seed 42 is the reference draw):
+    the MinFill time, the generator of the fastest plan and the best-of-seven saving per draw. A draw without a MinFill
+    time: MinFill's plan doesn't fit the card there. `compared`: the networks with a MinFill time in at least two draws;
+    `same_best` and `holds` (savings within 10 points across the draws) are counted among those. `set`: the networks of
+    the other draws as one job (bl_res_add_strategies.csv, group 'added: other gate draws')."""
+    rows = []
+    for r in _rows("bl_res_seeds.csv"):
+        _, a, b, depth = r["base"].split("_")
+        draws = []
+        for s in LC_SEEDS:
+            fits = r[f"t_mf_{s}"] != ""
+            draws.append({"seed": int(s), "fits": fits, "best": r[f"best_{s}"], "best_name": GEN_NAMES.get(r[f"best_{s}"], ""),
+                          "t_mf_txt": f"{float(r[f't_mf_{s}']):.2f}" if fits else "",
+                          "saving": float(r[f"saving_{s}"]) if fits else None,
+                          "saving_txt": _pct(r[f"saving_{s}"], 0) if fits else ""})
+        rows.append({"base": r["base"], "label": f"{a}×{b}, depth {depth}", "draws": draws, "with_minfill": int(r["draws_with_minfill"]),
+                     "same_best": r["same_best_generator"] == "True", "holds": r["saving_holds"] == "True",
+                     "spread": float(r["t_mf_spread"])})
+    rows.sort(key=lambda x: (x["draws"][0]["saving"], x["base"]))
+    multi = [x for x in rows if x["with_minfill"] >= 2]
+    tab = _lc_table("bl_res_add_strategies.csv", "added: other gate draws")
+    return _fig().write_doc("X17", "chart", {"title": "Twelve networks, three gate draws",
+                                             "source": "results/bl_res_seeds.csv, bl_res_add_strategies.csv; src/notes/ext-bench-large.md"}, {
+        "rows": rows, "seeds": [int(s) for s in LC_SEEDS], "networks": len(rows), "compared": len(multi),
+        "same_best": sum(x["same_best"] for x in multi), "holds": sum(x["holds"] for x in multi),
+        "moved": [x["label"] for x in multi if not x["holds"]],
+        "over_memory": sum(any(not d["fits"] for d in x["draws"]) for x in rows),
+        "spread_max_txt": f"{max(x['spread'] for x in rows):.2f}",
+        "set": {k: _lc_strategy(tab[k]) for k in ("best7", "best7_1s", "mf_fc1")},
+    })
+
+
+LC_OBJECTIVES = [("flops", "cotengra's own objective (flops)"), ("seconds", "seconds predicted by this project's cost function")]
+
+
+def X18():
+    """Extension: cotengra search. Not one of the paper's seven generators; `label` is the tables' own.
+
+    bl_res_cotengra_summary.csv, the 49 reference networks: per objective, the plans that pass the memory rule, that ran,
+    and that are faster or slower than the best of seven by more than the resolution; the search's planning seconds and
+    trials at the median; the contraction times summed over the networks where its plan ran, next to the best of seven's
+    there. `neither`: networks − (ran with one objective + ran with the other − ran with both). `frontier_only`: the
+    frontier networks of bl_res_cotengra.csv where a plan of the search was timed and no plan of the seven ran."""
+    summ = {r["group"]: r for r in _rows("bl_res_cotengra_summary.csv")}
+    s = summ[LC_GROUP]
+    objectives = [{"key": k, "label": label, "fit": int(s[f"{k}_fit_by_rule"]), "ran": int(s[f"{k}_ran"]),
+                   "faster": int(s[f"{k}_faster_than_best7"]), "slower": int(s[f"{k}_slower_than_best7"]),
+                   "trials_median": int(float(s[f"{k}_trials_median"])), "planning_median_txt": f"{float(s[f'{k}_planning_median']):.1f}",
+                   "sum_txt": f"{float(s[f'{k}_sum_s']):.1f}", "best7_sum_txt": f"{float(s[f'best7_sum_where_{k}_ran']):.1f}"}
+                  for k, label in LC_OBJECTIVES]
+    rows = _rows("bl_res_cotengra.csv")
+    frontier = [r for r in rows if r["group"] == "frontier"]
+    return _fig().write_doc("X18", "chart", {"title": "Extension: cotengra search",
+                                             "source": "results/bl_res_cotengra_summary.csv, bl_res_cotengra.csv; src/notes/ext-bench-large.md"}, {
+        "label": s["label"], "networks": int(s["networks"]), "objectives": objectives, "by_key": {o["key"]: o for o in objectives},
+        "neither": int(s["networks"]) - (int(s["flops_ran"]) + int(s["seconds_ran"]) - int(s["both_ran"])),
+        "best7_planning_median_txt": f"{float(s['best7_planning_median']):.1f}",
+        "trials_median_all": sorted({int(float(summ['all'][f'{k}_trials_median'])) for k, _ in LC_OBJECTIVES}),
+        "frontier": {"networks": len(frontier),
+                     "only": sum(1 for r in frontier if not r["best7_s"] and "ok" in (r["flops_timing"], r["seconds_timing"]))},
+    })
+
+
+BUILDERS = {f.__name__: f for f in [X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15, X16, X17, X18]}

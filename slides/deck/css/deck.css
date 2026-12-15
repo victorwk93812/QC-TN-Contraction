@@ -292,3 +292,17 @@
 .bx-line-bound polyline { stroke: var(--muted-2); stroke-dasharray: 6 5; } .bx-line-bound circle { fill: var(--muted-2); }
 .bx-rcp-fc1 { fill: var(--side-b); } .bx-rcp-all7 { fill: var(--accent); fill-opacity: 0.8; }
 .reveal table.tbl td.first { background: var(--side-b-soft); font-weight: 600; }
+/* larger circuits: best of seven = accent (10 s limits) and derived (1 s limits), MinFill + FlowCutter = side-b */
+.bx-fun { fill: var(--muted); } .bx-fun.is-reference { fill: var(--side-b); }
+.bx-line-best7 polyline { stroke: var(--accent); } .bx-line-best7 circle { fill: var(--accent); } .bx-txt-best7 { fill: var(--accent-ink); }
+.bx-line-best7_1s polyline { stroke: var(--derived); } .bx-line-best7_1s circle { fill: var(--derived); } .bx-txt-best7_1s { fill: var(--derived-ink); }
+.bx-line-mf_fc1 polyline { stroke: var(--side-b); } .bx-line-mf_fc1 circle { fill: var(--side-b); } .bx-txt-mf_fc1 { fill: var(--side-b-ink); }
+.bx-sv { stroke-width: 2; fill-opacity: 0.7; }
+.bx-sv.is-wide { fill: var(--side-b); stroke: var(--side-b); } .bx-sv.is-deep { fill: var(--accent); stroke: var(--accent); }
+.bx-sv.is-key { fill: var(--muted-2); stroke: var(--muted-2); } .bx-sv.is-added { fill: none; }
+.bx-lc { fill-opacity: 0.55; stroke-width: 0.6; }
+.bx-lc.is-small { fill: var(--muted-2); stroke: var(--muted-2); } .bx-lc.is-large { fill: var(--side-b); stroke: var(--side-b-ink); }
+.bx-lc.is-tamaki { fill: var(--accent); stroke: var(--accent-ink); fill-opacity: 0.8; }
+.bx-lc-bar { fill: var(--side-b); } .bx-lc-bar.is-tamaki { fill: var(--accent); }
+.bx-draw { fill: var(--bg); stroke: var(--side-b); stroke-width: 2.5; } .bx-draw.is-ref { fill: var(--side-b); }
+.bx-draw-span { stroke: var(--side-b); stroke-width: 2; }

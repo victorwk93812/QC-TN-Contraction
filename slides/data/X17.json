@@ -1,0 +1,534 @@
+{
+ "schema": 1,
+ "id": "X17",
+ "kind": "chart",
+ "meta": {
+  "title": "Twelve networks, three gate draws",
+  "source": "results/bl_res_seeds.csv, bl_res_add_strategies.csv; src/notes/ext-bench-large.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "rows": [
+  {
+   "base": "RQC_2_10_481",
+   "label": "2\u00d710, depth 481",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "3.18",
+     "saving": 0.0,
+     "saving_txt": "0"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "3.44",
+     "saving": 0.0,
+     "saving_txt": "0"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "3.18",
+     "saving": 0.0,
+     "saving_txt": "0"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.0819452493602537
+  },
+  {
+   "base": "RQC_2_11_318",
+   "label": "2\u00d711, depth 318",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "7.66",
+     "saving": 0.0,
+     "saving_txt": "0"
+    },
+    {
+     "seed": 1,
+     "fits": false,
+     "best": "",
+     "best_name": "",
+     "t_mf_txt": "",
+     "saving": null,
+     "saving_txt": ""
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "7.07",
+     "saving": 0.0,
+     "saving_txt": "0"
+    }
+   ],
+   "with_minfill": 2,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.0833196407260488
+  },
+  {
+   "base": "RQC_4_5_108",
+   "label": "4\u00d75, depth 108",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "2.07",
+     "saving": 0.0,
+     "saving_txt": "0"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "1.95",
+     "saving": 0.0,
+     "saving_txt": "0"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "2.26",
+     "saving": 0.0,
+     "saving_txt": "0"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.1611418957138075
+  },
+  {
+   "base": "RQC_4_5_133",
+   "label": "4\u00d75, depth 133",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "mf",
+     "best_name": "MinFill",
+     "t_mf_txt": "1.10",
+     "saving": 0.0,
+     "saving_txt": "0"
+    },
+    {
+     "seed": 1,
+     "fits": false,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "",
+     "saving": null,
+     "saving_txt": ""
+    },
+    {
+     "seed": 2,
+     "fits": false,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "",
+     "saving": null,
+     "saving_txt": ""
+    }
+   ],
+   "with_minfill": 1,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.0
+  },
+  {
+   "base": "RQC_2_9_303",
+   "label": "2\u00d79, depth 303",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "tamaki",
+     "best_name": "Tamaki",
+     "t_mf_txt": "1.09",
+     "saving": 0.3513164073137933,
+     "saving_txt": "35"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "tamaki",
+     "best_name": "Tamaki",
+     "t_mf_txt": "0.91",
+     "saving": 0.2089702204108697,
+     "saving_txt": "21"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "tamaki",
+     "best_name": "Tamaki",
+     "t_mf_txt": "1.06",
+     "saving": 0.32542126359780765,
+     "saving_txt": "33"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": false,
+   "spread": 1.203295160538129
+  },
+  {
+   "base": "RQC_4_5_258",
+   "label": "4\u00d75, depth 258",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "tamaki",
+     "best_name": "Tamaki",
+     "t_mf_txt": "7.49",
+     "saving": 0.5500827690073564,
+     "saving_txt": "55"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "tamaki",
+     "best_name": "Tamaki",
+     "t_mf_txt": "6.67",
+     "saving": 0.51303037086247,
+     "saving_txt": "51"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "tamaki",
+     "best_name": "Tamaki",
+     "t_mf_txt": "8.04",
+     "saving": 0.5871085334690436,
+     "saving_txt": "59"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.2058890183364523
+  },
+  {
+   "base": "RQC_5_11_27",
+   "label": "5\u00d711, depth 27",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "1.42",
+     "saving": 0.6297776103594646,
+     "saving_txt": "63"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "1.36",
+     "saving": 0.5809234647639254,
+     "saving_txt": "58"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "1.39",
+     "saving": 0.6607094833397946,
+     "saving_txt": "66"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.0431736258272672
+  },
+  {
+   "base": "RQC_2_9_417",
+   "label": "2\u00d79, depth 417",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "3.26",
+     "saving": 0.6803165993690116,
+     "saving_txt": "68"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "2.72",
+     "saving": 0.4290324826709571,
+     "saving_txt": "43"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "2.71",
+     "saving": 0.5380112996041436,
+     "saving_txt": "54"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": false,
+   "spread": 1.2038394398433891
+  },
+  {
+   "base": "RQC_5_10_22",
+   "label": "5\u00d710, depth 22",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "1.12",
+     "saving": 0.8739728446557442,
+     "saving_txt": "87"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "1.03",
+     "saving": 0.8551300520839212,
+     "saving_txt": "86"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "jdrasil",
+     "best_name": "Jdrasil",
+     "t_mf_txt": "0.98",
+     "saving": 0.8610721814212136,
+     "saving_txt": "86"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.1445988965002556
+  },
+  {
+   "base": "RQC_3_8_52",
+   "label": "3\u00d78, depth 52",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "1.41",
+     "saving": 0.8961278042410225,
+     "saving_txt": "90"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "1.40",
+     "saving": 0.8919653855264434,
+     "saving_txt": "89"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "1.39",
+     "saving": 0.889150833047797,
+     "saving_txt": "89"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.01444268177858
+  },
+  {
+   "base": "RQC_3_9_51",
+   "label": "3\u00d79, depth 51",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "2.21",
+     "saving": 0.9070939816237729,
+     "saving_txt": "91"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "1.42",
+     "saving": 0.8510731061121173,
+     "saving_txt": "85"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "2.18",
+     "saving": 0.9050301757469319,
+     "saving_txt": "91"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.5626634123813026
+  },
+  {
+   "base": "RQC_5_5_42",
+   "label": "5\u00d75, depth 42",
+   "draws": [
+    {
+     "seed": 42,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "3.49",
+     "saving": 0.9319288117137242,
+     "saving_txt": "93"
+    },
+    {
+     "seed": 1,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "3.33",
+     "saving": 0.9247679504719973,
+     "saving_txt": "92"
+    },
+    {
+     "seed": 2,
+     "fits": true,
+     "best": "fc",
+     "best_name": "FlowCutter",
+     "t_mf_txt": "3.32",
+     "saving": 0.9247820560795827,
+     "saving_txt": "92"
+    }
+   ],
+   "with_minfill": 3,
+   "same_best": true,
+   "holds": true,
+   "spread": 1.04945539980218
+  }
+ ],
+ "seeds": [
+  42,
+  1,
+  2
+ ],
+ "networks": 12,
+ "compared": 11,
+ "same_best": 11,
+ "holds": 9,
+ "moved": [
+  "2\u00d79, depth 303",
+  "2\u00d79, depth 417"
+ ],
+ "over_memory": 2,
+ "spread_max_txt": "1.56",
+ "set": {
+  "best7": {
+   "circuits": 21,
+   "time_sum": 31.2496060397387,
+   "time_sum_txt": "31.2",
+   "time_sum_txt2": "31.25",
+   "saved_sum_txt": "46",
+   "saved_median_txt": "58",
+   "faster": 16,
+   "planning_sum_txt": "1,169",
+   "planning_median_txt": "57.5",
+   "breakeven_set": 43.76750245027862,
+   "breakeven_set_txt": "44",
+   "breakeven_median_txt": "44",
+   "within_1": 0,
+   "within_10": 0,
+   "within_30": 5,
+   "within_100": 14,
+   "never": 5,
+   "failed_picks": 0
+  },
+  "best7_1s": {
+   "circuits": 21,
+   "time_sum": 29.1649860787387,
+   "time_sum_txt": "29.2",
+   "time_sum_txt2": "29.16",
+   "saved_sum_txt": "50",
+   "saved_median_txt": "62",
+   "faster": 18,
+   "planning_sum_txt": "594",
+   "planning_median_txt": "30.5",
+   "breakeven_set": 20.469535766878973,
+   "breakeven_set_txt": "20",
+   "breakeven_median_txt": "16.0",
+   "within_1": 0,
+   "within_10": 9,
+   "within_30": 14,
+   "within_100": 16,
+   "never": 3,
+   "failed_picks": 0
+  },
+  "mf_fc1": {
+   "circuits": 21,
+   "time_sum": 43.86893791752296,
+   "time_sum_txt": "43.9",
+   "time_sum_txt2": "43.87",
+   "saved_sum_txt": "24",
+   "saved_median_txt": "0",
+   "faster": 9,
+   "planning_sum_txt": "29",
+   "planning_median_txt": "1.23",
+   "breakeven_set": 1.5663819202677123,
+   "breakeven_set_txt": "1.57",
+   "breakeven_median_txt": "never",
+   "within_1": 6,
+   "within_10": 9,
+   "within_30": 9,
+   "within_100": 9,
+   "never": 12,
+   "failed_picks": 0
+  }
+ }
+}

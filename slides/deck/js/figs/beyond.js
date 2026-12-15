@@ -1,4 +1,4 @@
-/* beyond.js — renderers for the "beyond the paper" section (traces X1–X12, traces/fig_beyond.py).
+/* beyond.js — renderers for the "beyond the paper" section (traces X1–X18, traces/fig_beyond.py).
    Every number drawn is read from the trace; the renderers only place it. */
 (function (global) {
   "use strict";
@@ -394,6 +394,167 @@
       el("rect", { x: lx, y: ly - 10, width: 26, height: 20, class: `bx-rcp bx-rcp-${k}` }, svg);
       text(svg, lx + 34, ly, name, "c-tick", { ...mid });
     });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="funnel" data-trace="X13"></div>
+     From the networks swept to the reference set: one bar per step, lengths in proportion to the counts. */
+  global.Figs.funnel = (box, t) => {
+    const W = 1000, rowH = 92, top = 20, ax = { l: 16, r: 800 };
+    const H = top + t.steps.length * rowH;
+    const svg = svgFor(box, 0, 0, W, H, "From the networks swept to the reference set");
+    const max = t.steps[0].n;
+    t.steps.forEach((s, i) => {
+      const y = top + i * rowH, w = Math.max(3, (ax.r - ax.l) * s.n / max);
+      text(svg, ax.l, y + 18, s.label, "c-tick", { style: "fill: var(--ink)" });
+      el("rect", { x: ax.l, y: y + 30, width: w, height: 30, class: `bx-fun${s.key === "reference" ? " is-reference" : ""}` }, svg);
+      text(svg, ax.l + w + 12, y + 45, s.n_txt, "c-name", { style: "fill: var(--ink)", ...mid });
+    });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="breakevens" data-trace="X14"></div>
+     Break-even per network, sorted, one line per strategy on a log axis; the networks without a saving sit in a band
+     above the axis ("never"); a mark at the right gives each strategy's break-even for the set as one job. */
+  global.Figs.breakevens = (box, t) => {
+    const W = 1000, H = 580, m = { l: 86, r: 170, t: 86, b: 132 }, band = 26;
+    const svg = svgFor(box, 0, 0, W, H, "Break-even per network, sorted, for three strategies");
+    const lo = Math.log10(t.axis.lo), hi = Math.log10(t.axis.hi);
+    const X = (rank) => m.l + (W - m.l - m.r) * (rank - 0.5) / t.circuits;
+    const Y = (v) => H - m.b - (H - m.t - m.b) * (Math.log10(v) - lo) / (hi - lo);
+    const gA = el("g", { class: "c-axis" }, svg);
+    el("line", { x1: m.l, y1: H - m.b, x2: W - m.r, y2: H - m.b }, gA);
+    el("line", { x1: m.l, y1: m.t, x2: m.l, y2: H - m.b }, gA);
+    t.axis.ticks.forEach((v) => {
+      el("line", { x1: m.l, y1: Y(v), x2: W - m.r, y2: Y(v), class: v === 1 ? "c-zero" : "c-grid" }, gA);
+      text(gA, m.l - 10, Y(v), v.toLocaleString("en-US"), "c-tick", { "text-anchor": "end", ...mid });
+    });
+    [10, 20, 30, 40].forEach((r) => text(gA, X(r), H - m.b + 26, String(r), "c-tick", { "text-anchor": "middle" }));
+    text(gA, (m.l + W - m.r) / 2, H - m.b + 56, "networks of the reference set, each strategy sorted by its break-even", "c-label", { "text-anchor": "middle" });
+    text(gA, 20, (m.t + H - m.b) / 2, "contractions to break even", "c-label", { "text-anchor": "middle", transform: `rotate(-90 20 ${(m.t + H - m.b) / 2})` });
+    text(svg, m.l - 10, 18 + band, "never", "c-tick", { "text-anchor": "end", ...mid });
+    t.series.forEach((s, i) => {
+      const g = el("g", { class: `bx-line bx-line-${s.key}` }, svg);
+      el("polyline", { points: s.values.map((v, k) => `${X(k + 1)},${Y(v)}`).join(" ") }, g);
+      s.values.forEach((v, k) => el("circle", { cx: X(k + 1), cy: Y(v), r: 4.5 }, g));
+      for (let k = s.values.length; k < t.circuits; k++) el("circle", { cx: X(k + 1), cy: 18 + i * band, r: 4.5 }, g);
+      // the set as one job
+      el("polyline", { points: `${W - m.r + 6},${Y(s.set)} ${W - m.r + 26},${Y(s.set)}` }, g);
+      text(svg, W - m.r + 34, Y(s.set), `set: ${s.set_txt}`, "c-name", { class: `c-name bx-txt-${s.key}`, ...mid });
+      const lx = [0, 330, 640][i], ly = H - 22;
+      el("polyline", { points: `${lx},${ly} ${lx + 40},${ly}` }, g);
+      el("circle", { cx: lx + 20, cy: ly, r: 5 }, g);
+      text(svg, lx + 50, ly, s.label, "c-tick", { ...mid });
+    });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="savings" data-trace="X15"></div>
+     Two panels, one point per network: the share of the MinFill time saved against the MinFill time, for the best of
+     seven and for MinFill + FlowCutter at 1 s. Colour: at most `split` tensors or more; filled: reference set. */
+  global.Figs.savings = (box, t) => {
+    const W = 1000, H = 560, pw = 400, gapW = 96, m = { l: 84, t: 50, b: 130 }, ph = H - m.t - m.b;
+    const svg = svgFor(box, 0, 0, W, H, "Saving against the MinFill time per network, best of seven and MinFill plus FlowCutter");
+    const Y = (v) => m.t + ph - ph * v;
+    t.panels.forEach((p, i) => {
+      const x0 = m.l + i * (pw + gapW);
+      const X = (s) => x0 + pw * s / t.axis.t_max;
+      const gA = el("g", { class: "c-axis" }, svg);
+      el("rect", { x: x0, y: m.t, width: pw, height: ph, class: "bx-frame" }, gA);
+      for (let s = 0; s <= t.axis.t_max; s += 2) {
+        if (s > 0 && s < t.axis.t_max) el("line", { x1: X(s), y1: m.t, x2: X(s), y2: m.t + ph, class: "c-grid" }, gA);
+        text(gA, X(s), m.t + ph + 26, `${s} s`, "c-tick", { "text-anchor": "middle" });
+      }
+      [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+        if (v > 0 && v < 1) el("line", { x1: x0, y1: Y(v), x2: x0 + pw, y2: Y(v), class: "c-grid" }, gA);
+        text(gA, x0 - 10, Y(v), `${Math.round(100 * v)}%`, "c-tick", { "text-anchor": "end", ...mid });
+      });
+      t.points.forEach((q) => el("circle", { cx: X(q.t_mf), cy: Y(q[p.key]), r: 6,
+        class: `bx-sv ${q.wide ? "is-wide" : "is-deep"}${q.set === "added" ? " is-added" : ""}` }, svg));
+      text(svg, x0, m.t - 16, p.label, "c-name", { style: "fill: var(--ink)" });
+      text(svg, x0 + pw / 2, m.t + ph + 56, "one contraction of the MinFill plan", "c-label", { "text-anchor": "middle" });
+    });
+    text(svg, 20, m.t + ph / 2, "share of the MinFill time saved", "c-label", { "text-anchor": "middle", transform: `rotate(-90 20 ${m.t + ph / 2})` });
+    const ly = H - 22;
+    [["is-wide", `up to ${t.split_txt} tensors`, 0], ["is-deep", `over ${t.split_txt} tensors`, 240],
+     ["is-key", `reference set (${t.sets.reference})`, 480], ["is-key is-added", `added depths (${t.sets.added})`, 740]].forEach(([cls, name, lx]) => {
+      el("circle", { cx: lx + 10, cy: ly, r: 7, class: `bx-sv ${cls}` }, svg);
+      text(svg, lx + 26, ly, name, "c-tick", { ...mid });
+    });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="lcscatter" data-trace="X16"></div>
+     Left: predicted against measured seconds of every timed plan, log-log; Tamaki's large-step plans lie below the
+     diagonal. Right: how far below the measurement the prediction is on large-step plans, per generator (median). */
+  global.Figs.lcscatter = (box, t) => {
+    const W = 1000, H = 560, m = { l: 84, t: 30, b: 110 }, ps = H - m.t - m.b;
+    const svg = svgFor(box, 0, 0, W, H, "Predicted against measured seconds of the timed plans, and the prediction's bias per generator");
+    const lo = Math.log10(t.axis.lo), hi = Math.log10(t.axis.hi), x0 = m.l;
+    const X = (v) => x0 + ps * (Math.log10(v) - lo) / (hi - lo);
+    const Y = (v) => m.t + ps - ps * (Math.log10(v) - lo) / (hi - lo);
+    const unit = (e) => (e >= 0 ? `${Math.pow(10, e)} s` : `${Math.pow(10, e + 3)} ms`);
+    const gA = el("g", { class: "c-axis" }, svg);
+    el("rect", { x: x0, y: m.t, width: ps, height: ps, class: "bx-frame" }, gA);
+    for (let e = Math.ceil(lo); e <= Math.floor(hi); e++) {      // the axis needn't start or end on a decade
+      const v = Math.pow(10, e);
+      el("line", { x1: X(v), y1: m.t, x2: X(v), y2: m.t + ps, class: "c-grid" }, gA);
+      el("line", { x1: x0, y1: Y(v), x2: x0 + ps, y2: Y(v), class: "c-grid" }, gA);
+      text(gA, X(v), m.t + ps + 26, unit(e), "c-tick", { "text-anchor": "middle" });
+      text(gA, x0 - 10, Y(v), unit(e), "c-tick", { "text-anchor": "end", ...mid });
+    }
+    el("line", { x1: X(t.axis.lo), y1: Y(t.axis.lo), x2: X(t.axis.hi), y2: Y(t.axis.hi), class: "bx-diag" }, svg);
+    t.points.forEach(([mx, py, cls]) => el("circle", { cx: X(mx), cy: Y(py), r: 5, class: `bx-lc is-${cls}` }, svg));
+    text(svg, x0 + ps / 2, m.t + ps + 56, "measured (mean of the repeats)", "c-label", { "text-anchor": "middle" });
+    text(svg, 20, m.t + ps / 2, "predicted", "c-label", { "text-anchor": "middle", transform: `rotate(-90 20 ${m.t + ps / 2})` });
+    const ly = H - 18;
+    [["small", `small steps (${t.classes.small})`, 0], ["large", `large steps (${t.classes.large})`, 200],
+     ["tamaki", `Tamaki's, large steps (${t.classes.tamaki})`, 400]].forEach(([cls, name, lx]) => {
+      el("circle", { cx: lx + 10, cy: ly, r: 6, class: `bx-lc is-${cls}` }, svg);
+      text(svg, lx + 24, ly, name, "c-tick", { ...mid });
+    });
+    // the bias per generator
+    const bx = 610, bw = 250, rowH = 52, top = m.t + 66, max = 0.4;
+    text(svg, bx, m.t + 12, "prediction below the measurement,", "c-tick", { style: "fill: var(--ink)" });
+    text(svg, bx, m.t + 36, "large-step plans, median", "c-tick", { style: "fill: var(--ink)" });
+    t.bias.generators.forEach((g, i) => {
+      const y = top + i * rowH;
+      text(svg, bx, y, `${g.name} (${g.plans})`, "c-tick");
+      el("rect", { x: bx, y: y + 8, width: bw * g.low / max, height: 16, class: `bx-lc-bar${g.key === "tamaki" ? " is-tamaki" : ""}` }, svg);
+      text(svg, bx + bw * g.low / max + 10, y + 16, `${g.low_txt}%`, "c-name", { style: "fill: var(--ink)", ...mid });
+    });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="draws" data-trace="X17"></div>
+     One row per network: the best-of-seven saving in each of the three gate draws (filled: the reference draw), the
+     generator of the fastest plan, and a note where MinFill's plan doesn't fit in a draw. */
+  global.Figs.draws = (box, t) => {
+    const W = 1000, rowH = 38, top = 50, ax = { l: 190, r: 530 };
+    const H = top + t.rows.length * rowH + 70;
+    const svg = svgFor(box, 0, 0, W, H, "Best-of-seven saving of twelve networks in three gate draws");
+    const x = (v) => ax.l + (ax.r - ax.l) * v, yEnd = top + t.rows.length * rowH;
+    const gA = el("g", { class: "c-axis" }, svg);
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+      el("line", { x1: x(v), y1: top - 8, x2: x(v), y2: yEnd, class: "c-grid" }, gA);
+      text(gA, x(v), yEnd + 24, `${Math.round(100 * v)}%`, "c-tick", { "text-anchor": "middle" });
+    });
+    text(svg, ax.l, top - 22, "saving of the best of seven, per draw", "c-tick", { style: "fill: var(--ink)" });
+    text(svg, ax.r + 30, top - 22, "fastest plan", "c-tick", { style: "fill: var(--ink)" });
+    t.rows.forEach((r, i) => {
+      const y = top + i * rowH + rowH / 2, fit = r.draws.filter((d) => d.fits), miss = r.draws.length - fit.length;
+      text(svg, ax.l - 16, y, r.label, "c-tick", { "text-anchor": "end", ...mid });
+      const s = fit.map((d) => d.saving);
+      el("line", { x1: x(Math.min(...s)), y1: y, x2: x(Math.max(...s)), y2: y, class: "bx-draw-span" }, svg);
+      fit.forEach((d) => el("circle", { cx: x(d.saving), cy: y, r: 7, class: `bx-draw${d.seed === t.seeds[0] ? " is-ref" : ""}` }, svg));
+      const names = [...new Set(fit.map((d) => d.best_name))].join(", ");
+      text(svg, ax.r + 30, y, miss ? `${names} · MinFill's plan: no fit in ${miss} of ${r.draws.length}` : names, "c-tick", { ...mid });
+    });
+    const ly = H - 18;
+    el("circle", { cx: ax.l + 10, cy: ly, r: 7, class: "bx-draw is-ref" }, svg);
+    text(svg, ax.l + 26, ly, `the reference draw (seed ${t.seeds[0]})`, "c-tick", { ...mid });
+    el("circle", { cx: ax.l + 330, cy: ly, r: 7, class: "bx-draw" }, svg);
+    text(svg, ax.l + 346, ly, `two other draws (seeds ${t.seeds.slice(1).join(", ")})`, "c-tick", { ...mid });
     return { length: 0, render() {} };
   };
 })(window);
