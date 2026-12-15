@@ -273,3 +273,22 @@
 .bx-formula { font-size: 0.62em; margin: 0.2em 0 0.4em; }
 .bx-coming { font-size: 0.56em; color: var(--ink-2); margin-top: 0.6em; }
 .reveal table.tbl td.best { background: var(--side-b-soft); font-weight: 600; }
+/* open benchmark and selection (bn1–bn3, bl1–bl3). The cost function = side-b, learned models = derived, the flop count = muted. */
+.bx-rec { fill: var(--surface); stroke: var(--muted-2); stroke-width: 1.2; }
+.bx-rec-name { fill: var(--ink); font-size: 24px; }
+.bx-rec-link { stroke: var(--accent); stroke-width: 2; }
+.bx-noisebar { fill: var(--side-b); fill-opacity: 0.75; }
+.bx-noisebar.is-session { fill: var(--derived); fill-opacity: 0.75; }
+.bx-noisemed { stroke: var(--ink); stroke-width: 3; }
+.bx-resline { stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 7 5; }
+.bx-lim { stroke: var(--bg); stroke-width: 1; }
+.bx-lim-same { fill: var(--side-b); } .bx-lim-differs { fill: var(--side-b-soft); stroke: var(--side-b); } .bx-lim-fallback { fill: var(--muted); }
+.bx-pick { fill: var(--muted-2); }
+.bx-pick-cm { fill: var(--side-b); } .bx-pick-res_order { fill: var(--side-b); fill-opacity: 0.55; } .bx-pick-paper_ndcg { fill: var(--derived); }
+.bx-line polyline { fill: none; stroke-width: 3; }
+.bx-line-fc1 polyline { stroke: var(--side-b); } .bx-line-fc1 circle { fill: var(--side-b); }
+.bx-line-gate polyline { stroke: var(--derived); } .bx-line-gate circle { fill: var(--derived); }
+.bx-line-all7 polyline { stroke: var(--accent); } .bx-line-all7 circle { fill: var(--accent); }
+.bx-line-bound polyline { stroke: var(--muted-2); stroke-dasharray: 6 5; } .bx-line-bound circle { fill: var(--muted-2); }
+.bx-rcp-fc1 { fill: var(--side-b); } .bx-rcp-all7 { fill: var(--accent); fill-opacity: 0.8; }
+.reveal table.tbl td.first { background: var(--side-b-soft); font-weight: 600; }

@@ -275,8 +275,8 @@ def F00():
             ("DD3", "Community detection: Girvan–Newman", (38, 41), 5, 4),
             ("DD4", "Treewidth solvers: Jdrasil, Tamaki", (42, 44), 4, 4),
             ("IV", "Head-to-head: a learned ranker", (45, 50), 8, 5),
-            ("R", "Our rebuild, and beyond the paper", (51, 67), None, 6),
-            ("V", "Conclusion and open questions", (68, 70), 4, 7)]
+            ("R", "Our rebuild, and beyond the paper", (51, 73), None, 6),
+            ("V", "Conclusion and open questions", (74, 76), 4, 7)]
     label = lambda a: "REPRODUCTION" if a == "R" else f"DEEP DIVE {a[2:]}" if a.startswith("DD") else f"ACT {a}"
     rows = [{"id": a, "label": label(a), "title": t, "first": f, "last": l, "slides": l - f + 1, "minutes": m, "group": g,
              "meta": f"slides {f}–{l}" + (f" · {m} min" if m is not None else "")}
@@ -299,7 +299,7 @@ from .fig_act345 import BUILDERS as _A345     # noqa: E402  (Acts III-V, backups
 BUILDERS.update(_A345)
 from .fig_repro import BUILDERS as _REPRO     # noqa: E402  (reproduction section, phases 1–4b: deck slides 51–59)
 BUILDERS.update(_REPRO)
-from .fig_beyond import BUILDERS as _BEYOND   # noqa: E402  (beyond the paper: whole process, cost model: deck slides 60–67)
+from .fig_beyond import BUILDERS as _BEYOND   # noqa: E402  (beyond the paper: whole process, cost function, open benchmark, selection: deck slides 60–73)
 BUILDERS.update(_BEYOND)
 
 

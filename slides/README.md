@@ -60,7 +60,7 @@ grep -rn "VERIFY:" deck/slides/               # claims still to check
 | `deck/` | `shell.html`, `slides/*.html`, `js/` (stepper, figure renderers, `deck.js` bootstrap and `data-bind`), `css/`, `vendor/` (offline reveal.js, KaTeX, fonts) |
 | `notes/paper-facts.md` | every number quoted from arXiv 2608.05819, with table and page |
 | `deck/slides/repro.html`, `traces/fig_repro.py` | reproduction section (deck slides 51–59): traces R1–R8 built from `../results/*.csv` and `../pyproject.toml`; findings in `../src/notes/deviations.md` and `../src/notes/release-issues.md` |
-| `deck/slides/beyond.html`, `traces/fig_beyond.py`, `deck/js/figs/beyond.js` | "beyond the paper" section (deck slides 60–67): traces X1–X6 built from `../results/fp_*.csv` (the whole process against plain MinFill) and `../results/cm_*` (the calibrated cost function); findings in `../src/notes/ext-full-process.md` and `../src/notes/ext-cost-model.md`. A later result gets its slides before the section's last slide (`bx8`, "Next") |
+| `deck/slides/beyond.html`, `traces/fig_beyond.py`, `deck/js/figs/beyond.js` | "beyond the paper" section (deck slides 60–73): traces X1–X12 built from `../results/fp_*.csv` (the whole process against plain MinFill), `../results/cm_*` (the calibrated cost function), `../results/bench_*.csv` (the open benchmark) and `../results/rr_*.csv` (learning on the cost function, which generators to run); findings in `../src/notes/ext-full-process.md`, `ext-cost-model.md`, `ext-benchmark.md` and `ext-residual-ranker.md`. A later result gets its slides before the section's last slide (`bx8`, "Next") |
 | `prototypes/` | the chat prototypes (visual reference only) |
 | `export/` | build, screenshots, checks, PDF, figures for the report (`report_figs.mjs`) |
 

@@ -4,7 +4,7 @@
  "kind": "chart",
  "meta": {
   "title": "A plan's time: host issues, device computes",
-  "source": "results/cm_calibrations.csv, cm_terms.csv, cm_predictions.csv, cm_cal_v100_a.json; src/notes/ext-cost-model.md"
+  "source": "results/cm_calibrations.csv, cm_terms.csv, cm_pipeline.csv, cm_cal_v100_a.json; src/notes/ext-cost-model.md"
  },
  "nodes": {},
  "edges": [],
@@ -109,12 +109,18 @@
   "date": "2026-12-15"
  },
  "terms": 38,
- "additive": {
+ "measured": {
   "dense": {
-   "pct_txt": "6"
+   "plans": 145,
+   "circuits": 21,
+   "pipeline_pct_txt": "3.1",
+   "plain_sum_pct_txt": "11.5"
   },
   "hyper": {
-   "pct_txt": "4"
+   "plans": 146,
+   "circuits": 21,
+   "pipeline_pct_txt": "0.9",
+   "plain_sum_pct_txt": "5.7"
   }
  },
  "env": {

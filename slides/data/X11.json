@@ -1,0 +1,487 @@
+{
+ "schema": 1,
+ "id": "X11",
+ "kind": "chart",
+ "meta": {
+  "title": "Total time against the number of contractions",
+  "source": "results/rr_select_by_n.csv; src/notes/ext-residual-ranker.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "ns": [
+  1,
+  10,
+  100,
+  1000,
+  10000
+ ],
+ "n_txt": [
+  "1",
+  "10",
+  "100",
+  "1,000",
+  "10,000"
+ ],
+ "series": [
+  {
+   "key": "minfill",
+   "strategy": "minfill",
+   "label": "MinFill alone",
+   "short": "MinFill alone",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 10,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 100,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 1000,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 10000,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    }
+   ]
+  },
+  {
+   "key": "fc1",
+   "strategy": "mf+fc@1 | cm",
+   "label": "MinFill + FlowCutter (1 s), the faster by the cost function",
+   "short": "MinFill + FlowCutter (1 s)",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 3.51055,
+     "lo": 3.06933,
+     "hi": 4.0666,
+     "txt": "3.51"
+    },
+    {
+     "n": 10,
+     "ratio": 1.36473,
+     "lo": 1.26268,
+     "hi": 1.48464,
+     "txt": "1.36"
+    },
+    {
+     "n": 100,
+     "ratio": 0.87128,
+     "lo": 0.79142,
+     "hi": 0.943757,
+     "txt": "0.87"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.815446,
+     "lo": 0.735979,
+     "hi": 0.887999,
+     "txt": "0.82"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.809789,
+     "lo": 0.730018,
+     "hi": 0.882501,
+     "txt": "0.81"
+    }
+   ]
+  },
+  {
+   "key": "gate",
+   "strategy": "gate@N (cv) | cm",
+   "label": "the same, FlowCutter only above a flops threshold",
+   "short": "FlowCutter only above a flops threshold",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 0.999893,
+     "lo": 0.999625,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 10,
+     "ratio": 0.948465,
+     "lo": 0.890008,
+     "hi": 0.997755,
+     "txt": "0.95"
+    },
+    {
+     "n": 100,
+     "ratio": 0.84299,
+     "lo": 0.764792,
+     "hi": 0.913905,
+     "txt": "0.84"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.81793,
+     "lo": 0.739009,
+     "hi": 0.890386,
+     "txt": "0.82"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.809806,
+     "lo": 0.729866,
+     "hi": 0.882273,
+     "txt": "0.81"
+    }
+   ]
+  },
+  {
+   "key": "all7",
+   "strategy": "all7 | cm",
+   "label": "all seven generators, the fastest by the cost function",
+   "short": "all seven generators",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 87.5909,
+     "lo": 68.8567,
+     "hi": 109.175,
+     "txt": "87.6"
+    },
+    {
+     "n": 10,
+     "ratio": 18.6162,
+     "lo": 15.2687,
+     "hi": 22.5254,
+     "txt": "18.6"
+    },
+    {
+     "n": 100,
+     "ratio": 2.75498,
+     "lo": 2.40512,
+     "hi": 3.21642,
+     "txt": "2.75"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.960269,
+     "lo": 0.872896,
+     "hi": 1.04532,
+     "txt": "0.96"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.778435,
+     "lo": 0.697281,
+     "hi": 0.85414,
+     "txt": "0.78"
+    }
+   ]
+  },
+  {
+   "key": "bound",
+   "strategy": "oracle_pay@N | oracle",
+   "label": "bound: the one generator worth running, known beforehand",
+   "short": "bound: the one generator worth running",
+   "realisable": false,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 0.962295,
+     "lo": 0.937825,
+     "hi": 0.98104,
+     "txt": "0.96"
+    },
+    {
+     "n": 10,
+     "ratio": 0.848427,
+     "lo": 0.780202,
+     "hi": 0.907849,
+     "txt": "0.85"
+    },
+    {
+     "n": 100,
+     "ratio": 0.78504,
+     "lo": 0.704829,
+     "hi": 0.856375,
+     "txt": "0.79"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.761847,
+     "lo": 0.680645,
+     "hi": 0.837272,
+     "txt": "0.76"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.75605,
+     "lo": 0.674043,
+     "hi": 0.832302,
+     "txt": "0.76"
+    }
+   ]
+  }
+ ],
+ "by_key": {
+  "minfill": {
+   "key": "minfill",
+   "strategy": "minfill",
+   "label": "MinFill alone",
+   "short": "MinFill alone",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 10,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 100,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 1000,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 10000,
+     "ratio": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "txt": "1.00"
+    }
+   ]
+  },
+  "fc1": {
+   "key": "fc1",
+   "strategy": "mf+fc@1 | cm",
+   "label": "MinFill + FlowCutter (1 s), the faster by the cost function",
+   "short": "MinFill + FlowCutter (1 s)",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 3.51055,
+     "lo": 3.06933,
+     "hi": 4.0666,
+     "txt": "3.51"
+    },
+    {
+     "n": 10,
+     "ratio": 1.36473,
+     "lo": 1.26268,
+     "hi": 1.48464,
+     "txt": "1.36"
+    },
+    {
+     "n": 100,
+     "ratio": 0.87128,
+     "lo": 0.79142,
+     "hi": 0.943757,
+     "txt": "0.87"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.815446,
+     "lo": 0.735979,
+     "hi": 0.887999,
+     "txt": "0.82"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.809789,
+     "lo": 0.730018,
+     "hi": 0.882501,
+     "txt": "0.81"
+    }
+   ]
+  },
+  "gate": {
+   "key": "gate",
+   "strategy": "gate@N (cv) | cm",
+   "label": "the same, FlowCutter only above a flops threshold",
+   "short": "FlowCutter only above a flops threshold",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 0.999893,
+     "lo": 0.999625,
+     "hi": 1.0,
+     "txt": "1.00"
+    },
+    {
+     "n": 10,
+     "ratio": 0.948465,
+     "lo": 0.890008,
+     "hi": 0.997755,
+     "txt": "0.95"
+    },
+    {
+     "n": 100,
+     "ratio": 0.84299,
+     "lo": 0.764792,
+     "hi": 0.913905,
+     "txt": "0.84"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.81793,
+     "lo": 0.739009,
+     "hi": 0.890386,
+     "txt": "0.82"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.809806,
+     "lo": 0.729866,
+     "hi": 0.882273,
+     "txt": "0.81"
+    }
+   ]
+  },
+  "all7": {
+   "key": "all7",
+   "strategy": "all7 | cm",
+   "label": "all seven generators, the fastest by the cost function",
+   "short": "all seven generators",
+   "realisable": true,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 87.5909,
+     "lo": 68.8567,
+     "hi": 109.175,
+     "txt": "87.6"
+    },
+    {
+     "n": 10,
+     "ratio": 18.6162,
+     "lo": 15.2687,
+     "hi": 22.5254,
+     "txt": "18.6"
+    },
+    {
+     "n": 100,
+     "ratio": 2.75498,
+     "lo": 2.40512,
+     "hi": 3.21642,
+     "txt": "2.75"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.960269,
+     "lo": 0.872896,
+     "hi": 1.04532,
+     "txt": "0.96"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.778435,
+     "lo": 0.697281,
+     "hi": 0.85414,
+     "txt": "0.78"
+    }
+   ]
+  },
+  "bound": {
+   "key": "bound",
+   "strategy": "oracle_pay@N | oracle",
+   "label": "bound: the one generator worth running, known beforehand",
+   "short": "bound: the one generator worth running",
+   "realisable": false,
+   "points": [
+    {
+     "n": 1,
+     "ratio": 0.962295,
+     "lo": 0.937825,
+     "hi": 0.98104,
+     "txt": "0.96"
+    },
+    {
+     "n": 10,
+     "ratio": 0.848427,
+     "lo": 0.780202,
+     "hi": 0.907849,
+     "txt": "0.85"
+    },
+    {
+     "n": 100,
+     "ratio": 0.78504,
+     "lo": 0.704829,
+     "hi": 0.856375,
+     "txt": "0.79"
+    },
+    {
+     "n": 1000,
+     "ratio": 0.761847,
+     "lo": 0.680645,
+     "hi": 0.837272,
+     "txt": "0.76"
+    },
+    {
+     "n": 10000,
+     "ratio": 0.75605,
+     "lo": 0.674043,
+     "hi": 0.832302,
+     "txt": "0.76"
+    }
+   ]
+  }
+ },
+ "best": [
+  "minfill",
+  "gate",
+  "gate",
+  "fc1",
+  "all7"
+ ],
+ "circuits": 229,
+ "all7_first_n": 10000,
+ "all7_first_log10": 4,
+ "selector": {
+  "n": 100,
+  "cv_txt": "0.84",
+  "lofo_txt": "0.91",
+  "gate_cv_txt": "0.84",
+  "gate_lofo_txt": "0.85",
+  "everywhere_txt": "0.87"
+ }
+}

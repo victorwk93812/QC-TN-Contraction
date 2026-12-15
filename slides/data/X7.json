@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "id": "X7",
+ "kind": "static",
+ "meta": {
+  "title": "An open benchmark: three records linked by hashes",
+  "source": "results/bench_generation.csv, bench_circuits.csv, bench_timings.csv, bench_sessions.csv, bench_noise.csv, bench_limits_best.csv; src/notes/ext-benchmark.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "records": [
+  {
+   "name": "network",
+   "per": "one per tensor network",
+   "fields": [
+    "hash",
+    "circuit, family",
+    "seed of its random gates",
+    "builder and version",
+    "tensors, qubits, bonds"
+   ]
+  },
+  {
+   "name": "plan",
+   "per": "one per run of a generator",
+   "fields": [
+    "network: the network's hash",
+    "generator, version, seed",
+    "time limit",
+    "planning seconds, host class",
+    "hash of the step list"
+   ]
+  },
+  {
+   "name": "timing",
+   "per": "one per timed run of a plan",
+   "fields": [
+    "plan: the plan's hash",
+    "every repeat's time",
+    "protocol, backend, versions",
+    "session, position in it",
+    "node, GPU, its state before"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "plan",
+   "to": "network"
+  },
+  {
+   "from": "timing",
+   "to": "plan"
+  }
+ ],
+ "networks": 254,
+ "families": 14,
+ "tensors_txt": "24\u201329,499",
+ "sample": 46,
+ "plan_records": 4130,
+ "distinct_plans": 2334,
+ "timings": 3741,
+ "controls": 614,
+ "duplicates": 92,
+ "seed": 42,
+ "tasks": {
+  "reference": 12,
+  "second": 3
+ },
+ "second_circuits": 42,
+ "gpu_hours_txt": "8.8",
+ "device": "V100-SXM2-16GB",
+ "mf_circuits": 229
+}

@@ -1,4 +1,4 @@
-/* beyond.js — renderers for the "beyond the paper" section (traces X1–X6, traces/fig_beyond.py).
+/* beyond.js — renderers for the "beyond the paper" section (traces X1–X12, traces/fig_beyond.py).
    Every number drawn is read from the trace; the renderers only place it. */
 (function (global) {
   "use strict";
@@ -184,6 +184,216 @@
       text(svg, x0 + pw / 2, H - 12, "measured (mean of the repeats)", "c-label", { "text-anchor": "middle" });
     });
     text(svg, 20, m.t + ph / 2, "predicted", "c-label", { "text-anchor": "middle", transform: `rotate(-90 20 ${m.t + ph / 2})` });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="records" data-trace="X7"></div>
+     The benchmark's three record types as boxes, each with how many there are and what it carries; an arrow from
+     a record to the record it names by hash. */
+  global.Figs.records = (box, t) => {
+    const W = 1000, H = 400, bw = 300, gap = 50, top = 30, bh = 300;
+    const svg = svgFor(box, 0, 0, W, H, "The benchmark's records: network, plan and timing, linked by content hashes");
+    const defs = el("defs", {}, svg);
+    const mk = el("marker", { id: "bx-rec-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: "auto" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--ink-2)" }, mk);
+    const count = { network: `${t.networks} networks`, plan: `${t.plan_records.toLocaleString("en-US")} plan records`, timing: `${t.timings.toLocaleString("en-US")} timings` };
+    const xOf = {};
+    t.records.forEach((r, i) => {
+      const x = i * (bw + gap);
+      xOf[r.name] = x;
+      el("rect", { x, y: top, width: bw, height: bh, rx: 12, class: "bx-rec" }, svg);
+      text(svg, x + 18, top + 38, r.name, "c-name bx-rec-name");
+      text(svg, x + 18, top + 66, r.per, "c-tick");
+      text(svg, x + 18, top + 100, count[r.name], "c-name", { fill: "var(--ink)" });
+      r.fields.forEach((f, k) => text(svg, x + 18, top + 140 + k * 30, f, "c-tick", { fill: k === 0 && i > 0 ? "var(--accent-ink)" : "var(--ink)" }));
+    });
+    t.links.forEach((l) => {      // from the first field of the later record back to the earlier record
+      const x1 = xOf[l.from], x0 = xOf[l.to] + bw, y = top + 134;
+      el("line", { x1: x1 - 3, y1: y, x2: x0 + 6, y2: y, class: "bx-rec-link", "marker-end": "url(#bx-rec-arrow)" }, svg);
+      text(svg, (x0 + x1) / 2, y - 12, "hash", "c-tick", { "text-anchor": "middle" });
+    });
+    text(svg, 0, H - 22, `${t.distinct_plans.toLocaleString("en-US")} distinct plans: two runs that give the same steps share a hash and are timed once.`, "c-tick");
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="noiseladder" data-trace="X8"></div>
+     One row per level of noise: a bar from 0 to the 95th percentile of the difference between two numbers that
+     should be equal, a tick at the median, and the resolution as a vertical line. */
+  global.Figs.noiseladder = (box, t) => {
+    const W = 1000, rowH = 62, top = 58, ax = { l: 16, r: 760 }, max = 0.10;
+    const H = top + t.levels.length * rowH + 64;
+    const svg = svgFor(box, 0, 0, W, H, "Noise by level: median and 95th percentile of the difference between equal measurements");
+    const x = (v) => ax.l + (ax.r - ax.l) * v / max;
+    const yEnd = top + t.levels.length * rowH;
+    const gA = el("g", { class: "c-axis" }, svg);
+    [0, 0.02, 0.04, 0.06, 0.08, 0.10].forEach((v) => {
+      el("line", { x1: x(v), y1: top - 8, x2: x(v), y2: yEnd, class: "c-grid" }, gA);
+      text(gA, x(v), yEnd + 24, `${Math.round(v * 100)}%`, "c-tick", { "text-anchor": "middle" });
+    });
+    text(svg, 800, top - 18, "median", "c-tick", { "font-weight": 600 });
+    text(svg, 900, top - 18, "95th pct", "c-tick", { "font-weight": 600 });
+    t.levels.forEach((l, i) => {
+      const y = top + i * rowH;
+      text(svg, ax.l, y + 18, l.label, "c-tick", { fill: "var(--ink)" });
+      el("rect", { x: x(0), y: y + 28, width: Math.max(2, x(l.p95) - x(0)), height: 20, class: `bx-noisebar${l.level.startsWith("sessions") ? " is-session" : ""}` }, svg);
+      el("line", { x1: x(l.median), y1: y + 24, x2: x(l.median), y2: y + 52, class: "bx-noisemed" }, svg);
+      text(svg, 800, y + 38, `${l.median_txt}%`, "c-tick", { fill: "var(--ink)", ...mid });
+      text(svg, 900, y + 38, `${l.p95_txt}%`, "c-name", { fill: "var(--ink)", ...mid });
+    });
+    // the resolution: a mark across each bar (a full-height line would run through the row labels)
+    t.levels.forEach((l, i) => el("line", { x1: x(t.resolution), y1: top + i * rowH + 22, x2: x(t.resolution), y2: top + i * rowH + 54, class: "bx-resline" }, svg));
+    el("line", { x1: x(t.resolution), y1: top - 30, x2: x(t.resolution), y2: top - 6, class: "bx-resline" }, svg);
+    text(svg, x(t.resolution) + 8, top - 18, `resolution: ${t.resolution_txt}%`, "c-name", { style: "fill: var(--accent-ink)" });
+    text(svg, ax.l, H - 10, "Difference between two 50-run means that should be equal. Bar: up to the 95th percentile. Tick: the median.", "c-tick");
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="limits" data-trace="X9"></div>
+     Per anytime solver and time limit, the networks split into: the plan it gives at 10 s, another plan of its
+     own, MinFill's plan (no decomposition in time). Text columns: plans too large to run, and the contraction
+     time against the 10 s plans. */
+  global.Figs.limits = (box, t) => {
+    const W = 1000, rowH = 34, groupH = 34, top = 50, ax = { l: 190, r: 690 };
+    const solvers = [...new Set(t.rows.map((r) => r.solver))];
+    const H = top + solvers.length * (groupH + 3 * rowH) + 70;
+    const svg = svgFor(box, 0, 0, W, H, "What each anytime solver returns at 10 s, 1 s and 0.1 s");
+    const x = (v) => ax.l + (ax.r - ax.l) * v / t.networks;
+    text(svg, 718, top - 16, "too large", "c-tick", { "font-weight": 600 });
+    text(svg, 838, top - 16, "time against 10 s", "c-tick", { "font-weight": 600 });
+    let y = top;
+    solvers.forEach((s) => {
+      const rows = t.rows.filter((r) => r.solver === s);
+      text(svg, 0, y + groupH / 2 + 4, rows[0].name, "c-label", { "font-weight": 600, fill: "var(--ink)", ...mid });
+      y += groupH;
+      rows.forEach((r) => {
+        const yc = y + rowH / 2;
+        text(svg, 120, yc, r.limit_txt, "c-tick", { fill: "var(--ink)", ...mid });
+        let acc = 0;
+        [["same", r.same], ["differs", r.differs], ["fallback", r.fallback + r.no_plan]].forEach(([k, n]) => {
+          if (n > 0) {
+            el("rect", { x: x(acc), y: yc - 11, width: x(acc + n) - x(acc), height: 22, class: `bx-lim bx-lim-${k}` }, svg);
+            if (x(acc + n) - x(acc) > 44) text(svg, (x(acc) + x(acc + n)) / 2, yc, String(n), "c-tick", { "text-anchor": "middle", style: `fill: ${k === "same" ? "#fff" : "var(--ink)"}`, ...mid });
+          }
+          acc += n;
+        });
+        text(svg, 718, yc, String(r.too_large), "c-tick", { fill: "var(--ink)", ...mid });
+        text(svg, 838, yc, r.total_pct_txt ? `${r.total_pct_txt}%` : "reference", "c-tick", { fill: r.total_pct_txt ? "var(--ink)" : "var(--ink-2)", ...mid });
+        y += rowH;
+      });
+    });
+    const ly = H - 18, items = [["same", "the plan it gives at 10 s"], ["differs", "another plan of its own"], ["fallback", "MinFill's plan: no answer in time"]];
+    let lx = 0;
+    items.forEach(([k, name]) => {
+      el("rect", { x: lx, y: ly - 10, width: 26, height: 20, class: `bx-lim bx-lim-${k}` }, svg);
+      text(svg, lx + 34, ly, name, "c-tick", { ...mid });
+      lx += 34 + name.length * 10.2 + 30;
+    });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="picks" data-trace="X10"></div>
+     One bar per predictor: the share of circuits on which the plan it picks is within the resolution of the
+     fastest plan; a dashed line at what a second timing of the same plans reaches. Mean regret as a text column. */
+  global.Figs.picks = (box, t) => {
+    const W = 1000, rowH = 62, top = 56, ax = { l: 16, r: 700 };
+    const H = top + t.rows.length * rowH + 62;
+    const svg = svgFor(box, 0, 0, W, H, "Share of circuits where the picked plan is within the resolution of the fastest");
+    const x = (v) => ax.l + (ax.r - ax.l) * v;
+    const yEnd = top + t.rows.length * rowH;
+    const gA = el("g", { class: "c-axis" }, svg);
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+      el("line", { x1: x(v), y1: top - 6, x2: x(v), y2: yEnd, class: "c-grid" }, gA);
+      text(gA, x(v), yEnd + 24, `${v * 100}%`, "c-tick", { "text-anchor": "middle" });
+    });
+    text(svg, 730, top - 16, "pick within", "c-tick", { "font-weight": 600 });
+    text(svg, 880, top - 16, "mean regret", "c-tick", { "font-weight": 600 });
+    t.rows.forEach((r, i) => {
+      const y = top + i * rowH;
+      text(svg, ax.l, y + 18, r.held_out ? `${r.label}: ${r.held_out}` : r.label, "c-tick", { fill: "var(--ink)" });
+      el("rect", { x: x(0), y: y + 26, width: x(r.within) - x(0), height: 22, class: `bx-pick bx-pick-${r.predictor}` }, svg);
+      text(svg, 730, y + 37, `${r.within_txt}%`, "c-name", { fill: "var(--ink)", ...mid });
+      text(svg, 880, y + 37, `${r.regret_txt}%`, "c-tick", { fill: "var(--ink)", ...mid });
+    });
+    el("line", { x1: x(t.ceiling.within), y1: top - 28, x2: x(t.ceiling.within), y2: yEnd, class: "bx-resline" }, svg);
+    text(svg, x(t.ceiling.within) - 8, top - 16, `a second timing of the same plans: ${t.ceiling.within_txt}%`, "c-tick", { "text-anchor": "end", style: "fill: var(--accent-ink)" });
+    text(svg, ax.l, H - 10, `Circuits on which the picked plan is within ${t.resolution_txt}% of the fastest plan (${t.circuits} circuits).`, "c-tick");
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="byn" data-trace="X11"></div>
+     Total time over MinFill's against the number of contractions, both on log axes; one line per strategy,
+     the bound dashed, MinFill alone as the line at 1. */
+  global.Figs.byn = (box, t) => {
+    const W = 1000, H = 560, m = { l: 86, r: 30, t: 24, b: 150 }, ylo = 0.6, yhi = 120;
+    const svg = svgFor(box, 0, 0, W, H, "Total time relative to MinFill alone against the number of contractions");
+    const X = (n) => m.l + (W - m.l - m.r) * Math.log10(n) / Math.log10(t.ns[t.ns.length - 1]);
+    const Y = (v) => H - m.b - (H - m.t - m.b) * (Math.log10(v) - Math.log10(ylo)) / (Math.log10(yhi) - Math.log10(ylo));
+    const gA = el("g", { class: "c-axis" }, svg);
+    el("line", { x1: m.l, y1: H - m.b, x2: W - m.r, y2: H - m.b }, gA);
+    el("line", { x1: m.l, y1: m.t, x2: m.l, y2: H - m.b }, gA);
+    t.ns.forEach((n, i) => {
+      el("line", { x1: X(n), y1: m.t, x2: X(n), y2: H - m.b, class: "c-grid" }, gA);
+      text(gA, X(n), H - m.b + 26, t.n_txt[i], "c-tick", { "text-anchor": "middle" });
+    });
+    [1, 2, 5, 10, 20, 50, 100].forEach((v) => {
+      el("line", { x1: m.l, y1: Y(v), x2: W - m.r, y2: Y(v), class: v === 1 ? "c-zero" : "c-grid" }, gA);
+      text(gA, m.l - 10, Y(v), `${v}×`, "c-tick", { "text-anchor": "end", ...mid });
+    });
+    text(gA, (m.l + W - m.r) / 2, H - m.b + 56, "contractions of every circuit", "c-label", { "text-anchor": "middle" });
+    text(gA, 20, (m.t + H - m.b) / 2, "total time over MinFill alone", "c-label", { "text-anchor": "middle", transform: `rotate(-90 20 ${(m.t + H - m.b) / 2})` });
+    const drawn = t.series.filter((s) => s.key !== "minfill");
+    drawn.forEach((s) => {
+      const g = el("g", { class: `bx-line bx-line-${s.key}` }, svg);
+      el("polyline", { points: s.points.map((p) => `${X(p.n)},${Y(p.ratio)}`).join(" ") }, g);
+      s.points.forEach((p) => el("circle", { cx: X(p.n), cy: Y(p.ratio), r: 5 }, g));
+    });
+    drawn.forEach((s, i) => {
+      const ly = H - 70 + (i % 2) * 28, lx = i < 2 ? 0 : 500;
+      const g = el("g", { class: `bx-line bx-line-${s.key}` }, svg);
+      el("polyline", { points: `${lx},${ly} ${lx + 40},${ly}` }, g);
+      el("circle", { cx: lx + 20, cy: ly, r: 5 }, g);
+      text(svg, lx + 50, ly, s.short, "c-tick", { ...mid });
+    });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="recipe" data-trace="X12"></div>
+     Per bin of the MinFill plan's flops: the share of the MinFill time saved by MinFill + FlowCutter at 1 s and by
+     all seven generators (two bars), each with its break-even repeats. */
+  global.Figs.recipe = (box, t) => {
+    const W = 1000, rowH = 78, top = 44, ax = { l: 150, r: 720 };
+    const H = top + t.bins.length * rowH + 76;
+    const svg = svgFor(box, 0, 0, W, H, "Saving and break-even by the flops of the MinFill plan: one fast extra generator against all seven");
+    const x = (v) => ax.l + (ax.r - ax.l) * v;
+    const yEnd = top + t.bins.length * rowH;
+    const gA = el("g", { class: "c-axis" }, svg);
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+      el("line", { x1: x(v), y1: top - 6, x2: x(v), y2: yEnd, class: "c-grid" }, gA);
+      text(gA, x(v), yEnd + 24, `${v * 100}%`, "c-tick", { "text-anchor": "middle" });
+    });
+    text(svg, 0, top - 16, "flops, circuits", "c-tick", { "font-weight": 600 });
+    text(svg, 760, top - 16, "saved", "c-tick", { "font-weight": 600 });
+    text(svg, 860, top - 16, "break-even", "c-tick", { "font-weight": 600 });
+    t.bins.forEach((b, i) => {
+      const y = top + i * rowH;
+      const label = b.lo == null ? ["below 2", b.hi] : b.hi == null ? ["above 2", b.lo] : null;
+      if (label) scripted(svg, 0, y + 26, label[0], label[1], "c-tick", { fill: "var(--ink)" }, true);
+      else {
+        const tt = el("text", { x: 0, y: y + 26, class: "c-tick", fill: "var(--ink)" }, svg);
+        [["2", 0, "1em"], [b.lo, -8, "0.7em"], [" to 2", 8, "1em"], [b.hi, -8, "0.7em"]].forEach(([s, dy, fs]) => { el("tspan", { dy, "font-size": fs }, tt).textContent = s; });
+      }
+      text(svg, 0, y + 52, `${b.circuits} circuits`, "c-tick");
+      [["fc1", 12], ["all7", 40]].forEach(([k, dy]) => {
+        el("rect", { x: x(0), y: y + dy, width: Math.max(2, x(b[k].saving) - x(0)), height: 22, class: `bx-rcp bx-rcp-${k}` }, svg);
+        text(svg, 760, y + dy + 11, `${b[k].saving_txt}%`, "c-tick", { fill: "var(--ink)", ...mid });
+        text(svg, 860, y + dy + 11, b[k].nstar_txt, k === "fc1" ? "c-name" : "c-tick", { fill: "var(--ink)", ...mid });
+      });
+    });
+    const ly = H - 18;
+    [["fc1", "MinFill + FlowCutter at 1 s", 0], ["all7", "all seven generators", 420]].forEach(([k, name, lx]) => {
+      el("rect", { x: lx, y: ly - 10, width: 26, height: 20, class: `bx-rcp bx-rcp-${k}` }, svg);
+      text(svg, lx + 34, ly, name, "c-tick", { ...mid });
+    });
     return { length: 0, render() {} };
   };
 })(window);

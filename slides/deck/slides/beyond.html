@@ -1,9 +1,12 @@
-<!-- Beyond the paper — what choosing a plan is worth, and predicting a plan's seconds (deck slides 60–67; not in the proposal).
+<!-- Beyond the paper — what choosing a plan is worth, and predicting a plan's seconds (deck slides 60–73; not in the proposal).
      bx1: the two questions and where the section goes; bx2–bx4: the whole process against plain MinFill;
-     bx5–bx7: a calibrated cost function; bx8: next. Later results (open benchmark, larger circuits, a learned model on
-     the cost model's errors) get their slides before bx8 when they land; until then bx1 and bx8 only name them.
-     Numbers: data/X1–X6.json, built by traces/fig_beyond.py from results/fp_*.csv and results/cm_*.
-     Findings and wording: src/notes/ext-full-process.md, src/notes/ext-cost-model.md. -->
+     bx5–bx7: a calibrated cost function; bn1–bn3: an open benchmark (our own plans, noise, time limits);
+     bl1–bl3: learning on top of the cost function, and which generators to run; bx8: next.
+     The section's line: predict seconds with a calibrated cost function; the choice of a plan is then at the noise
+     floor; what costs is planning; one fast extra generator, run where the MinFill plan is large, is the practical
+     recipe on circuits of this size; larger circuits are being measured and get their slides before bx8.
+     Numbers: data/X1–X12.json, built by traces/fig_beyond.py from results/fp_*.csv, cm_*, bench_*.csv and rr_*.csv.
+     Findings and wording: src/notes/ext-full-process.md, ext-cost-model.md, ext-benchmark.md, ext-residual-ranker.md. -->
 
 <section id="bx1">
   <div class="act-label">Beyond the paper · two questions</div>
@@ -19,22 +22,26 @@
     </ul>
     <table class="tbl" style="font-size: 0.56em; width: 100%">
       <tr><th>in this section</th><th>status</th></tr>
-      <tr><td>The whole process against plain MinFill</td><td><span class="rp-badge is-done">next three slides</span></td></tr>
-      <tr><td>A cost function in seconds, calibrated per machine</td><td><span class="rp-badge is-done">the three after</span></td></tr>
-      <tr><td>An open benchmark: our own plans timed, seeded circuits, measured noise</td><td><span class="rp-badge is-planned">planned</span></td></tr>
-      <tr><td>Larger circuits, where the arithmetic dominates</td><td><span class="rp-badge is-planned">planned</span></td></tr>
-      <tr><td>A learned model on the cost function's errors</td><td><span class="rp-badge is-planned">planned</span></td></tr>
+      <tr><td>The whole process against plain MinFill</td><td><span class="rp-badge is-done">done: three slides</span></td></tr>
+      <tr><td>A cost function in seconds, calibrated per machine</td><td><span class="rp-badge is-done">done: three slides</span></td></tr>
+      <tr><td>An open benchmark: our own plans timed, seeded circuits, measured noise</td><td><span class="rp-badge is-done">done: three slides</span></td></tr>
+      <tr><td>Learning on top of the cost function, and which generators to run</td><td><span class="rp-badge is-done">done: three slides</span></td></tr>
+      <tr><td>Larger circuits, where the arithmetic dominates</td><td><span class="rp-badge is-planned">running now</span></td></tr>
     </table>
   </div>
   <div class="fragment math-anchor" style="font-size: 0.66em">
-    None of this is in the paper. Its seven generators stay the candidates; a search such as cotengra's would enter only as a labelled extension.
+    Where it leads: predict seconds with a calibrated cost function; the choice of a plan is then as good as the timings can tell;
+    what costs is planning, so run one fast extra generator and only where the MinFill plan is large.
+    None of this is in the paper. Its seven generators stay the candidates.
   </div>
   <aside class="notes">
     Sources: src/notes/ext-full-process.md and src/notes/ext-cost-model.md; data/X1.json for the counts (results/fp_plans.csv, hyperindex mode: the
     timed plans of the seven generators on the circuits whose MinFill plan was timed, on the MinFill plan's network).
     The reproduction's finding is release-issues.md entry 3 (deck slide 56). The two results here use only our own timings: the Phase 4 full run
     (CuPy on V100-SXM2-16GB, complex64, 1 warm-up + 50 runs, the mean) and a new calibration session for the cost function.
-    The three planned rows have no slides yet; they are named so the audience knows what the two results don't cover.
+    The benchmark and the selection results use the open benchmark's own timings (src/notes/ext-benchmark.md, ext-residual-ranker.md).
+    The larger-circuit run is in progress and has no slides yet; it is named so the audience knows what the four results don't cover.
+    A search such as cotengra's would enter only as a labelled extension.
   </aside>
 </section>
 
@@ -53,11 +60,13 @@
         <li><b>What a choice can save.</b> The best of seven saves <span data-bind="X1:oracle.saving_median_ms_txt"></span> ms per contraction at the median
           (<span data-bind="X1:oracle.rel_median_pct_txt"></span>% of MinFill's time), <span data-bind="X1:oracle.saving_p90_ms_txt"></span> ms at the 90th percentile,
           <span data-bind="X1:oracle.saving_max_ms_txt"></span> ms at most. Over the whole benchmark: <span data-bind="X1:oracle.total_pct_txt"></span>% of the contraction time.</li>
-        <li><b>Selecting is cheap.</b> Features and one model call for seven plans cost about <span data-bind="X1:select_ms_txt"></span> ms. Generating the candidates is what costs.</li>
+        <li><b>Selecting is cheap.</b> Features and one model call for seven plans cost about <span data-bind="X1:select_ms_txt"></span> ms.
+          With seven generators, generating the candidates is what costs.</li>
       </ul>
       <div class="fragment math-anchor" style="font-size: 0.52em">
         <b>Limits.</b> Planning was timed on a shared login node, contraction on V100 nodes. The Jdrasil and Tamaki plans that were timed are the release's;
-        our generators don't reproduce them. One GPU type, one executor.
+        our generators don't reproduce them. The rerun on our own plans, later in this section, confirms these numbers
+        (<span data-bind="X12:rerun.saving_txt"></span>% saved against <span data-bind="X12:rerun.saving_before_txt"></span>%).
       </div>
     </div>
   </div>
@@ -94,19 +103,25 @@
           with MinFill-MRS as the second plan, <span data-bind="X2:by_key.pair_minfill_mrs_oracle.never_pct_txt"></span>% of the circuits gain nothing.</li>
       </ul>
       <div class="fragment math-anchor" style="font-size: 0.52em">
-        <b>Not measured:</b> shorter limits and planning side by side. The model gives <span data-bind="X2:whatif.nstar_txt"></span> repeats for the benchmark
-        over <span data-bind="X2:whatif.scenarios"></span> such scenarios, assuming a solver stopped earlier finds a plan as fast. No plan from a shorter run was timed.
+        <b>Shorter limits, measured since</b> on our own plans (the open benchmark, <span data-bind="X2:measured.circuits"></span> circuits):
+        <span data-bind="X2:measured.nstar_10s_txt"></span> repeats with the 10 s limits, <span data-bind="X2:measured.nstar_1s_txt"></span> with 1 s limits.
+        The what-if on this data had assumed <span data-bind="X2:measured.assumed_1s_txt"></span>: a solver stopped earlier doesn't always find a plan as fast.
       </div>
     </div>
   </div>
   <aside class="notes">
     data/X2.json from results/fp_breakeven.csv (hyperindex, measured planning times with 10 s limits, generators one after another) and fp_picks.csv.
     N* = (fixed cost of the strategy − MinFill's) / (seconds saved per contraction); for the benchmark, summed overhead over summed saving.
-    The selector is not the bottleneck: a ranker trained on the target machine's timings (grouped 5-fold cross-validation by circuit, every circuit
+    With seven generators the selector is not the bottleneck (for a cheap pair of generators it is: selecting then costs more than planning,
+    see the last result of this section): a ranker trained on the target machine's timings (grouped 5-fold cross-validation by circuit, every circuit
     scored by a model that saw none of its plans) is within 4 ms of the perfect pick in the mean. The release's stored models were fitted on the
     release's labels, which track another stack's host overhead; here they pick worse than the flop count and better than chance.
     The median circuit needs far more than the benchmark: 7,532 repeats with a perfect pick, 10,635 with our ranker, because the median saving is 6 ms.
     Cheap pairs, perfect pick of the two: the pair's ceiling is lower (the benchmark's contraction time falls by 7–14%, against 20–22% for all seven).
+    The fragment: data/X2.json, measured, from results/bench_limits_best.csv (best of seven on the benchmark's own plans, generators one after
+    another). The earlier what-if for 1 s limits (results/fp_breakeven.csv) assumed a 1 s plan as fast as the 10 s plan; measured, FlowCutter keeps
+    its plan at 1 s and Tamaki and Jdrasil don't (three slides on in the benchmark part). The other what-if scenarios of that file (planning side by
+    side, 0.1 s limits: 179–308 repeats over five scenarios) remain modelled.
     Say it plainly: on these circuits choosing among seven plans doesn't pay for one contraction or for tens. It is a finding about where the
     technique applies, and the next slide shows where it starts to.
   </aside>
@@ -136,7 +151,7 @@
       <div class="fragment math-anchor" style="font-size: 0.52em">
         On the release's circuits, choosing among seven plans doesn't pay unless a network is contracted hundreds of times.
         It starts to pay where the arithmetic dominates: <span data-bind="X3:big.circuits"></span> circuits from 2<sup data-bind="X3:big.from_log2"></sup> flops up,
-        the upper end of what was timed. Larger circuits are the next run, not this one.
+        the upper end of what was timed. Larger circuits are being measured.
       </div>
     </div>
   </div>
@@ -169,8 +184,9 @@
         <li><b>A step's time</b> has two parts: the host time \(h\), until the call returns, and the device time \(w\), how long the GPU is busy with
           what the call issued.</li>
         <li><b>A plan's time</b> on a GPU isn't the sum over its steps: the host goes on issuing while the device computes.
-          The plain sum of the model's step times is <span data-bind="X4:additive.dense.pct_txt"></span>% (dense) and
-          <span data-bind="X4:additive.hyper.pct_txt"></span>% (hyperindex) above its own prediction, at the median.</li>
+          Measured step by step on <span data-bind="X4:measured.hyper.plans"></span> and <span data-bind="X4:measured.dense.plans"></span> plans, the plain sum of the step times is
+          <span data-bind="X4:measured.hyper.plain_sum_pct_txt"></span>% (hyperindex) and <span data-bind="X4:measured.dense.plain_sum_pct_txt"></span>% (dense) above the end-to-end time;
+          the recursion below, <span data-bind="X4:measured.hyper.pipeline_pct_txt"></span>% and <span data-bind="X4:measured.dense.pipeline_pct_txt"></span>%.</li>
       </ul>
     </div>
     <div>
@@ -190,11 +206,11 @@
     imported by the slides).
     Calibration: results/cm_calibrations.csv, calibration v100_a (Slurm job 256786, Tesla V100-SXM2-16GB, CuPy 14.2.0); quick against full on the
     same-session plans. Terms: results/cm_terms.csv.
-    The comparison on the slide is between two predictions (cm_add / cm in results/cm_predictions.csv, median over the same-session plans): it says how
-    much the overlap matters for these plans, not how accurate either is.
-    Measured, from the notes only (per-step profile of 291 plans of 21 circuits, Slurm job 256726, a device synchronisation after every step): the
-    recursion applied to the measured h and w gives the end-to-end time to +1% (hyperindex) and +3% (dense) at the median, the plain sum of the
-    synchronised step times is 6% and 12% too high. Those figures aren't in results/ yet, so they aren't on the slide.
+    The measured comparison: results/cm_pipeline.csv (per-step profile of 291 plans of 21 circuits, Slurm job 256726: 10 end-to-end runs and 3
+    passes with a device synchronisation after every step; per step the median of the passes). The recursion applied to the measured h and w gives
+    the end-to-end time to +0.9% (hyperindex) and +3.1% (dense) at the median; the plain sum of the synchronised step times is 5.7% and 11.5% too
+    high. With the minimum of the passes in place of the median: 0.0% and 1.8%, 4.7% and 10.2%.
+    The calibrated model's own plain sum is 3.5% (hyperindex) and 5.9% (dense) above its prediction on the same plans.
     What the libraries do that the model has to know (ext-cost-model.md, facts 1–5): einsum results aren't C-contiguous, so the model tracks every
     intermediate's memory order; whether an operand is copied depends on its axis groups; CuPy's element-wise kernels have a slow mode;
     after a cuBLAS call the next element-wise kernel takes longer to issue; numpy.einsum has three speeds.
@@ -279,7 +295,7 @@
         <li><b>Out-of-memory</b> isn't predicted. One GPU type and one CPU type.</li>
       </ul>
       <div class="fragment math-anchor" style="font-size: 0.52em">
-        <b>Still to come:</b> the cost function against the trained ranker on the same plans.
+        <b>Against a trained ranker on the same plans:</b> measured on the open benchmark, later in this section.
       </div>
     </div>
   </div>
@@ -299,25 +315,261 @@
   </aside>
 </section>
 
+<section id="bn1">
+  <div class="act-label">Beyond the paper · an open benchmark</div>
+  <h2>An open benchmark: every timing carries its plan, its planning time and its controls</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="records" data-trace="X7"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>Our own plans.</b> The seven generators run on <span data-bind="X7:networks"></span> networks of <span data-bind="X7:families"></span> families
+          (<span data-bind="X7:tensors_txt"></span> tensors), on compute nodes, each run with its planning seconds. Until here the timed plans were the release's.</li>
+        <li><b>Controls in every block.</b> A circuit's plans run back to back on one GPU, in a seeded random order, with the MinFill plan
+          timed three times (first, middle, last). On <span data-bind="X7:sample"></span> sampled circuits, plans that two generators share are timed again under the other name,
+          and a second session repeats the block on other nodes.</li>
+        <li><b>Reproducible inputs.</b> The random circuits' gates are drawn with a recorded seed (<span data-bind="X7:seed"></span>); a session rebuilds each network
+          and checks its hash before timing.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        The release's labels couldn't be traced: no timing code, identical plans labelled differently, sessions not recorded.
+        Here the format and the controls are part of the result. Adding a generator, a backend or a machine means adding records, not rerunning what exists.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X7.json from results/bench_generation.csv, bench_circuits.csv, bench_timings.csv and bench_sessions.csv; the dataset is results/bench_v1/
+    (four JSON-lines files), the format is in src/notes/ext-benchmark.md, the loader and validator in qctn.bench.
+    Hashes are the first 16 hex digits of a SHA-256 over a canonical JSON text. A network's hash covers its tensors' index lists, the dimensions and
+    the hyperindex groups; a plan's hash covers the network's hash and the steps in SSA form, so it doesn't depend on how intermediates are named.
+    Counts: 4130 plan records, 2334 distinct plans; 3741 timing records, of which 614 are the MinFill plan's second and third timings and 92 are
+    plans timed again under another generator's name (all of those turned out to be MinFill's plan returned as a fallback: no two generators
+    arrive at the same step list otherwise).
+    Timing protocol as before: complex64, 1 warm-up + 50 runs, every run kept, the mean. Reference session: all 254 networks, 12 Slurm tasks on
+    three nodes; second session: 42 of the 46 sampled circuits on two other nodes the same afternoon; 8.8 GPU-hours for the two (V100-SXM2-16GB).
+    The MinFill plan itself ran on 229 of the 254 networks; on the other 25 it needs too much memory.
+  </aside>
+</section>
+
+<section id="bn2">
+  <div class="act-label">Beyond the paper · noise</div>
+  <h2>Noise, level by level: two plans closer than <span data-bind="X8:resolution_txt"></span>% can't be told apart</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="noiseladder" data-trace="X8"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>The repeats aren't the noise.</b> A 50-run mean is precise to <span data-bind="X8:by_level.repeats.median_txt"></span>%, yet two means of the same plan
+          in one block differ by <span data-bind="X8:by_level.controls.median_txt"></span>% at the median and <span data-bind="X8:by_level.controls.p95_txt"></span>% at the 95th percentile.</li>
+        <li><b>Another session</b> moves the absolute times by <span data-bind="X8:by_level.sessions.median_txt"></span>% (<span data-bind="X8:by_level.sessions.p95_txt"></span>%);
+          relative to the block's MinFill time, by <span data-bind="X8:by_level.sessions_speedup.median_txt"></span>% (<span data-bind="X8:by_level.sessions_speedup.p95_txt"></span>%).</li>
+        <li><b>What that resolves.</b> The fastest plan is resolved from MinFill's on <span data-bind="X8:resolved.from_mf"></span> of <span data-bind="X8:resolved.with_mf"></span> circuits,
+          and from the second-fastest on <span data-bind="X8:resolved.from_second"></span> of <span data-bind="X8:resolved.circuits"></span>.
+          "The best plan" is a measured fact on a quarter of the circuits.</li>
+        <li><b>Against the release's plans,</b> timed a month earlier: identical plans agree relative to MinFill (median <span data-bind="X8:vs_release.rel_median_txt"></span>,
+          95% within <span data-bind="X8:vs_release.rel_p95_txt"></span>%). In absolute time the earlier run was <span data-bind="X8:vs_release.slow_node_pct_txt"></span>% slower on one node.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        Compare plans within one block, or relative to MinFill across sessions; never absolute times across nodes.
+        Every claim about a pick in the rest of this section is made against this resolution.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X8.json from results/bench_noise.csv (hyperindex, all time scales), bench_resolved.csv, bench_vs_release.csv with p4full_timing.csv, and
+    rr_noise_floor.csv for the pooled resolution: the 95th percentile of the difference between two timings of one plan in one block, 905 pairs
+    (the MinFill plan's three timings and the plans timed again under another name). By time scale it is 3.3% under 10 ms and 2.4% above 100 ms.
+    Each number is |a − b| / mean(a, b) of two 50-run means that should be equal. Within a block there is no drift (start to end +0.13% at the median).
+    Of the 7279 pairs of distinct plans of a circuit, 4332 (60%) are resolved; the plans of a circuit spread by 27% at the median.
+    The release's identical plans were labelled 0.45 to 1.19 where 1 is expected (deck slide 58): that was noise an order of magnitude above this.
+    The comparison with the release's plans: 538 identical non-RQC plans (FlowCutter, Girvan–Newman, the MinFill heuristics, Tamaki); the full run
+    had part of them on DGX108, 22% slower than this run at the median (2–4% on the other three nodes); that node has since been drained.
+    Not in the data: another day, another GPU model.
+  </aside>
+</section>
+
+<section id="bn3">
+  <div class="act-label">Beyond the paper · time limits</div>
+  <h2>What a time limit buys: FlowCutter keeps its plan at <span data-bind="X9:limits.1"></span>, Tamaki and Jdrasil don't</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="limits" data-trace="X9"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>FlowCutter</b> at <span data-bind="X9:limits.1"></span> returns its <span data-bind="X9:limits.0"></span> plan on <span data-bind="X9:by_key.fc_1s.same"></span> of
+          <span data-bind="X9:networks"></span> networks, at <span data-bind="X9:by_key.fc_1s.total_pct_txt"></span>% in contraction time.</li>
+        <li><b>Tamaki and Jdrasil</b> at <span data-bind="X9:limits.1"></span> cost <span data-bind="X9:by_key.tamaki_1s.total_pct_txt"></span>% and
+          <span data-bind="X9:by_key.jdrasil_1s.total_pct_txt"></span>% in contraction time, and <span data-bind="X9:by_key.tamaki_1s.too_large"></span> of Tamaki's plans are too large to run.
+          At <span data-bind="X9:limits.2"></span> the two Java solvers have no answer yet: the plan is MinFill's on <span data-bind="X9:by_key.tamaki_100ms.fallback"></span> and
+          <span data-bind="X9:by_key.jdrasil_100ms.fallback"></span> networks.</li>
+      </ul>
+      <table class="tbl" style="font-size: 0.5em; width: 100%; margin-top: 0.4em">
+        <tr><th>best of seven against MinFill</th><th class="r">time saved</th><th class="r">planning, median</th><th class="r">break-even</th></tr>
+        <tr><td>anytime solvers at <span data-bind="X9:best.0.limit_txt"></span></td><td class="r"><span data-bind="X9:best.0.saving_pct_txt"></span>%</td><td class="r"><span data-bind="X9:best.0.planning_median_txt"></span> s</td><td class="r" data-bind="X9:best.0.break_even_txt"></td></tr>
+        <tr><td>at <span data-bind="X9:best.1.limit_txt"></span></td><td class="r"><span data-bind="X9:best.1.saving_pct_txt"></span>%</td><td class="r"><span data-bind="X9:best.1.planning_median_txt"></span> s</td><td class="r" data-bind="X9:best.1.break_even_txt"></td></tr>
+        <tr><td>at <span data-bind="X9:best.2.limit_txt"></span></td><td class="r"><span data-bind="X9:best.2.saving_pct_txt"></span>%</td><td class="r"><span data-bind="X9:best.2.planning_median_txt"></span> s</td><td class="r" data-bind="X9:best.2.break_even_txt"></td></tr>
+      </table>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        On our own plans the earlier numbers hold: <span data-bind="X12:rerun.saving_txt"></span>% saved and <span data-bind="X12:rerun.nstar_txt"></span> repeats to break even,
+        against <span data-bind="X12:rerun.saving_before_txt"></span>% and <span data-bind="X12:rerun.nstar_before_txt"></span> from the release's plans.
+        Shorter limits help, and the fast, reliable generator is FlowCutter.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X9.json from results/bench_generation.csv (the first run of each configuration on each of the 254 networks), bench_table.csv (plans not run:
+    over 15 GB of live tensors, or a step with more than 52 einsum labels), bench_limits_summary.csv and bench_limits_best.csv.
+    Bars: of the 254 networks, how many get the plan the solver gives at 10 s, another plan of its own, or MinFill's plan because the solver had no
+    decomposition when it was stopped. "Time against 10 s": the contraction time summed over the plans timed at both limits.
+    Tamaki at 1 s answers with a decomposition it has not yet improved (width in the hundreds on networks from about 500 tensors). At 0.1 s the
+    JVM is not far enough to answer: the plan is MinFill's, paid for with 0.2–0.5 s of start-up. FlowCutter has a first decomposition after
+    0.02–0.06 s.
+    Repeated runs with one seed: what varies is how far a solver gets before the signal; at 10 s that changes the plan on 4 of 46 networks for
+    Tamaki and 1 for Jdrasil. On a loaded node the anytime solvers return other plans: a plan, like a planning time, belongs to a machine and its load.
+    Below 1 s the planning time left is Girvan–Newman's, which has no limit.
+  </aside>
+</section>
+
+<section id="bl1">
+  <div class="act-label">Beyond the paper · picks and the noise floor</div>
+  <h2>The cost function's pick is at the noise floor; learning on top of it adds nothing measurable</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="picks" data-trace="X10"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>The cost function</b> picks a plan within the resolution of the fastest on <span data-bind="X10:by_key.cm|cv.within_txt"></span>% of
+          <span data-bind="X10:circuits"></span> circuits (mean regret <span data-bind="X10:by_key.cm|cv.regret_txt"></span>%).
+          A second timing of the same plans would reach <span data-bind="X10:ceiling.within_txt"></span>%.</li>
+        <li><b>A model trained on its errors</b> reaches <span data-bind="X10:by_key.res_order|cv.within_txt"></span>% with circuits held out and
+          <span data-bind="X10:by_key.res_order|lofo.within_txt"></span>% with a whole family held out. Its pick differs from the cost function's beyond the resolution on
+          <span data-bind="X10:paired.residual_vs_cm.circuits.differ"></span> circuits: <span data-bind="X10:paired.residual_vs_cm.circuits.faster"></span> better,
+          <span data-bind="X10:paired.residual_vs_cm.circuits.slower"></span> worse.</li>
+        <li><b>A ranker of the paper's kind,</b> trained on our timings: <span data-bind="X10:by_key.paper_ndcg|cv.within_txt"></span>% and a regret of
+          <span data-bind="X10:by_key.paper_ndcg|cv.regret_txt"></span>% with circuits held out. On a family it has not seen its regret is
+          <span data-bind="X10:by_key.paper_ndcg|lofo.regret_txt"></span>%, worse than the flop count's <span data-bind="X10:by_key.flops|cv.regret_txt"></span>%.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        <b>A negative result, stated as one:</b> for choosing a plan, learning adds no measurable amount to a calibrated cost function here.
+        <b>Not established:</b> another GPU or executor; a correction trained in one session and applied on another day.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X10.json from results/rr_ranking_summary.csv (open benchmark, hyperindex, every timed plan of a circuit: 2 to 11, median 8; 250 circuits
+    with at least two), rr_noise_floor.csv and rr_paired.csv. "Within": the picked plan is within 2.7% of the fastest, the resolution of the
+    previous-but-one slide. Learned predictors are scored only on plans they have not seen: circuits held out (5 folds), or a whole family at a
+    time (14 families; RQC is 99 of the 254 networks).
+    The ceiling: each plan's time is perturbed by a difference drawn from the 905 measured differences between two timings of one plan in one
+    block, and the perturbed times are scored against the measured ones (mean of 200 draws).
+    The cost function against the flop count on the same circuits: faster beyond the resolution on 120, slower on 2. Against the paper-kind
+    ranker with families held out: 101 and 1. With families held out the learned correction is better on 2 circuits and worse on 4.
+    Learning does reduce the cost function's large errors on a few plans (32 of 1991, mostly Tamaki's unimproved decompositions); those are slow
+    plans that are not picked. For the order of all plans the cost function is not at the floor (Spearman 0.90 against 0.95).
+    The paper-kind ranker: the paper's 13 features, LambdaMART, Notebook 5 parameters, relevance from our measured times. With the family held out
+    its mean regret is 26% on RQC and 18% on GHZ.
+    Wording: say "no measurable amount", not "learning is useless"; the claim is about picks on this benchmark.
+  </aside>
+</section>
+
+<section id="bl2">
+  <div class="act-label">Beyond the paper · which generators to run</div>
+  <h2>Which generators to run depends on how often the network is contracted</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="byn" data-trace="X11"></div>
+    <div>
+      <table class="tbl" style="font-size: 0.5em; width: 100%">
+        <tr><th>contractions</th><th class="r">MinFill + FlowCutter</th><th class="r">with the threshold</th><th class="r">all seven</th><th class="r">bound</th></tr>
+        <tr><td data-bind="X11:n_txt.0"></td><td class="r" data-bind="X11:by_key.fc1.points.0.txt"></td><td class="r" data-bind="X11:by_key.gate.points.0.txt"></td><td class="r" data-bind="X11:by_key.all7.points.0.txt"></td><td class="r" data-bind="X11:by_key.bound.points.0.txt"></td></tr>
+        <tr><td data-bind="X11:n_txt.1"></td><td class="r" data-bind="X11:by_key.fc1.points.1.txt"></td><td class="r first" data-bind="X11:by_key.gate.points.1.txt"></td><td class="r" data-bind="X11:by_key.all7.points.1.txt"></td><td class="r" data-bind="X11:by_key.bound.points.1.txt"></td></tr>
+        <tr><td data-bind="X11:n_txt.2"></td><td class="r" data-bind="X11:by_key.fc1.points.2.txt"></td><td class="r first" data-bind="X11:by_key.gate.points.2.txt"></td><td class="r" data-bind="X11:by_key.all7.points.2.txt"></td><td class="r" data-bind="X11:by_key.bound.points.2.txt"></td></tr>
+        <tr><td data-bind="X11:n_txt.3"></td><td class="r first" data-bind="X11:by_key.fc1.points.3.txt"></td><td class="r" data-bind="X11:by_key.gate.points.3.txt"></td><td class="r" data-bind="X11:by_key.all7.points.3.txt"></td><td class="r" data-bind="X11:by_key.bound.points.3.txt"></td></tr>
+        <tr><td data-bind="X11:n_txt.4"></td><td class="r" data-bind="X11:by_key.fc1.points.4.txt"></td><td class="r" data-bind="X11:by_key.gate.points.4.txt"></td><td class="r first" data-bind="X11:by_key.all7.points.4.txt"></td><td class="r" data-bind="X11:by_key.bound.points.4.txt"></td></tr>
+      </table>
+      <div class="bx-note">Total time over MinFill alone, the benchmark's <span data-bind="X11:circuits"></span> circuits as one job; green: the best realisable choice in the row.
+        For one contraction nothing beats plain MinFill.</div>
+      <ul class="rp-facts" style="margin-top: 0.7em">
+        <li><b>One fast generator is the middle ground.</b> MinFill plus FlowCutter at 1 s breaks even after <span data-bind="X12:fc1.nstar_txt"></span> contractions
+          and stays ahead of all seven up to about 10<sup data-bind="X11:all7_first_log10"></sup>.</li>
+        <li><b>A learned selector is no better than one threshold</b> (<span data-bind="X11:selector.cv_txt"></span> against <span data-bind="X11:selector.gate_cv_txt"></span>
+          at <span data-bind="X11:selector.n"></span> contractions) and worse on a family it has not seen (<span data-bind="X11:selector.lofo_txt"></span>
+          against <span data-bind="X11:selector.gate_lofo_txt"></span>).</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        What costs is planning, so the question isn't which plan to pick but which generators to pay for.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X11.json from results/rr_select_by_n.csv: T / T_mf for the benchmark as one job, T = planning of every generator run + selection +
+    N contractions; all picks by the cost function. The threshold: FlowCutter at 1 s only where the MinFill plan has at least 2^θ flops, θ chosen
+    on training circuits for that N (2^40 for N = 1, 2^36–2^37 for 10, 2^29–2^30 for 100 and 1000). The bound: the one configuration with the
+    largest true net saving for N, if positive.
+    Bootstrap intervals over circuits are wide (MinFill + FlowCutter at N = 100: 0.87 [0.79, 0.94]); differences between the good strategies are a
+    few points, and the paired difference between the threshold and FlowCutter everywhere at N = 100 is −0.028 [−0.041, −0.014].
+    N = 1: a learned selector is 31% behind MinFill, because computing its inputs costs about as much as MinFill's planning.
+    The selector: per configuration, trees on the measured relative saving and on log planning seconds, from 23 features of the network and 10 of
+    the MinFill plan. What it uses most is the share of per-call overhead in the MinFill plan's predicted time: the rule of the threshold in a
+    noisier form. The claim is that it doesn't beat one threshold here, not that no selector can: 229 circuits and 14 families may be too few.
+    With seven generators the choice of a plan isn't the bottleneck; with a cheap pair it is: compiling and pricing two plans takes 0.24 s at
+    the median, FlowCutter at 0.1 s takes 0.11 s.
+  </aside>
+</section>
+
+<section id="bl3">
+  <div class="act-label">Beyond the paper · the practical recipe</div>
+  <h2>On circuits of this size: MinFill, plus FlowCutter for a second where the MinFill plan is large</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="recipe" data-trace="X12"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>MinFill plus FlowCutter at 1 s,</b> the faster of the two by the cost function, saves <span data-bind="X12:fc1.saving_txt"></span>% of the MinFill time
+          against <span data-bind="X12:all7.saving_txt"></span>% for all seven: <span data-bind="X12:kept_pct_txt"></span>% of the saving for
+          <span data-bind="X12:overhead_pct_txt"></span>% of the fixed cost. Break-even: <span data-bind="X12:fc1.nstar_txt"></span> repeats against <span data-bind="X12:all7.nstar_txt"></span>.</li>
+        <li><b>Gated by size:</b> with FlowCutter run only where the MinFill plan has at least 2<sup data-bind="X12:gate.threshold_log2"></sup> flops
+          (<span data-bind="X12:gate.run_pct_txt"></span>% of the circuits), break-even after <span data-bind="X12:gate.nstar_txt"></span> repeats.</li>
+        <li><b>Where it pays:</b> below 2<sup data-bind="X12:bins.0.hi"></sup> flops nothing pays within hundreds of repeats;
+          from 2<sup data-bind="X12:bins.3.lo"></sup> the pair pays within <span data-bind="X12:bins.3.fc1.nstar_txt"></span> repeats.</li>
+        <li><b>The earlier analysis, rerun on our own plans,</b> holds, with one correction: with 1 s limits for all seven the break-even is
+          <span data-bind="X12:rerun.nstar_1s_txt"></span> repeats, not the <span data-bind="X12:rerun.nstar_1s_assumed_txt"></span> the what-if assumed.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        Predict in seconds with a calibrated cost function; the pick is then at the noise floor. What costs is planning:
+        one fast generator, gated by the size of the MinFill plan, is the recipe here. <b>Not established:</b> that the same threshold holds on another GPU,
+        executor or mix of circuits; larger circuits are being measured.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X12.json from results/rr_select_by_flops.csv, rr_select_summary.csv, rr_select_picks.csv.gz (the threshold per fold: 2^29 in four folds,
+    2^30 in one) and rr_vs_full_process.csv. 229 circuits with a timed MinFill plan; planning times are the benchmark's own, generators one after
+    another; a strategy pays for every generator it runs, for compiling the plan it contracts and, when it picks by the cost function, for
+    compiling and pricing every plan it generated.
+    Per bin: share of the group's MinFill contraction time saved, and the group's break-even repeats. FlowCutter is faster than MinFill on a
+    quarter of the circuits and slower on another quarter, yet the pair saves nearly as much as MinFill plus Jdrasil at a tenth of the planning
+    time: its gains are where the gain is large. The pair is slower than MinFill beyond the resolution on 3.9% of the circuits (the cost function
+    picked the slower of two plans).
+    Corrections to the full-process analysis (deck slides 61–63): the 1 s what-if was optimistic by a quarter (335 measured, 262 assumed); the
+    single-solver what-ifs for Jdrasil at short limits don't hold (at 0.1 s it returns MinFill's plan); and "the selector is not the bottleneck"
+    is true for seven generators, not for cheap sets, where selecting costs more than planning.
+    The machine-independent form of the threshold, the share of per-call overhead in the MinFill plan's predicted time, was not evaluated as a
+    rule of its own. 25 networks whose MinFill plan doesn't fit the GPU are outside these tables; on 24 of them another generator's plan ran.
+  </aside>
+</section>
+
 <section id="bx8">
   <div class="act-label">Beyond the paper · next</div>
-  <h2>Next: our own plans timed, larger circuits, and a model of what the prices miss</h2>
+  <h2>Next: larger circuits, where choosing a plan could pay within a few contractions</h2>
   <ul class="rp-list" style="font-size: 0.66em">
-    <li><b>Done:</b> the whole process against plain MinFill on the release's plans; a cost function in seconds, calibrated on a V100 and on a CPU.
+    <li><b>Done:</b> the whole process against plain MinFill; a cost function in seconds; an open benchmark of our own plans with its noise measured;
+      what learning adds to the cost function, and which generators to run.
       <span class="rp-badge is-done">this section</span></li>
-    <li class="fragment"><b>An open benchmark</b> <span class="rp-badge is-planned">planned</span>. Time the plans our own generators make, so that plan, planning time and
-      contraction time come from one pipeline; seeded random circuits, recorded sessions, measured noise. Our Jdrasil and Tamaki plans have never been timed.</li>
-    <li class="fragment"><b>Larger circuits</b> <span class="rp-badge is-planned">planned</span>. MinFill plans from 2<sup data-bind="X3:big.from_log2"></sup> flops up,
-      where the best plan saves <span data-bind="X3:big.rel_txt"></span>% and a contraction takes seconds: the range where the whole process could pay within a few repeats.</li>
-    <li class="fragment"><b>A learned model on the cost function's errors</b> <span class="rp-badge is-planned">planned</span>. What the per-step prices miss, and the
-      head-to-head with the trained ranker on the same plans.</li>
+    <li class="fragment"><b>Larger circuits</b> <span class="rp-badge is-planned">running now</span>. MinFill plans from 2<sup data-bind="X3:big.from_log2"></sup> flops up,
+      where the best plan saves <span data-bind="X3:big.rel_txt"></span>% and a contraction takes seconds: does the recipe, and its threshold, carry over, and does the whole
+      process pay within a few repeats there?</li>
+    <li class="fragment"><b>Not measured yet</b> <span class="rp-badge is-planned">open</span>. Another GPU model, another executor, another day; plans too large for the card (no slicing);
+      the threshold in its machine-independent form.</li>
     <li class="fragment"><b>Review, then the authors</b> <span class="rp-badge is-planned">open</span>. Unchanged from the reproduction: the list of differences is reviewed first.</li>
   </ul>
   <aside class="notes">
-    The three planned items are the second wave of work; each gets its slides in this section, before this one, when its result is merged.
-    Open benchmark: the "what if the limits were shorter" scenarios of the break-even slide become measurements there. Larger circuits: the range
-    2^39 to 2^46 flops is the notes' extrapolation (ext-full-process.md), and on a 16 GB card it needs slicing. Learned model: the cost function's
-    in-plan bias of 3–4% and its CPU dense error are candidates for what such a model could pick up.
+    The larger-circuit run gets its slides in this section, before this one, when its result is merged. The range 2^39 to 2^46 flops is the
+    full-process notes' extrapolation (ext-full-process.md); on a 16 GB card it needs slicing or a larger card.
     Not agreed: a second GPU type or new dependencies; cotengra's search only as a labelled extension.
   </aside>
 </section>
