@@ -132,6 +132,52 @@ def test_cotengra_extension_inputs_and_paths():
     assert "cotengra" in X.LABEL and X.DATASET.name.endswith("ext_cotengra")
 
 
+def _runs():
+    """One circuit's generator runs as `bl_results.load` gives them: MinFill 4 s; FlowCutter 1 s at both limits;
+    Jdrasil 0.5 s at 10 s and out of memory at 1 s; Girvan-Newman 0.4 s after 100 s of planning; Tamaki's plan
+    has the fewest flops, is predicted fastest and fails the memory rule."""
+    import pandas as pd
+
+    rows = [("mf", None, 0.2, "ok", "ok", 4.0, 40.0, 3.5, 6.0), ("gn", None, 100.0, "ok", "ok", 0.4, 33.0, 0.5, 5.0),
+            ("minfill_mrs", 10.0, 1.0, "ok", "none", None, 50.0, 90.0, 100.0),
+            ("minfillbg_mrs", 10.0, 5.0, "ok", "ok", 4.0, 40.0, 3.5, 6.0),
+            ("fc", 10.0, 10.0, "ok", "ok", 1.0, 36.0, 0.8, 9.0), ("fc", 1.0, 1.0, "ok", "ok", 1.0, 36.0, 0.8, 9.0),
+            ("tamaki", 10.0, 10.0, "ok", "oom", None, 30.0, 0.1, 14.0), ("tamaki", 1.0, 1.2, "ok", "oom", None, 30.0, 0.1, 14.0),
+            ("jdrasil", 10.0, 10.0, "ok", "ok", 0.5, 35.0, 0.6, 12.0), ("jdrasil", 1.0, 1.1, "ok", "oom", None, 37.0, 0.7, 13.5)]
+    df = pd.DataFrame(rows, columns=["generator", "time_limit", "planning_s", "status", "timing", "mean",
+                                     "log2_flops_plan", "pred_a_s_plan", "peak_copy_gb_plan"])
+    return df.assign(circuit="X", plan=[f"h{i}" for i in (0, 1, 2, 0, 4, 4, 6, 6, 8, 9)], compile_s=0.1,
+                     group="candidates, large steps", family="RQC", tensors=1000)
+
+
+def test_strategies_and_break_even():
+    import bl_results as S
+
+    s = S.strategies(_runs(), gn_limit=30.0, limit_gb=B.FIT_GB)
+    assert s["minfill"]["time"] == 4.0 and s["minfill"]["planning"] == pytest.approx(0.2)
+    # Girvan-Newman took 100 s: over the limit it gives no plan and costs the limit
+    assert s["best7"]["pick"] == "jdrasil" and s["best7"]["time"] == 0.5
+    assert s["best7"]["planning"] == pytest.approx(0.2 + 30 + 1 + 5 + 10 + 10 + 10)
+    assert s["best7_1s"]["pick"] == "fc" and s["best7_1s"]["planning"] == pytest.approx(0.2 + 30 + 1 + 5 + 1 + 1.2 + 1.1)
+    # the selectors apply the memory rule (13 GB): Tamaki's plan is out, Jdrasil's passes at 10 s
+    assert s["flops7"]["pick"] == "jdrasil" and s["model7"]["pick"] == "jdrasil" and not s["model7"]["failed"]
+    # at 1 s the model's pick is FlowCutter's plan (Jdrasil's 13.5 GB fails the rule)
+    assert s["model7_1s"]["pick"] == "fc" and s["model7_1s"]["time"] == 1.0
+    assert s["mf_fc1"]["time"] == 1.0 and s["mf_fc1"]["planning"] == pytest.approx(1.2)
+    with_gn = S.strategies(_runs(), gn_limit=300.0, limit_gb=B.FIT_GB)
+    assert with_gn["best7"]["pick"] == "gn" and with_gn["best7"]["planning"] == pytest.approx(136.2)
+    # a selector whose pick doesn't run falls back to the MinFill plan
+    loose = S.strategies(_runs(), gn_limit=30.0, limit_gb=B.CARD_GB)
+    assert loose["model7"]["pick"] == "tamaki" and loose["model7"]["failed"] and loose["model7"]["time"] == 4.0
+    ct = S.circuits_table(_runs(), 30.0, B.FIT_GB).set_index("strategy")
+    assert ct.loc["best7", "saving_s"] == pytest.approx(3.5)
+    assert ct.loc["best7", "breakeven"] == pytest.approx((66.2 - 0.2) / 3.5)  # an oracle: no selection cost
+    assert ct.loc["model7", "breakeven"] == pytest.approx((66.2 + 0.5 - 0.2) / 3.5)  # compiling 5 distinct plans
+    assert ct.loc["mf_fc1", "breakeven"] == pytest.approx(1.0 / 3.0)
+    st = S.summarise(ct.reset_index()).set_index(["group", "strategy"])
+    assert st.loc[("candidates, all", "mf_fc1"), "pays_within_1"] == 1
+
+
 def test_repeats_rule():
     assert B.repeats_for(0.1, 120) == 50  # short plans keep the standard 50
     assert B.repeats_for(2.4, 120) == 50
