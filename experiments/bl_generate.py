@@ -202,7 +202,8 @@ def collect(a) -> None:
                 s = json.loads(line)
                 sizes[s["hash"]] = s
     if a.dataset:
-        ds = Dataset(nets, plans, [], steps)
+        old = Dataset.load(a.dataset) if Path(a.dataset).exists() else Dataset()
+        ds = Dataset(nets, plans, old.timings, steps)  # timings collected earlier stay
         problems = ds.validate()
         if problems:
             sys.exit("invalid dataset:\n" + "\n".join(problems[:20]))

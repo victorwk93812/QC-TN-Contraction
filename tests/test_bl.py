@@ -97,6 +97,41 @@ def test_sweep_selection_helpers():
     assert S.spaced(pd.DataFrame(dict(x=range(10))), 2).x.tolist() == [4, 9]
 
 
+def test_time_by_rule_and_skip_reason():
+    from types import SimpleNamespace
+
+    import bl_time as T
+
+    circ, tn = toy(6)
+    arrays = leaf_arrays(circ, tn)
+    prog = compile_plan(tn, generate(tn, "mf").steps, hyper=True, arrays=arrays)
+    a = SimpleNamespace(backend="numpy", cap=1e9, min_repeats=5, max_repeats=12, max_run=60.0, max_gb=B.CARD_GB)
+    tm = T.time_by_rule(prog, arrays, a)  # the cap is never reached: the most repeats
+    assert tm.status == "ok" and len(tm.times) == 12 and len(tm.warmup) == 1 and tm.result is not None
+    a.cap = 1e-12  # one run is over the cap: the fewest repeats, completed in a second pass
+    tm = T.time_by_rule(prog, arrays, a)
+    assert tm.status == "ok" and len(tm.times) == 5 and len(tm.wall) == 5
+    ok = dict(peak_copy_gb=12.0, pred_a_s=2.0)
+    assert T.skip_reason(ok, a) == ""
+    assert T.skip_reason(dict(ok, peak_copy_gb=15.9), a).startswith("memory")
+    assert T.skip_reason(dict(ok, pred_a_s=60.0), a).startswith("predicted_slow")
+    assert T.skip_reason(dict(error="more than 52 labels"), a).startswith("compile")
+    assert T.plan_seconds(1.0, a) == pytest.approx((1 + 5) * 1.12 + T.OVERHEAD_S)  # the cap of 1e-12 s still holds
+
+
+def test_cotengra_extension_inputs_and_paths():
+    import bl_ext_cotengra as X
+
+    circ, tn = toy(5)
+    arrays = leaf_arrays(circ, tn)
+    inputs, size = X.hyper_inputs(tn, arrays)
+    prog = compile_plan(tn, generate(tn, "mf").steps, hyper=True, arrays=arrays)
+    assert [tuple(size[x] for x in row) for row in inputs] == [tuple(s) for s in prog.leaf_shapes]
+    assert X.path_to_ssa([(0, 1), (0, 1), (0, 1)], 4) == [[0, 1], [2, 3], [4, 5]]
+    assert X.path_to_ssa([(1, 2), (0, 1)], 3) == [[1, 2], [0, 3]]
+    assert "cotengra" in X.LABEL and X.DATASET.name.endswith("ext_cotengra")
+
+
 def test_repeats_rule():
     assert B.repeats_for(0.1, 120) == 50  # short plans keep the standard 50
     assert B.repeats_for(2.4, 120) == 50

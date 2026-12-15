@@ -79,13 +79,19 @@ def step_memory(program, steps) -> tuple[int, int, int]:
 def plan_size(tn, steps, arrays, mods: dict) -> dict:
     """Size and predicted run time of a plan in hyperindex form, or `error` if it doesn't compile (a step with
     more than 52 einsum labels)."""
-    from qctn.cost.steps import program_steps
     from qctn.execute import compile_plan
 
     try:
         p = compile_plan(tn, steps, hyper=True, arrays=arrays)
     except ValueError as e:
         return dict(error=str(e).split(": ")[-1])
+    return program_size(p, mods)
+
+
+def program_size(p, mods: dict) -> dict:
+    """`plan_size` for a plan that is compiled already (`qctn.execute.Program`, hyperindex form)."""
+    from qctn.cost.steps import program_steps
+
     st = program_steps(p, "cupy")
     peak, peak_c, _ = step_memory(p, st)
     assert peak == p.peak_elements, (peak, p.peak_elements)
