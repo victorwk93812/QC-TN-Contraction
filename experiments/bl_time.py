@@ -320,7 +320,7 @@ def run(a) -> None:
 # ---------------------------------------------------------------- collect
 
 def collect(a) -> None:
-    from qctn.bench import Dataset, read_jsonl, stats
+    from qctn.bench import Dataset, read_jsonl, stats, write_jsonl
 
     main, by_c, home = load_plans(a.dataset, a.ext)
     plan = {p["id"]: p for ps in by_c.values() for p in ps}
@@ -338,7 +338,7 @@ def collect(a) -> None:
         problems = ds.validate()
         if problems:
             sys.exit(f"invalid dataset {d}:\n" + "\n".join(problems[:20]))
-        ds.save(d)
+        write_jsonl(Path(d) / Dataset.FILES["timings"], ds.timings)  # only this file: the others are unchanged
         print(f"{len(ds.timings)} timing records -> {d}")
     rows = []
     for t in timings:
