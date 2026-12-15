@@ -1,0 +1,105 @@
+{
+ "schema": 1,
+ "id": "X1",
+ "kind": "chart",
+ "meta": {
+  "title": "The whole process: fixed costs against one contraction",
+  "source": "results/fp_overheads.csv, fp_picks.csv, fp_summary.csv, fp_plans.csv; src/notes/ext-full-process.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "generators": [
+  {
+   "key": "mf",
+   "name": "MinFill",
+   "median_s": 0.07,
+   "median_txt": "0.07",
+   "p90_txt": "0.3",
+   "max_txt": "4"
+  },
+  {
+   "key": "minfill_mrs",
+   "name": "MinFill-MRS",
+   "median_s": 0.11,
+   "median_txt": "0.11",
+   "p90_txt": "0.5",
+   "max_txt": "14"
+  },
+  {
+   "key": "minfillbg_mrs",
+   "name": "MinFill-BG (MRS)",
+   "median_s": 0.415,
+   "median_txt": "0.42",
+   "p90_txt": "6.1",
+   "max_txt": "40"
+  },
+  {
+   "key": "gn",
+   "name": "Girvan\u2013Newman",
+   "median_s": 2.065,
+   "median_txt": "2.07",
+   "p90_txt": "28.0",
+   "max_txt": "121"
+  },
+  {
+   "key": "fc",
+   "name": "FlowCutter",
+   "median_s": 10.04,
+   "median_txt": "10.04",
+   "p90_txt": "10.1",
+   "max_txt": "11"
+  },
+  {
+   "key": "jdrasil",
+   "name": "Jdrasil",
+   "median_s": 10.15,
+   "median_txt": "10.15",
+   "p90_txt": "10.3",
+   "max_txt": "11"
+  },
+  {
+   "key": "tamaki",
+   "name": "Tamaki",
+   "median_s": 10.21,
+   "median_txt": "10.21",
+   "p90_txt": "10.3",
+   "max_txt": "14"
+  }
+ ],
+ "limit_s": 10,
+ "at_limit": [
+  "FlowCutter",
+  "Jdrasil",
+  "Tamaki"
+ ],
+ "circuits": 224,
+ "plans": 1438,
+ "all_seven_circuits": 153,
+ "seq": {
+  "median_s": 32.89,
+  "median_txt": "32.9",
+  "mean_txt": "40.8",
+  "p90_txt": "64"
+ },
+ "par": {
+  "median_s": 10.21,
+  "median_txt": "10.2"
+ },
+ "select_ms_txt": "8",
+ "t_mf": {
+  "median_s": 0.114034,
+  "median_txt": "0.114",
+  "sum_txt": "53.4"
+ },
+ "contractions_per_planning_txt": "290",
+ "oracle": {
+  "saving_median_s": 0.006228,
+  "saving_median_ms_txt": "6.2",
+  "saving_p90_ms_txt": "140",
+  "saving_max_ms_txt": "915",
+  "saving_mean_ms_txt": "52",
+  "rel_median_pct_txt": "5.2",
+  "total_pct_txt": "21.8",
+  "within_noise_pct_txt": "43"
+ }
+}

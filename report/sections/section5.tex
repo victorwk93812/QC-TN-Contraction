@@ -1,13 +1,163 @@
-\section{Summary}
+\section[Beyond the paper]{Beyond the paper: is choosing a plan worth it, and can its time be predicted?}
+\label{sec:beyond}
 
-\begin{frame}{Summary}
+% Two results that are not in the paper, both on our own timings (CuPy executor, Tesla V100-SXM2 16 GB, complex64).
+% Every number is copied from the repository's results and notes; the comment before an item names its file (paths
+% from the repository root). The talk deck (slides/, traces X1--X6 in slides/traces/fig_beyond.py) binds the same
+% numbers from the same files and asserts them in slides/traces/tests/test_figures.py.
+% Where the notes print a number differently, this section follows the result file, as the deck does
+% (slides/notes/deviations.md lists the cases).
+% Figures: exported from the deck by slides/export/report_figs.mjs, not redrawn.
+
+\begin{frame}{The whole process against plain MinFill: what choosing costs}
+    % src/notes/ext-full-process.md, "Question", "Data"; results/fp_plans.csv (hyperindex: 224 circuits, 1438 plans)
+    \textbf{Question.} The same network is contracted $N$ times. Contract the MinFill plan directly, or run the whole pipeline first: generate the seven candidates, pick one, contract that? From which $N$ on does the pipeline pay? All times are our own: hyperindex form, 1438 plans of 224 circuits. The three solvers are stopped at their 10 s limit.
+    \begin{center}
+    % results/fp_overheads.csv (planning seconds of our generators per circuit; single runs on the login node, 10 s limits)
+    \begin{tabular}{L{4.4cm} C{2.0cm} C{2.0cm} C{2.0cm}}
+        planning, seconds per circuit & median & 90th pct & max \\ \hline
+        MinFill & 0.07 & 0.26 & 3.9 \\
+        MinFill-MRS & 0.11 & 0.48 & 14.1 \\
+        MinFill-BG (MRS) & 0.42 & 6.1 & 39.9 \\
+        Girvan--Newman (no limit) & 2.07 & 28.0 & 121 \\
+        FlowCutter, Jdrasil, Tamaki & 10.04--10.21 & 10.09--10.34 & 10.6--13.9 \\ \hline
+        all seven, one after another & 32.9 & 63.6 & 163 \\
+        all seven, side by side & 10.2 & 28.3 & 121
+    \end{tabular}
+    \end{center}
     \begin{itemize}
-        \item \textbf{Paper.} Classical simulation cost of any bounded-arity circuit is $T^{O(1)}\exp[O(\tw(\GC))]$, via $\cc(G)=\tw(G^*)$ and near-optimal orders from tree decompositions. Sharp: depth 3 easy, depth 4 can be $\Omega(n)$. MBQC on $\ket{G}$ costs $\exp[O(\tw(G))]$.
-        \item \textbf{Direction 1.} Treewidth is not tight: rank-width and linear rank-width methods (FeynmanDD, ZX, sums-of-powers) beat it on structured circuits. Build the parameter hierarchy and a rewrite engine; revisit modular exponentiation.
-        \item \textbf{Direction 2.} Contraction ordering still has topology-specific slack (local refinement, learned rankers). Quantify the optimality gap with exact solvers; exploit circuit-derived decompositions.
-        \item \textbf{Direction 3.} Bridge exact contraction with BP corrections and Pauli-path truncation through an effective contraction complexity under noise.
-        % Section 4; src/notes/release-issues.md entries 3, 4, 7, 9
-        \item \textbf{Reproduction.} The learned ranker's code reproduces (Table 6 with the notebook's two-model recipe, features, five of seven generators, executor); Table 7, the win rate and the baselines do not. Supported, moderately: its speedup labels follow host-side overhead of the authors' Julia stack, not GPU work, with about 10\% noise per plan. Not established: that they are exactly those times.
-        \item \textbf{Benchmark idea.} Worth doing as a predictive two-axis study with a common deliverable and measured hardness parameters; the deliverable is a decision rule for compilers and simulator front-ends.
+        % results/fp_picks.csv (t_mf, median over circuits); slides/data/X1.json (contractions_per_planning_txt)
+        \item \textbf{Contracting.} One contraction of the MinFill plan takes 0.114 s at the median: planning with all seven costs as much as about 290 contractions.
+        % results/fp_summary.csv (hyper, limit 10, strategy oracle, group all)
+        \item \textbf{What a choice can save.} The best of seven saves 6.2 ms per contraction at the median (5.2\% of MinFill's time), 140 ms at the 90th percentile and 915 ms at most; over the whole benchmark, 21.8\% of the contraction time. On 43\% of the circuits the best plan is within 4\% of MinFill.
+        % results/fp_overheads.csv (features of one plan, model call for 7 plans)
+        \item \textbf{Selecting is cheap.} Features and one model call for seven plans cost about 8 ms; generating the candidates is what costs.
     \end{itemize}
+\end{frame}
+
+\begin{frame}{Break-even: hundreds of contractions before choosing among seven pays}
+    % Figure: slides/deck/js/figs/beyond.js (breakeven) drawn from slides/data/X2.json, i.e. results/fp_breakeven.csv
+    \begin{center}
+        \includegraphics[width=0.58\textwidth]{figures/beyond_break_even.png}
+    \end{center}
+    \vspace{-0.8em}
+    \small
+    \begin{itemize}
+        % results/fp_breakeven.csv (hyper, limit 10, run seq, column nstar_total)
+        \item \textbf{The benchmark as one job} (every circuit contracted $N$ times) is level with MinFill alone at $N=782$ with a perfect pick, 844 with a ranker trained on our own timings, 1012 by flop count and 1194--1292 with the release's stored models. A single contraction through the pipeline takes 86 times as long as MinFill alone.
+        % results/fp_picks.csv (nstar_seq per circuit), results/fp_breakeven.csv (share_n1000)
+        \item \textbf{Circuit by circuit}, none of the 224 breaks even within 10 repeats; the quickest, \texttt{RQC\_3\_7\_46}, needs 39 (MinFill 1.04 s, best plan 0.12 s). By $N=1000$, 24\% of the circuits break even with a perfect pick and 18\% with our ranker.
+        % results/fp_breakeven.csv (pair_* strategies: overhead_median_s, nstar_total, never)
+        \item \textbf{One fast extra generator} costs 0.1--2 s and breaks even sooner ($N=24$ for MinFill plus MinFill-MRS with a perfect pick of the two), with a lower ceiling: half the circuits gain nothing from the second plan.
+        % results/fp_breakeven.csv (oracle; limits 1 and 0.1 s, run par); src/notes/ext-full-process.md, "Other time limits and parallel planning"
+        \item \textbf{Not measured:} shorter limits and planning side by side. The model gives 179--308 repeats for the benchmark, assuming that a solver stopped earlier finds a plan as fast; no plan from a shorter run was timed.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Where it starts to pay: the saving follows the arithmetic}
+    \begin{columns}[T]
+        \column{0.52\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (sizetrend) drawn from slides/data/X3.json, i.e. results/fp_plans.csv, fp_picks.csv, fp_size.csv
+        \includegraphics[width=\textwidth]{figures/beyond_saving_by_size.png}
+        \column{0.46\textwidth}
+        \small
+        \begin{itemize}
+            % results/fp_size.csv (hyper, binning log2_flops_mf: circuits, saving_rel_median, nstar_seq_median)
+            \item One dot per circuit; bars are bin medians. The best plan saves 3.2\% below $2^{30}$ flops of the MinFill plan (141 circuits), 57.9\% at $2^{36}$--$2^{39}$ (21) and 87.9\% above $2^{39}$ (3). The median break-even falls from 15{,}919 repeats to 287 and 51.
+            % results/fp_size_trend.csv (spearman_saving_rel: log2_flops, tensors)
+            \item The relative saving goes with the flops (Spearman 0.53), hardly with the number of tensors (0.12).
+            % results/fp_noise.csv ("apparent best-of-7 saving if all plans were equal"); fp_summary.csv columns clear_0.02, clear_0.04
+            \item A saving under 2\% is what noise alone gives (1.6\% expected if all seven plans were equally fast: the grey band); under 4\% it is not established.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.4em}
+    \begin{block}{What this means}
+        % src/notes/ext-full-process.md, "What this means" and "Limits"
+        On the release's circuits, choosing among seven plans does not pay unless a network is contracted hundreds of times. It starts to pay where the arithmetic dominates the MinFill contraction: 24 circuits from $2^{36}$ flops up, the upper end of what was timed. Larger circuits are a later run. \textbf{Limits:} planning was timed on a shared login node, contraction on V100 nodes; the Jdrasil and Tamaki plans that were timed are the release's, which our generators do not reproduce; one GPU type, one executor.
+    \end{block}
+\end{frame}
+
+\begin{frame}{A cost function in seconds: describe the steps once, calibrate each machine}
+    \begin{columns}[T]
+        \column{0.54\textwidth}
+        \small
+        \begin{itemize}
+            % src/notes/ext-cost-model.md, "The model"
+            \item \textbf{A step} is one pairwise contraction as the executor issues it: the call, the axes of both operands and of the result, and their order in memory. Nothing in it depends on the machine.
+            % results/cm_calibrations.csv (v100_a: seconds, grid_ok; v100_a_quick: seconds, vs_a_median_abs on v100_same); results/cm_terms.csv (38 terms for v100_a)
+            \item \textbf{A price list} comes from a calibration on the target machine: 146 s on a V100 for 945 synthetic steps, with no circuit and no plan; it prices 38 terms. A quick version takes 26 s and predicts within 0.4--1.0\% of the full one.
+            \item \textbf{A step's time} has a host part $h$, until the call returns, and a device part $w$, how long the GPU is busy with what the call issued.
+        \end{itemize}
+        \column{0.44\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (pipeline) drawn from slides/data/X4.json: an illustration (six steps, arbitrary units), not a measurement
+        \includegraphics[width=\textwidth]{figures/beyond_pipeline.png}
+    \end{columns}
+    \begin{block}{A plan's time on a GPU is not the sum over its steps}
+        \small
+        % src/notes/ext-cost-model.md, "A plan's time"
+        The host goes on issuing while the device computes. With $H_k=h_1+\dots+h_k$, the device finishes step $k$ at
+        \[
+            F_k=\max(F_{k-1},\,H_k)+w_k,\qquad \text{prediction}=F_n=\max_k\rbcs{H_k+w_k+\dots+w_n}.
+        \]
+        % results/cm_predictions.csv (set v100_same: median of cm_add / cm - 1 per mode); slides/data/X4.json (additive)
+        % Measured, in the notes only (ext-cost-model.md, per-step profile of 291 plans, Slurm job 256726): the recursion on
+        % the measured h and w gives the end-to-end time to +1% (hyperindex) and +3% (dense) at the median; the plain sum of
+        % synchronised step times is 6% and 12% too high. Not in results/ yet, so not quoted in the frame.
+        The plain sum of the model's step times is an upper bound: 6\% (dense) and 4\% (hyperindex) above its own prediction at the median. On a CPU backend $w=0$ and the prediction is the sum.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Predicted against measured seconds}
+    \begin{columns}[T]
+        \column{0.6\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (predscatter) drawn from slides/data/X5.json, i.e. results/cm_predictions.csv (set v100_same)
+        \includegraphics[width=\textwidth]{figures/beyond_predicted_measured.png}
+        \column{0.38\textwidth}
+        \small
+        \begin{itemize}
+            % results/cm_accuracy.csv (set v100_same, predictor cm: median_abs_rel, within_10, bias_median)
+            \item \textbf{Same session} (calibrate, then time, in one job on one GPU): median error 3.7\% dense, 4.0\% hyperindex; 99\% of the plans within 10\%.
+            \item \textbf{One sign.} The predictions lie below the measurements (median $-3.6\%$ and $-4.0\%$): a step inside a plan takes a little longer than the same step repeated alone. Not modelled.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.3em}
+    \small
+    \begin{itemize}
+        % results/cm_accuracy.csv (set v100_full, predictors cm and cm_scaled); results/cm_nodes.csv (median of measured / predicted per node)
+        \item \textbf{Another session.} Against the full run of a month earlier the model is 11.7\% and 11.8\% low. Those nodes ran 11--33\% slower that day: measured over predicted is 1.11--1.12 on three nodes and 1.29--1.33 on the fourth. With one fitted factor per node and mode the error is 3.2\% and 2.8\%; that locates the error, it is not a prediction.
+        % src/notes/ext-cost-model.md, "What moves a host-bound timing by 5-30%"
+        \item A calibration predicts the level of its own session. Another day's level moves with the node, by a common factor, so the order of a circuit's plans carries over (next frame).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Which plan of a circuit is fastest, and what is not established}
+    \begin{center}
+    % results/cm_ranking_summary.csv (group_by all; predictors cm and flops: spearman_median, same_best, regret_rel_mean)
+    % 0.95: the median is 0.95499 (the notes print 0.96)
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{L{3.6cm} C{1.0cm} C{0.8cm} C{0.8cm} C{0.8cm} C{0.8cm} C{0.8cm} C{0.8cm}}
+        & & \multicolumn{2}{c}{Spearman, median} & \multicolumn{2}{c}{same best plan} & \multicolumn{2}{c}{mean regret} \\
+        V100 & circuits & model & flops & model & flops & model & flops \\ \hline
+        full run, dense & 221 & \textbf{0.95} & 0.44 & \textbf{74\%} & 25\% & \textbf{0.7\%} & 10.2\% \\
+        full run, hyperindex & 142 & \textbf{0.82} & 0.20 & \textbf{61\%} & 15\% & \textbf{0.9\%} & 7.1\% \\ \hline
+        same session, dense & 45 & \textbf{0.96} & 0.21 & \textbf{71\%} & 22\% & \textbf{0.5\%} & 7.4\% \\
+        same session, hyperindex & 44 & \textbf{0.75} & 0.04 & \textbf{57\%} & 11\% & \textbf{0.8\%} & 3.4\%
+    \end{tabular}
+    \end{center}
+    \small
+    % results/cm_ranking_summary.csv (spread_median), results/cm_split_half.csv (same_best per mode)
+    Per circuit, over its timed plans; regret is the time of the plan picked over the time of the best plan, minus one. In the full run a circuit's fastest and slowest plan differ by 34\% (dense) and 13\% (hyperindex) at the median, and the flop count does not say which is which. Ceiling from the repeats alone: the same best plan in 95\% and 91\% of the circuits.
+    \begin{block}{Limits, and what is not established}
+        \begin{itemize}
+            % results/cm_accuracy.csv (predictor cm_other: bias_median); slides/data/X6.json (transfer)
+            \item \textbf{No transfer between CPU and GPU.} With the other machine's calibration the predictions are 6--36 times off.
+            % results/cm_accuracy.csv (set cpu8_same, predictor cm)
+            \item \textbf{CPU.} Dense mode is 17.4\% low, unexplained; hyperindex 7.7\%.
+            % results/cm_terms.csv (v100_a: copy:el, copy:el_wide, mul:el, mul:el_wide; the wide price times 18 or 20 axes over the plain one);
+            % results/cm_cal_v100_a.json (CuPy 14.2.0, Tesla V100). The notes describe the same effect as about 50 times.
+            \item \textbf{A slow mode in CuPy's element-wise kernels:} 35--64 times slower per element at 18 or at 20 merged axes (copy and multiply). Measured on CuPy 14.2.0 and a V100 only.
+            % src/notes/ext-cost-model.md, "Limits and what is not established"
+            \item Out-of-memory is not predicted. One GPU type and one CPU type. Still to come: the cost function against the trained ranker on the same plans.
+        \end{itemize}
+    \end{block}
 \end{frame}

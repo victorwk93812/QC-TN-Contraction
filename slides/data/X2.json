@@ -1,0 +1,206 @@
+{
+ "schema": 1,
+ "id": "X2",
+ "kind": "chart",
+ "meta": {
+  "title": "Break-even repeats against plain MinFill",
+  "source": "results/fp_breakeven.csv, fp_picks.csv; src/notes/ext-full-process.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "rows": [
+  {
+   "group": "seven",
+   "key": "oracle",
+   "label": "best of seven, perfect pick",
+   "nstar_total": 782.184,
+   "nstar_txt": "782",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "24",
+   "never_pct_txt": "6"
+  },
+  {
+   "group": "seven",
+   "key": "ranker_ours_ndcg",
+   "label": "a ranker trained on our timings",
+   "nstar_total": 843.997,
+   "nstar_txt": "844",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "18",
+   "never_pct_txt": "21"
+  },
+  {
+   "group": "seven",
+   "key": "flops",
+   "label": "fewest flops",
+   "nstar_total": 1011.72,
+   "nstar_txt": "1,012",
+   "overhead_median_txt": "33.1",
+   "share_large_pct_txt": "17",
+   "never_pct_txt": "29"
+  },
+  {
+   "group": "seven",
+   "key": "ranker_release_pair",
+   "label": "the release's opt_pair model",
+   "nstar_total": 1194.19,
+   "nstar_txt": "1,194",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "14",
+   "never_pct_txt": "34"
+  },
+  {
+   "group": "seven",
+   "key": "ranker_release_ndcg",
+   "label": "the release's opt_ndcg model",
+   "nstar_total": 1291.81,
+   "nstar_txt": "1,292",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "12",
+   "never_pct_txt": "37"
+  },
+  {
+   "group": "pair",
+   "key": "pair_minfill_mrs_oracle",
+   "label": "MinFill + MinFill-MRS",
+   "nstar_total": 23.7947,
+   "nstar_txt": "24",
+   "overhead_median_txt": "0.1",
+   "share_large_pct_txt": "50",
+   "never_pct_txt": "50"
+  },
+  {
+   "group": "pair",
+   "key": "pair_minfillbg_mrs_oracle",
+   "label": "MinFill + MinFill-BG (MRS)",
+   "nstar_total": 76.1438,
+   "nstar_txt": "76",
+   "overhead_median_txt": "0.4",
+   "share_large_pct_txt": "38",
+   "never_pct_txt": "56"
+  },
+  {
+   "group": "pair",
+   "key": "pair_gn_oracle",
+   "label": "MinFill + Girvan\u2013Newman",
+   "nstar_total": 264.238,
+   "nstar_txt": "264",
+   "overhead_median_txt": "2.0",
+   "share_large_pct_txt": "47",
+   "never_pct_txt": "43"
+  }
+ ],
+ "by_key": {
+  "oracle": {
+   "group": "seven",
+   "key": "oracle",
+   "label": "best of seven, perfect pick",
+   "nstar_total": 782.184,
+   "nstar_txt": "782",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "24",
+   "never_pct_txt": "6"
+  },
+  "ranker_ours_ndcg": {
+   "group": "seven",
+   "key": "ranker_ours_ndcg",
+   "label": "a ranker trained on our timings",
+   "nstar_total": 843.997,
+   "nstar_txt": "844",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "18",
+   "never_pct_txt": "21"
+  },
+  "flops": {
+   "group": "seven",
+   "key": "flops",
+   "label": "fewest flops",
+   "nstar_total": 1011.72,
+   "nstar_txt": "1,012",
+   "overhead_median_txt": "33.1",
+   "share_large_pct_txt": "17",
+   "never_pct_txt": "29"
+  },
+  "ranker_release_pair": {
+   "group": "seven",
+   "key": "ranker_release_pair",
+   "label": "the release's opt_pair model",
+   "nstar_total": 1194.19,
+   "nstar_txt": "1,194",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "14",
+   "never_pct_txt": "34"
+  },
+  "ranker_release_ndcg": {
+   "group": "seven",
+   "key": "ranker_release_ndcg",
+   "label": "the release's opt_ndcg model",
+   "nstar_total": 1291.81,
+   "nstar_txt": "1,292",
+   "overhead_median_txt": "32.8",
+   "share_large_pct_txt": "12",
+   "never_pct_txt": "37"
+  },
+  "pair_minfill_mrs_oracle": {
+   "group": "pair",
+   "key": "pair_minfill_mrs_oracle",
+   "label": "MinFill + MinFill-MRS",
+   "nstar_total": 23.7947,
+   "nstar_txt": "24",
+   "overhead_median_txt": "0.1",
+   "share_large_pct_txt": "50",
+   "never_pct_txt": "50"
+  },
+  "pair_minfillbg_mrs_oracle": {
+   "group": "pair",
+   "key": "pair_minfillbg_mrs_oracle",
+   "label": "MinFill + MinFill-BG (MRS)",
+   "nstar_total": 76.1438,
+   "nstar_txt": "76",
+   "overhead_median_txt": "0.4",
+   "share_large_pct_txt": "38",
+   "never_pct_txt": "56"
+  },
+  "pair_gn_oracle": {
+   "group": "pair",
+   "key": "pair_gn_oracle",
+   "label": "MinFill + Girvan\u2013Newman",
+   "nstar_total": 264.238,
+   "nstar_txt": "264",
+   "overhead_median_txt": "2.0",
+   "share_large_pct_txt": "47",
+   "never_pct_txt": "43"
+  }
+ },
+ "groups": {
+  "seven": "All seven generators, then pick one plan",
+  "pair": "MinFill plus one fast generator, perfect pick of the two"
+ },
+ "circuits": 224,
+ "release_txt": "1,194\u20131,292",
+ "pair_overhead_txt": "0.1\u20132",
+ "large_n": 1000,
+ "small_n": 10,
+ "within_small": 0,
+ "quickest": {
+  "circuit": "RQC_3_7_46",
+  "nstar_txt": "39",
+  "t_mf_txt": "1.04",
+  "t_best_txt": "0.12"
+ },
+ "oracle": {
+  "overhead_median_txt": "33",
+  "nstar_median_txt": "7,532",
+  "time_ratio_n1_txt": "86",
+  "time_ratio_n100_txt": "2.5",
+  "time_ratio_n1000_txt": "0.95"
+ },
+ "ranker": {
+  "nstar_median_txt": "10,635"
+ },
+ "whatif": {
+  "scenarios": 5,
+  "nstar_txt": "179\u2013308",
+  "overhead_txt": "2\u201310"
+ }
+}
