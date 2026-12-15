@@ -178,6 +178,31 @@ def test_strategies_and_break_even():
     assert st.loc[("candidates, all", "mf_fc1"), "pays_within_1"] == 1
 
 
+def test_networks_with_another_seed_and_the_additions_rule():
+    import pandas as pd
+
+    import bl_additions as A
+    from qctn.bench import network_hash
+
+    c42, _, tn42, arr42 = B.network("RQC_3_4_12")
+    c1, _, tn1, arr1 = B.network("RQC_3_4_12[seed=1]")
+    assert c42.seed == 42 and "[seed=" not in c42.label()
+    assert c1.seed == 1 and c1.label() == c42.label() + "[seed=1]"
+    assert list(tn1.tensors.values()) == list(tn42.tensors.values())  # the structure doesn't depend on the draw
+    assert network_hash(tn1, arr1) != network_hash(tn42, arr42)  # the hyperindex groups do
+    assert B.network_of(dict(circuit="RQC_3_4_12[seed=1]", source=c1.label()))[0].seed == 1
+    with pytest.raises(RuntimeError):
+        B.network_of(dict(circuit="RQC_3_4_12[seed=1]", source=c42.label()))
+    d = pd.DataFrame(dict(x=range(10)))
+    assert A.even(d, 4).x.tolist() == [0, 3, 6, 9] and len(A.even(d, 20)) == 10
+    res = pd.DataFrame(dict(circuit=[f"RQC_2_9_{k}" for k in range(12)], strategy="best7", gn_limit_s=30.0,
+                            group="candidates, large steps", family="RQC", pick="fc", t_mf=range(1, 13),
+                            saving_share=[0.0] * 5 + [0.5] * 2 + [0.9] * 5))
+    s = A.pick_seeds(res)
+    assert s.outcome.value_counts().to_dict() == {"none": 4, "large": 4, "middle": 2}
+    assert s[s.outcome == "none"].t_mf.tolist() == [1, 2, 4, 5]
+
+
 def test_repeats_rule():
     assert B.repeats_for(0.1, 120) == 50  # short plans keep the standard 50
     assert B.repeats_for(2.4, 120) == 50
