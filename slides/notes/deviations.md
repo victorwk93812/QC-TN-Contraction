@@ -11,11 +11,26 @@ Four slides on phases 2–4b were added after `rp4` (user request, Nov 13 2026):
 `src/notes/release-issues.md`), `rp6` what the labels track, `rp7` where a QXTns run spends its time, `rp8` identical plans with
 different labels; "Next" moved from `rp5` to `rp9`. The section is now deck slides 51–59, so from proposal slide 49 on (Act V)
 **deck number = proposal number + 11**; the deck has 62 slides + B1–B6. Traces R5–R8 (`traces/fig_repro.py`) read `results/p4q_*`,
-`p4full_*`, `p4_timing.csv` and `p2_split_sources.csv`. Where the slides' aggregation differs from the prose in
-`src/notes/deviations.md` the slide states its own definition: phase shares are summed over a circuit's plans (indices 47–52%,
-tensor_data 29–46%, einsum 2–15%; the note gives 43–53, 30–46, 2–17), CPU / GPU is the per-circuit median (0.74–1.02 on 15 circuits;
-the note gives 0.72), the einsums alone are 0.5–10% per plan (note: 0.6–10), and the mock column's step-by-step Spearman range
-rounds to 0.73–0.97 (note: 0.98).
+`p4full_*`, `p4_timing.csv` and `p2_split_sources.csv`.
+Until Dec 2026 a few ranges on `rp6`–`rp8` were aggregated differently from the prose in `src/notes/deviations.md` (Phase 4b) and
+`src/notes/release-issues.md`. They now state the same numbers with the same definitions, written out in both places and asserted
+in `test_R7_time_breakdown` and `test_R6_what_the_labels_track`: every range is over the 17 QASM circuits; a phase share is the
+phase's time summed over a circuit's plans over the sum of the four phases (indices 47–52%, tensor_data 29–46%, einsum 2–15%,
+host-side 85–98%); a ratio is the median over a circuit's plans of the per-plan ratio (CPU / GPU 0.74–1.02 on 15 circuits,
+einsums alone 0.6–10%, 0.5–0.7 and 1.3–4.1 ms per step). What changed where:
+- notes: phase shares (were 43–53, 30–46, 2–17, 1–6: no single definition gives these from `p4q_timing.csv`; the nearest is the
+  per-plan range 43–54, 29–47, 1–17, 0.4–6, now quoted in brackets), host-side share (was 83–98), CPU / GPU (was 0.72, the ratio
+  of per-circuit medians), bookkeeping share (was 36–52, same reason; now 36–55), the mock column's step-by-step Spearman range
+  (was 0.73–0.98; the largest value is 0.9745), two 95% intervals of the Phase 4b table and the "other host-bound variants" range
+  (now as in `p4q_summary.csv`), one identical-plan time (9.88 s, now 9.87);
+- slides: einsums alone (was 0.5–10% per plan, now the per-circuit median 0.6–10%), ms per step (the trace rounded 4.147 to 4.15
+  and then to 4.2, and 0.647 to 0.7; texts now come from unrounded values: 4.1 and 0.6).
+`rp6` (deck slide 56) keeps both figures for the noise ceiling and says what each is: the chart's dashed line is the
+re-measurement's mean over the chart's 15 circuits (0.57), the table's last row its median over all 223 (0.64). It is one
+simulation, with mean 0.57 on both sets and median 0.62 and 0.64; each panel compares like with like.
+The narrative arc (`F00`, deck slides 8 and 60) printed "slides 51–53" for Act V; it is 60–62 since the reproduction section,
+which has no box in the arc. `test_F00_arc` and `test_slide_numbers_in_comments_and_readme` now check the arc, the file header
+comments and the README row against the deck's own numbering.
 Proposal slide 10 (spectrum) became "Certificates that treewidth is large" (K₅ and the 4×4 grid); the spectrum
 picture moved into the primer. Act I is 9 min, Act II 9 min (F00).
 

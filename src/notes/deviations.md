@@ -624,21 +624,30 @@ between device synchronisations, every run kept:
 | `ome` | only the einsums: each step's `EinCode` on prepared operands of the step's shapes | 1 + 10 |
 | CPU | `qxtns` and `ome` on `Array{ComplexF32}` | 1 + 5 |
 
-**Where the time goes.** At these sizes QXTns' `contract_tn!` is host-bound (`p4q_timing.csv`, per circuit medians):
+**Where the time goes.** At these sizes QXTns' `contract_tn!` is host-bound (`p4q_timing.csv`). Every range below
+is over the 17 circuits, with one definition per kind of number, the same as on the slides (deck slide 57, trace
+`R7` in `slides/traces/fig_repro.py`, asserted in `slides/traces/tests/test_figures.py`):
+
+- a *ratio* (ms per step, einsums alone over the library call, CPU over GPU, CuPy, bookkeeping, garbage collection)
+  is the median, over a circuit's plans, of the per-plan ratio;
+- a *phase share* is the phase's time summed over a circuit's plans, divided by the sum of the four phases.
+
+Per plan (109 plans) the ranges are wider; they are given in square brackets where they differ.
 
 - 0.5–0.7 ms per step on the pricing-call circuits, 1.3–4.1 ms on the DJ and portfolio circuits (whose large
   hyperindex groups make QXTns' group search longer); 7–88× our CuPy dense times.
-- The einsums alone (`ome`) take 0.6–10% of it. In `decomp`, finding the contraction indices takes 43–53% of the
-  time, `tensor_data` 30–46% (it searches the hyperindex groups across the network; no operand was ever expanded or
-  re-reduced: `reshaped_operands` 0 for all 109 plans), the einsum including its synchronisation 2–17%, building the
-  result and updating the bond map 1–6%. The bookkeeping alone (`mock`) is 36–52% of a `qxtns` run; garbage
-  collection 5–19%.
-- With CPU arrays the same call takes 0.72–1.02× as long as on the GPU on 15 circuits (2.8× and 7.6× on the two
+- The einsums alone (`ome`) take 0.6–10% of it [per plan 0.5–10%]. In `decomp`, finding the contraction indices
+  takes 47–52% of the time [43–54%], `tensor_data` 29–46% [29–47%] (it searches the hyperindex groups across the
+  network; no operand was ever expanded or re-reduced: `reshaped_operands` 0 for all 109 plans), the einsum
+  including its synchronisation 2–15% [1–17%], building the result and updating the bond map 0.5–5% [0.4–6%]. So
+  85–98% of a run is host-side work, everything but the einsum [83–99%]. The bookkeeping alone (`mock`) is 36–55%
+  of a `qxtns` run; garbage collection 5–19%.
+- With CPU arrays the same call takes 0.74–1.02× as long as on the GPU on 15 circuits (2.8× and 7.6× on the two
   largest), so the GPU doesn't make QXTns faster here.
-- Identical plans take the same time to within 1–11% (`pricingcall_…_23`: 9.76, 9.85, 9.88 s, labels 1, 0.60, 0.83;
+- Identical plans take the same time to within 1–11% (`pricingcall_…_23`: 9.76, 9.85, 9.87 s, labels 1, 0.60, 0.83;
   `_25`: 13.1, 14.2, 14.6 s, labels 0.55, 0.57, 0.45), later plans in a session slightly slower.
 - The release's mock column is reproduced step by step: on all 109 plans our run of `contract_tn_rank_mock!(…;
-  mock=true)` gives per-step times with a median step-by-step Spearman of 0.93 (0.73–0.98) against the file's, and
+  mock=true)` gives per-step times with a median step-by-step Spearman of 0.93 (0.73–0.97) against the file's, and
   a median step of 286 µs against 312 µs (`p4q_steps.csv`). The file's totals contain more outlier steps (median 8
   steps above 10× the plan's median step; the largest single step 1.43 s), consistent with compilation and garbage
   collection in a long session.
@@ -652,8 +661,8 @@ fastest plan is the labels' best):
 | QXTns `contract_tn!` on the V100, mean of 50 (paper's protocol) | 0.40 | 0.28 [0.11, 0.46] | 5 / 15 |
 | same, median / min | 0.50 / 0.14 | 0.31 / 0.30 | 5 / 4 |
 | index bookkeeping alone (`decomp` indices phase) | 0.43 | 0.39 [0.14, 0.64] | 6 |
-| release's `contract_tn_rank_mock!`, mock (ours) | 0.43 | 0.28 [0.03, 0.53] | 6 |
-| release's mock column: sum / median step × steps | 0.29 / 0.60 | 0.30 / 0.46 [0.22, 0.66] | 6 / 4 |
+| release's `contract_tn_rank_mock!`, mock (ours) | 0.43 | 0.28 [0.05, 0.52] | 6 |
+| release's mock column: sum / median step × steps | 0.29 / 0.60 | 0.30 / 0.46 [0.21, 0.67] | 6 / 4 |
 | first run in the session (compile included) | −0.14 | 0.06 [−0.21, 0.34] | 6 |
 | first run in a fresh process (24–124 s of it compilation) | −0.04 | 0.00 [−0.23, 0.26] | 2 |
 | warm runs in a fresh process (mean of 2) | 0.29 | 0.12 [−0.15, 0.40] | 6 |
@@ -685,8 +694,11 @@ seconds, so for nearly every split plan the overhead is larger than the arithmet
 identical plans with their own speedups. From the copies, one measurement's log speedup has a noise level of
 σ ≈ 0.097 (robust estimate; 0.082 without the pricing-call circuits, whose copies are all slower than MinFill,
 0.45–0.97). A simulated re-measurement with that noise would agree with the labels to a within-circuit Spearman of
-0.64 (median, 223 circuits; 0.62 on the 15 QASM circuits) and pick the same best plan in 40% of circuits. No
-timing can be expected to reproduce the labels better than that.
+0.64 (median, 223 circuits; mean 0.57) and pick the same best plan in 40% of circuits. On the 15 QASM circuits
+the same simulation gives a median of 0.62 and a mean of 0.57 (`p4q_summary.csv`, the last row of the table
+above). Compare a mean with 0.57 and a median with 0.62–0.64: deck slide 56 shows both, the mean on the 15 circuits
+as the dashed line of its chart and the median over all 223 in its table. No timing can be expected to reproduce
+the labels better than that.
 
 **MinFill normalisation** (`p4q_label_rescaled.csv`). In the 21 circuits with a MinFill speedup other than 1 that
 `measures.xlsx` covers, every split speedup is `measures.xlsx`'s times one constant, the MinFill row's split value
@@ -699,7 +711,7 @@ circuits' order is the same in both files and only the normaliser differs; where
   arithmetic. The library call, its index and `tensor_data` phases, our run of the release's mock function and the
   release's mock column all correlate positively with the labels (means 0.28–0.46, 95% intervals above 0); the other
   host-bound variants (bookkeeping alone, the release's non-mock function, CPU arrays, warm runs in a fresh process)
-  have positive means of 0.10–0.17 with intervals that include 0. Every GPU-work measure (einsums alone, CuPy,
+  have positive means of 0.09–0.17 with intervals that include 0. Every GPU-work measure (einsums alone, CuPy,
   flops) has a negative mean (−0.14 to −0.18). Over all 223 circuits the labels are unrelated to flops in either
   form and related to the mock bookkeeping column. The authors' own library call, timed with the paper's protocol on
   a V100, ranks plans like the labels with a mean Spearman of 0.28, about half of what a re-measurement of the labels

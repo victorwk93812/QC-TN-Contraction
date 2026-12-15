@@ -190,7 +190,7 @@
     Labels and timing: contract_tn_rank_mock! (src/funcions_article_IA.jl l. 28–71) is the only timed contraction; Notebooks 1_a and 1_b call it
     with mock=true and say themselves that nothing is contracted on the GPU. The rank-55 plan is pricing call 21's Jdrasil plan (a netcon plan);
     dense it would need 2^55 complex numbers, and we skipped it in the dense run for memory. The MinFill copies: 12 look like solver time-outs
-    that fell back to MinFill, 5 on RQC_5_16 are unexplained (slide after next). MinFill rows other than 1: e.g. QFT_6 at 686.1; every row of
+    that fell back to MinFill, 5 on RQC_5_16 are unexplained (three slides on, "Identical plans"). MinFill rows other than 1: e.g. QFT_6 at 686.1; every row of
     such a circuit is measures.xlsx's value times one constant.
     Ranker: rp2 and rp4 above. Features: Jdrasil rows equal the MinFill rows' features where Features.xlsx and the plan files differ; recomputing
     them lowers opt_ndcg ID Top-1 from 56–60 to 44–52 (phase 2b). The scaler fits only N = 773 rows with the sample std; no tried row set gives it.
@@ -213,9 +213,15 @@
         <tr><td data-bind="R6:full.2.name"></td><td class="r" data-bind="R6:full.2.circuits"></td><td class="r" data-bind="R6:full.2.median_txt"></td><td class="r" data-bind="R6:full.2.best_pct" data-fmt="pct"></td></tr>
         <tr class="pub"><td data-bind="R6:full.3.name"></td><td class="r" data-bind="R6:full.3.circuits"></td><td class="r" data-bind="R6:full.3.median_txt"></td><td class="r" data-bind="R6:full.3.best_pct" data-fmt="pct"></td></tr>
       </table>
+      <div class="rp-ceiling-note">
+        <b>One re-measurement, two summaries.</b> Dashed line: its mean over the <span data-bind="R6:ceiling.circuits"></span> circuits on the left,
+        <span data-bind="R6:ceiling.mean_txt"></span> (median <span data-bind="R6:ceiling.median_txt"></span>).
+        Last table row: its median over all <span data-bind="R6:ceiling_all.circuits"></span>,
+        <span data-bind="R6:ceiling_all.median_txt"></span> (mean <span data-bind="R6:ceiling_all.mean_txt"></span>).
+      </div>
       <div class="fragment math-anchor" style="font-size: 0.52em; margin-top: 0.8em">
         <b>Supported, moderately.</b> <span data-bind="R6:host_pos_n"></span> host-side measures have means <span data-bind="R6:host_pos_txt"></span> with intervals above 0; every GPU-work measure is negative (<span data-bind="R6:gpu_txt"></span>).
-        The library call reaches about half of what a re-measurement would (<span data-bind="R6:by_key.qxtns_mean.mean_txt"></span> against <span data-bind="R6:ceiling.mean_txt"></span>).<br>
+        The library call reaches about half of what a re-measurement would (means over the <span data-bind="R6:ceiling.circuits"></span> circuits: <span data-bind="R6:by_key.qxtns_mean.mean_txt"></span> against <span data-bind="R6:ceiling.mean_txt"></span>).<br>
         <b>Not established:</b> that the labels are exactly these times. Their host (<span data-bind="R6:their_hw.host"></span>), GPU (<span data-bind="R6:their_hw.gpu"></span>), session order and timing code aren't in the release,
         and the differences between the host-side measures are within the uncertainty.
       </div>
@@ -226,6 +232,11 @@
     p4full_summary.csv and p4q_label_stats.csv. Spearman of minus the time (or minus the flops) with the label speedup, per circuit, so positive
     means the plan this measure calls cheaper is the one the labels call faster. Dot: mean over circuits; bar: 95% interval from resampling
     circuits. Medians as text.
+    The ceiling appears twice because the two panels use different statistics. The chart shows means over 15 circuits, so its dashed line is
+    the re-measurement's mean on those 15 (0.57; p4q_summary.csv, row label_replicate_sigma_0.097). The table shows medians over all labelled
+    circuits, so its last row is the re-measurement's median over all 223 (0.64; p4q_label_stats.csv, row "replicate (all copies …)").
+    It is one simulation: its mean is 0.57 on both circuit sets and its median 0.62 on the 15 and 0.64 on the 223. Compare a mean with 0.57
+    and a median with 0.62–0.64, never across.
     The measures: QXTns contract_tn! on CuArray{ComplexF32}, 1 warm-up + 50 runs (the paper's protocol); its index and tensor_data phases from
     the step-by-step re-implementation; the release's contract_tn_rank_mock! run by us with mock=true; the release's own time column (median
     step × steps, which drops its outlier steps). Compilation: first runs, up to 125 s of it, rank plans unlike the labels. GPU work: OMEinsum's
@@ -241,7 +252,8 @@
 <section id="rp7">
   <div class="act-label">Reproduction · where the time goes</div>
   <h2>Where a run of the authors' library spends its time</h2>
-  <p class="small" style="margin: 0 0 0.3em">QXTns <code>contract_tn!</code> re-implemented step for step, synchronised after each phase; shares summed over each circuit's plans, on a V100.</p>
+  <p class="small" style="margin: 0 0 0.3em">QXTns <code>contract_tn!</code> re-implemented step for step, synchronised after each phase, on a V100.
+    Shares: summed over a circuit's plans. Ratios: median over a circuit's plans. Ranges: over the <span data-bind="R7:circuits"></span> circuits.</p>
   <div class="cols c-wide-left" style="gap: 28px">
     <div data-fig="phasebars" data-trace="R7"></div>
     <div>
@@ -264,9 +276,13 @@
     phase: finding the contraction indices, tensor_data (gathers each operand's hyperindex groups; no operand was ever expanded or re-reduced),
     the einsum with its synchronisation, and the rest (building the result, updating the bond map). Its total is 0.86–1.14 times the library
     call's (median 0.98). Bars are the sum of each phase over a circuit's plans divided by the sum of all four.
-    Text columns: the library call's median ms per step (0.5–0.7 on the pricing-call circuits, more on DJ and portfolio, whose large hyperindex
-    groups make the search longer) and CPU time over GPU time for the same call (medians over plans). Einsums alone: OMEinsum's EinCode per step
-    on prepared operands of the step's shapes.
+    Text columns: the library call's ms per step (0.5–0.7 on the pricing-call circuits, 1.3–4.1 on DJ and portfolio, whose large hyperindex
+    groups make the search longer) and CPU time over GPU time for the same call. Einsums alone: OMEinsum's EinCode per step
+    on prepared operands of the step's shapes, as a share of the library call (0.6–10%).
+    Definitions, the same as in src/notes/deviations.md (Phase 4b): a share is a phase's time summed over a circuit's plans over the sum of
+    all four phases; the host-side share (everything but the einsum) is 85–98%; a ratio (ms per step, CPU / GPU, einsums alone) is the median
+    over a circuit's plans of the per-plan ratio; every range is over the 17 circuits. Per plan (109 plans) the ranges are wider: indices
+    43–54%, tensor_data 29–47%, einsum 1–17%, host-side 83–99%, einsums alone 0.5–10%.
     Arithmetic: 2^36 complex multiply-adds at 8 real operations each, at 15.7 TFLOPS FP32. The heaviest labelled plan needs 2^41.2.
     Overhead of 0.5–4 ms per step over hundreds to thousands of steps is 0.1 s to tens of seconds, so for nearly every labelled plan the
     bookkeeping is larger than the arithmetic in this stack.
@@ -310,7 +326,7 @@
     The pricing-call copies are all below 1.
     Sigma: 1.4826 × median |difference| / √2 over the copies and the plans RQC_3_7_40 and _52 list twice (each difference holds two
     measurements' noise). The re-measurement adds noise of that size to every label and correlates it with the labels, 200 draws; on the 15
-    QASM circuits of the previous slides it gives a mean of 0.57 (the dashed line there).
+    QASM circuits it gives a mean of 0.57 (the dashed line two slides back) and a median of 0.62; over all 223 circuits the mean is also 0.57.
     The table: QXTns contract_tn! on the V100 times the three identical plans of pricing call 23 within about 1%; their labels differ by up to 40%.
   </aside>
 </section>

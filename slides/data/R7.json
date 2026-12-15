@@ -20,8 +20,11 @@
     "einsum": 0.0487,
     "rest": 0.0136
    },
-   "ms_per_step": 1.28,
-   "cpu_over_gpu": 0.84
+   "ms_per_step": 1.282,
+   "ms_per_step_txt": "1.3",
+   "cpu_over_gpu": 0.839,
+   "cpu_over_gpu_txt": "0.84",
+   "ome_over_run": 0.022
   },
   {
    "circuit": "dj_indep_qiskit_90",
@@ -34,8 +37,11 @@
     "einsum": 0.0231,
     "rest": 0.0064
    },
-   "ms_per_step": 2.78,
-   "cpu_over_gpu": 0.87
+   "ms_per_step": 2.778,
+   "ms_per_step_txt": "2.8",
+   "cpu_over_gpu": 0.87,
+   "cpu_over_gpu_txt": "0.87",
+   "ome_over_run": 0.0095
   },
   {
    "circuit": "dj_indep_qiskit_130",
@@ -48,8 +54,11 @@
     "einsum": 0.0157,
     "rest": 0.0048
    },
-   "ms_per_step": 4.15,
-   "cpu_over_gpu": 0.84
+   "ms_per_step": 4.147,
+   "ms_per_step_txt": "4.1",
+   "cpu_over_gpu": 0.844,
+   "cpu_over_gpu_txt": "0.84",
+   "ome_over_run": 0.0064
   },
   {
    "circuit": "dj_nativegates_ibm_qiskit_opt3_130",
@@ -62,8 +71,11 @@
     "einsum": 0.0186,
     "rest": 0.007
    },
-   "ms_per_step": 3.35,
-   "cpu_over_gpu": 0.84
+   "ms_per_step": 3.346,
+   "ms_per_step_txt": "3.3",
+   "cpu_over_gpu": 0.838,
+   "cpu_over_gpu_txt": "0.84",
+   "ome_over_run": 0.0073
   },
   {
    "circuit": "portfolioqaoa_nativegates_ibm_qiskit_opt3_10",
@@ -76,8 +88,11 @@
     "einsum": 0.0621,
     "rest": 0.0203
    },
-   "ms_per_step": 1.3,
-   "cpu_over_gpu": 0.82
+   "ms_per_step": 1.298,
+   "ms_per_step_txt": "1.3",
+   "cpu_over_gpu": 0.819,
+   "cpu_over_gpu_txt": "0.82",
+   "ome_over_run": 0.029
   },
   {
    "circuit": "portfolioqaoa_nativegates_ibm_qiskit_opt3_17",
@@ -90,8 +105,11 @@
     "einsum": 0.0375,
     "rest": 0.0137
    },
-   "ms_per_step": 2.91,
-   "cpu_over_gpu": 0.85
+   "ms_per_step": 2.908,
+   "ms_per_step_txt": "2.9",
+   "cpu_over_gpu": 0.846,
+   "cpu_over_gpu_txt": "0.85",
+   "ome_over_run": 0.0164
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_5",
@@ -104,8 +122,11 @@
     "einsum": 0.1435,
     "rest": 0.0393
    },
-   "ms_per_step": 0.52,
-   "cpu_over_gpu": 0.74
+   "ms_per_step": 0.519,
+   "ms_per_step_txt": "0.5",
+   "cpu_over_gpu": 0.743,
+   "cpu_over_gpu_txt": "0.74",
+   "ome_over_run": 0.0778
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_7",
@@ -118,8 +139,11 @@
     "einsum": 0.129,
     "rest": 0.0357
    },
-   "ms_per_step": 0.57,
-   "cpu_over_gpu": 0.8
+   "ms_per_step": 0.574,
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 0.797,
+   "cpu_over_gpu_txt": "0.80",
+   "ome_over_run": 0.0691
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_9",
@@ -132,8 +156,11 @@
     "einsum": 0.1253,
     "rest": 0.0383
    },
-   "ms_per_step": 0.59,
-   "cpu_over_gpu": 0.78
+   "ms_per_step": 0.586,
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 0.782,
+   "cpu_over_gpu_txt": "0.78",
+   "ome_over_run": 0.0697
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_11",
@@ -146,8 +173,11 @@
     "einsum": 0.1239,
     "rest": 0.0376
    },
-   "ms_per_step": 0.65,
-   "cpu_over_gpu": 0.76
+   "ms_per_step": 0.647,
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 0.761,
+   "cpu_over_gpu_txt": "0.76",
+   "ome_over_run": 0.065
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_13",
@@ -160,8 +190,11 @@
     "einsum": 0.129,
     "rest": 0.0403
    },
-   "ms_per_step": 0.65,
-   "cpu_over_gpu": 0.82
+   "ms_per_step": 0.655,
+   "ms_per_step_txt": "0.7",
+   "cpu_over_gpu": 0.816,
+   "cpu_over_gpu_txt": "0.82",
+   "ome_over_run": 0.0662
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_15",
@@ -174,8 +207,11 @@
     "einsum": 0.1305,
     "rest": 0.0376
    },
-   "ms_per_step": 0.62,
-   "cpu_over_gpu": 0.92
+   "ms_per_step": 0.617,
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 0.916,
+   "cpu_over_gpu_txt": "0.92",
+   "ome_over_run": 0.0691
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_17",
@@ -188,8 +224,11 @@
     "einsum": 0.1406,
     "rest": 0.0449
    },
-   "ms_per_step": 0.58,
-   "cpu_over_gpu": 1.02
+   "ms_per_step": 0.582,
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 1.023,
+   "cpu_over_gpu_txt": "1.02",
+   "ome_over_run": 0.0774
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_19",
@@ -202,8 +241,11 @@
     "einsum": 0.147,
     "rest": 0.0453
    },
-   "ms_per_step": 0.63,
-   "cpu_over_gpu": 0.81
+   "ms_per_step": 0.631,
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 0.812,
+   "cpu_over_gpu_txt": "0.81",
+   "ome_over_run": 0.069
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_21",
@@ -216,8 +258,11 @@
     "einsum": 0.1347,
     "rest": 0.0427
    },
-   "ms_per_step": 0.62,
-   "cpu_over_gpu": 0.93
+   "ms_per_step": 0.617,
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 0.928,
+   "cpu_over_gpu_txt": "0.93",
+   "ome_over_run": 0.0843
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_23",
@@ -230,8 +275,11 @@
     "einsum": 0.14,
     "rest": 0.0501
    },
-   "ms_per_step": 0.71,
-   "cpu_over_gpu": 7.58
+   "ms_per_step": 0.711,
+   "ms_per_step_txt": "0.7",
+   "cpu_over_gpu": 7.579,
+   "cpu_over_gpu_txt": "7.58",
+   "ome_over_run": 0.0956
   },
   {
    "circuit": "pricingcall_nativegates_ibm_qiskit_opt3_25",
@@ -245,7 +293,10 @@
     "rest": 0.0528
    },
    "ms_per_step": 0.62,
-   "cpu_over_gpu": 2.77
+   "ms_per_step_txt": "0.6",
+   "cpu_over_gpu": 2.766,
+   "cpu_over_gpu_txt": "2.77",
+   "ome_over_run": 0.0908
   }
  ],
  "circuits": 17,
@@ -257,12 +308,20 @@
   "rest": "0\u20135"
  },
  "host_txt": "85\u201398",
- "ome_txt": "0.5\u201310",
+ "share_plan_txt": {
+  "indices": "43\u201354",
+  "data": "29\u201347",
+  "einsum": "1\u201317",
+  "rest": "0\u20136"
+ },
+ "host_plan_txt": "83\u201399",
+ "ome_txt": "0.6\u201310",
+ "ome_plan_txt": "0.5\u201310",
  "cpu_le_n": 15,
  "cpu_le_txt": "0.74\u20131.02",
  "cpu_gt_txt": "2.8\u00d7 and 7.6\u00d7",
  "ms_pricing_txt": "0.5\u20130.7",
- "ms_other_txt": "1.3\u20134.2",
+ "ms_other_txt": "1.3\u20134.1",
  "run_s_txt": "0.1\u201314.6",
  "run_s_median_txt": "1.2",
  "split_plans": 1463,

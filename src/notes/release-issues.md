@@ -23,7 +23,7 @@ the largest effect on the published numbers come first.
   repeats or Float32 (search in deviations.md, Phase 4).
 - **Evidence.** Running the release's function with `mock=true` on our machine gives per-step times that follow the
   release's column step by step (on the 109 plans of the 17 QASM circuits, Spearman over the steps of a plan median
-  0.93, range 0.73–0.98; median step 286 µs against the file's 312 µs; `results/p4q_steps.csv`). The release's sums contain occasional single steps of 0.1–1.3 s
+  0.93, range 0.73–0.97; median step 286 µs against the file's 312 µs; `results/p4q_steps.csv`). The release's sums contain occasional single steps of 0.1–1.3 s
   (first-call compilation or garbage collection), e.g. `dj_indep_qiskit_40_pla_jdrasil` 2.24 s in total, of which
   one step is 1.34 s.
 - **Effect.** The labels (speedups in `Data/splits`) can't be regenerated from the release; the time column isn't a
@@ -48,13 +48,15 @@ the largest effect on the published numbers come first.
   flops (App. A.7).
 - **Evidence (our measurements, stated at the strength they support).** On the 17 QASM circuits (109 plans, a V100,
   `results/p4q_summary.csv`): the authors' library call (QXTns `contract_tn!`, ComplexF32, 1 warm-up + 50 runs) spends
-  83–98% of its time in host-side index and hyperindex bookkeeping; the einsums alone take 0.6–10%, and the same call
-  on CPU arrays is as fast or faster than on the GPU on 15 of the 17 circuits (0.72–1.02×). The library call, its bookkeeping phases and the release's mock function and
+  85–98% of its time in host-side index and hyperindex bookkeeping (everything but the einsum, summed over a
+  circuit's plans; range over the 17 circuits); the einsums alone take 0.6–10%, and the same call on CPU arrays is as
+  fast or faster than on the GPU on 15 of the 17 circuits (0.74–1.02×; both are medians over a circuit's plans,
+  `results/p4q_timing.csv`, definitions in Phase 4b). The library call, its bookkeeping phases and the release's mock function and
   column rank plans like the labels (mean within-circuit Spearman 0.28–0.46, 95% intervals above 0; other host-bound
-  variants 0.10–0.17, intervals including 0); every GPU-work measure (einsums alone, our CuPy runs, flops) doesn't
+  variants 0.09–0.17, intervals including 0); every GPU-work measure (einsums alone, our CuPy runs, flops) doesn't
   (means −0.18 to −0.14). Over all circuits, our CuPy timings of 1623 plans agree with the labels at a median
   within-circuit Spearman of 0.14 (hyperindex, 221 circuits) and 0.04 (dense), against 0.21 for the mock time column
-  on the same plans ([Phase 4 full run](deviations.md#phase-4-full-run), `results/p4full_summary.csv`). A re-measurement with the labels' own noise (entry 4) would reach about 0.57, so the host-overhead
+  on the same plans ([Phase 4 full run](deviations.md#phase-4-full-run), `results/p4full_summary.csv`). A re-measurement with the labels' own noise (entry 4) would reach a mean of about 0.57 on the same 15 circuits, so the host-overhead
   timings reproduce about half of the reproducible part. Over all 223 labelled circuits
   (`results/p4q_label_stats.csv`, `results/p4q_label_flops.csv`), the labels are unrelated to flops in dense or
   hyperindex form (median Spearman 0.04 and 0.11, positive meaning more flops go with larger speedups) and correlate
@@ -79,7 +81,7 @@ the largest effect on the published numbers come first.
   the same features and speedups that differ by up to 0.84 (phase 1).
 - **Effect.** From these copies, one measurement's log speedup has a noise level of about 0.1
   (`results/p4q_label_noise.csv`). A re-measurement with that noise would agree with the labels only to a
-  within-circuit Spearman of about 0.6 and pick the same best plan in about 40% of circuits
+  within-circuit Spearman of about 0.6 (median 0.64, mean 0.57 over the 223 circuits) and pick the same best plan in about 40% of circuits
   (`results/p4q_label_stats.csv`, rows `replicate`). That bounds what any timing, ours included, can reproduce. The
   ranker is trained on identical feature rows with different grades.
 - **Sections.** [Phase 3](deviations.md#phase-3-the-seven-generators), [Phase 3b](deviations.md#phase-3b-duplicate-candidates).

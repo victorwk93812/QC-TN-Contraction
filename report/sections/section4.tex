@@ -1,11 +1,113 @@
-\section{Summary}
+\section[Reproduction]{Reproduction: learning to rank contraction plans}
+\label{sec:repro}
 
-\begin{frame}{Summary}
+% Every number in this section is copied from the repository's results and notes; the comment after an item names
+% its file (paths from the repository root). The talk deck (slides/, traces R1--R8 in slides/traces/fig_repro.py)
+% binds the same numbers from the same files and asserts them in slides/traces/tests/test_figures.py.
+% Figures: exported from the deck by slides/export/report_figs.mjs, not redrawn.
+
+\begin{frame}{What we rebuilt}
+    \textbf{Target.} The learned ranker of Direction 2 \parencite{learnrank2026}: seven candidate contraction plans per circuit, 18 plan features, and an XGBoost ranker trained on measured GPU speedups over the MinFill plan.
     \begin{itemize}
-        \item \textbf{Paper.} Classical simulation cost of any bounded-arity circuit is $T^{O(1)}\exp[O(\tw(\GC))]$, via $\cc(G)=\tw(G^*)$ and near-optimal orders from tree decompositions. Sharp: depth 3 easy, depth 4 can be $\Omega(n)$. MBQC on $\ket{G}$ costs $\exp[O(\tw(G))]$.
-        \item \textbf{Direction 1.} Treewidth is not tight: rank-width and linear rank-width methods (FeynmanDD, ZX, sums-of-powers) beat it on structured circuits. Build the parameter hierarchy and a rewrite engine; revisit modular exponentiation.
-        \item \textbf{Direction 2.} Contraction ordering still has topology-specific slack (local refinement, learned rankers). Quantify the optimality gap with exact solvers; exploit circuit-derived decompositions.
-        \item \textbf{Direction 3.} Bridge exact contraction with BP corrections and Pauli-path truncation through an effective contraction complexity under noise.
-        \item \textbf{Benchmark idea.} Worth doing as a predictive two-axis study with a common deliverable and measured hardness parameters; the deliverable is a decision rule for compilers and simulator front-ends.
+        % src/notes/deviations.md, Phase 1 (Data) and Phase 2 (Plan files); slides/data/R1.json
+        \item \textbf{Package \texttt{qctn}} (Python), built from the authors' public release at commit \texttt{936630a}: 225 labelled circuits in 1475 split rows, 1663 plan files.
+        % src/notes/deviations.md, Phases 1--4
+        \item \textbf{Rebuilt:} the ranker on the published splits; the plans and their 18 features from the plan files; the seven generators (MinFill, FlowCutter, Girvan--Newman, Jdrasil, Tamaki, two MinFill heuristics); a CuPy executor that contracts every plan in dense and in hyperindex form.
+        % pyproject.toml; src/notes/deviations.md, Phase 1 "Library version matters"; slides/data/R1.json
+        \item \textbf{Reference.} The authors' Julia stack (Julia 1.9.1, QXTools 1.0, OMEinsum 0.6.13, CUDA.jl 3.13.1) runs next to our code to check numbers, never as our pipeline. xgboost 2.1.4 matches their XGBoost\_jll 2.1.5 to about $5\times10^{-8}$ in predictions; 3.4.1 trains different models.
+        % src/notes/deviations.md, "Phase 4 full run" (table "Skips and failures"); results/p4full_timing.csv
+        \item \textbf{Timings.} Tesla V100-SXM2 16\,GB, complex64, one warm-up and 50 measured runs per plan: 1623 of the 1661 parsed plans ran in hyperindex form, 1503 in dense form.
+    \end{itemize}
+    % src/notes/release-issues.md, header
+    Wording throughout: \enquote{the release does X; the paper states Y}. The release does not show why they differ, and the authors have not been contacted yet.
+\end{frame}
+
+\begin{frame}{What reproduces}
+    \small
+    \begin{block}{Table 6 (in-distribution test, $N=25$), with the recipe of the release's Notebook 5}
+        % results/t06_t07.csv (experiments/t06_t07.py), results/julia_t06_t07.csv; slides/data/R2.json
+        \begin{center}
+        \begin{tabular}{L{3.6cm} C{1.4cm} C{1.4cm} C{1.5cm} C{1.5cm}}
+            ours $=$ published row & Top-1 \% & Top-3 \% & Regret$_1$ & Regret$_3$ \\ \hline
+            \texttt{opt\_ndcg} & 60.00 & 96.00 & 0.0141 & 0.0004 \\
+            \texttt{opt\_pair} & 60.00 & 92.00 & 0.0211 & 0.0004
+        \end{tabular}
+        \end{center}
+        % src/notes/deviations.md, Phase 1 (first table); src/notes/release-issues.md entries 7, 8
+        \emph{Two models per row}: Top-1 and Regret$_1$ from 1 round, Top-3 and Regret$_3$ from 65 (\texttt{opt\_ndcg}; 16 and 14 for \texttt{opt\_pair}). \texttt{opt\_ndcg} uses eta 0.02 and subsample 0.8 (Table 4 lists 0.01 and 0.7); regret is on the label $\log(1+\mathrm{Sp})$, not on the speedup. The authors' Julia code gives the same numbers (differences below $5\times10^{-7}$). No single model at rounds 1--300 gives a whole row.
+    \end{block}
+    \begin{itemize}
+        % src/notes/deviations.md, Phase 2 "Features: matched"
+        \item \textbf{Features.} 1651 of 1657 plans agree with the release's feature table on all 18 features to $10^{-9}$ relative.
+        % src/notes/deviations.md, Phase 3 "All circuits" (table); results/p3_generators_all.csv
+        \item \textbf{Five of seven generators.} Leaving aside the release's hyperedge (netcon) plans and its unexplained MinFill copies, MinFill, Girvan--Newman and one MinFill heuristic reproduce every release plan step for step, FlowCutter and the other MinFill heuristic every plan but two.
+        % src/notes/deviations.md, Phase 4 "Element type and values in the authors' stack"; results/p4_leaves.csv
+        \item \textbf{The executor.} On the 17 circuits with a QASM file every leaf tensor equals QXTools'. The amplitude equals that of QXTns \texttt{contract\_tn!} to $10^{-16}$ in double precision (one circuit) and to $10^{-6}$ on the GPU in single precision (21 plans).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{What does not reproduce}
+    \small
+    \begin{itemize}
+        % src/notes/release-issues.md entry 1; src/notes/deviations.md, Phase 4 "The release has no GPU timing code"
+        \item \textbf{The labels.} The release has no GPU timing code. The plan files' time column comes from a mock run: index bookkeeping, no tensor data. The speedups cannot be regenerated from the release.
+        % src/notes/deviations.md, Phase 1 "Not reproduced"; results/t06_t07_composition.csv
+        \item \textbf{Table 7} (held-out QFT family, $N=62$). No code. Trained on the training split alone, no round count gives \texttt{opt\_ndcg}'s values; trained on training $+$ ID test, some round counts match each pair of values. This suggests the two-model composition of Table 6; it is not established.
+        % src/notes/deviations.md, Phase 1 "Not reproduced"; results/t06_t07.csv; slides/data/R4.json
+        \item \textbf{Win rate and baselines.} No code. With our reading of the win rate, \texttt{opt\_ndcg} gives 80--84 on the ID test against the paper's 92. The random baseline's exact expectation is 16.13 / 46.40 (Top-1 / Top-3) against 22.95 / 58.44, and MinFill $+$ random Top-3 is 44.93 against 28. MinFill's own Top-1 (12) and Regret$_1$ (0.0735) match.
+        % src/notes/deviations.md, Phase 3 "All circuits" (Tamaki 44 of 223, Jdrasil 0 of 230), Phase 2 (scaler); release-issues.md entries 6, 12, 15
+        \item \textbf{Two generators, the scaler, the second GPU.} Tamaki's and Jdrasil's plans (44 of 223 and 0 of 230 identical: randomised, seed and version unknown); the fixed 773-row scaler behind the standardised split features; the cross-GPU tables.
+    \end{itemize}
+    \begin{block}{One model per objective, rounds from grouped 5-fold CV on the training split}
+        % src/notes/deviations.md, Phase 1 (second table), Phase 2b ("jdrasil_fix"); slides/data/R3.json
+        ID Top-1 is 56--60\% (\texttt{opt\_ndcg}) and 44--60\% (\texttt{opt\_pair}) against 12\% for MinFill first. On the held-out family \texttt{opt\_ndcg}'s Top-3 is 47--55\%, close to the 52.2\% of a random order. With $N=25$ one circuit is 4 points, and the chosen round count ranged over 7--158: ranges, not point estimates. 213 Jdrasil rows of the splits carry MinFill's features; with their own, \texttt{opt\_ndcg} ID Top-1 is 44--52\%.
+    \end{block}
+\end{frame}
+
+\begin{frame}{What the labels measure: host-side overhead, not GPU work}
+    % Figure: slides/deck/js/figs/repro.js (forest) drawn from slides/data/R6.json, i.e. results/p4q_summary.csv
+    \begin{center}
+        \includegraphics[width=0.72\textwidth]{figures/repro_labels_forest.png}
+    \end{center}
+    \vspace{-0.6em}
+    % results/p4q_summary.csv; src/notes/deviations.md, Phase 4b "Against the labels"
+    {\scriptsize The 15 labelled circuits with a QASM file (109 plans), timed on a V100. Per circuit: Spearman correlation of each measure ($-$time or $-$flops) with the release's speedups. Dot: mean over circuits; bar: 95\% interval from resampling circuits. Dashed line: a re-measurement of the labels with their own noise (mean over the same circuits).\par}
+\end{frame}
+
+\begin{frame}{What the labels measure: at the strength the data support}
+    \small
+    \begin{block}{Supported, moderately}
+        On these circuits the labels follow host-side overhead of the authors' Julia stack, not GPU arithmetic.
+        \begin{itemize}
+            % results/p4q_summary.csv; src/notes/release-issues.md entry 3; slides/data/R6.json (host_pos_txt, gpu_txt)
+            \item Five host-side measures (the library call QXTns \texttt{contract\_tn!} with the paper's protocol, two of its phases, the release's mock function run by us, the release's time column) have mean Spearman 0.28--0.46 with the labels, 95\% intervals above 0. Every GPU-work measure (einsums alone, our CuPy executor, flops) is negative: $-0.18$ to $-0.14$.
+            % results/p4q_timing.csv; src/notes/deviations.md, Phase 4b "Where the time goes"; slides/data/R7.json (host_txt, ome_txt, cpu_le_txt)
+            \item The library call spends 85--98\% of a run in index and hyperindex bookkeeping (summed over a circuit's plans); the einsums alone take 0.6--10\%, and on CPU arrays the call takes 0.74--1.02$\times$ the GPU time on 15 of 17 circuits (medians over a circuit's plans).
+            % results/p4q_label_stats.csv, results/p4full_summary.csv; src/notes/deviations.md, "Phase 4 full run"; slides/data/R6.json (full)
+            \item Over all 223 labelled circuits the labels are unrelated to flops (median Spearman 0.04 dense, 0.11 hyperindex). Our CuPy timings agree with them at a median of 0.14 (hyperindex, 221 circuits) and 0.04 (dense); the release's mock time column at 0.21.
+            % results/p4q_summary.csv (rows qxtns_mean, label_replicate_sigma_0.097)
+            \item The library call's mean of 0.28 is about half of what a re-measurement of the labels would reach on the same circuits (0.57, next frame).
+        \end{itemize}
+    \end{block}
+    \begin{block}{Not established}
+        % src/notes/release-issues.md entry 3 "Not established"; src/notes/deviations.md, Phase 4b "Not done" (our host: Intel Xeon E5-2698 v4, V100)
+        That the labels are exactly these times. We could not time on the authors' host (AMD EPYC 7282) or GPU (RTX A6000), and their session order and timing code are not in the release; the differences between the host-side measures are within the uncertainty. Compilation is not the explanation: first runs rank plans unlike the labels.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Identical plans, different labels: how close any timing can get}
+    % Figure: slides/deck/js/figs/repro.js (copies) drawn from slides/data/R8.json, i.e. results/p4q_label_noise.csv, p4full_timing.csv
+    \begin{center}
+        \includegraphics[width=0.74\textwidth]{figures/repro_identical_plans.png}
+    \end{center}
+    \vspace{-0.8em}
+    \small
+    \begin{itemize}
+        % results/p3b_flags.csv, results/p4q_label_noise.csv, results/p4full_timing.csv; src/notes/release-issues.md entry 4; slides/data/R8.json
+        \item 17 labelled plans in 10 circuits are step for step their circuit's MinFill plan (12 look like solver time-outs, 5 are unexplained). Their labels, which would be 1 for an identical plan, are 0.45--1.19; our timings of the same plans are 0.96--1.01.
+        % results/p4q_label_noise.csv, results/p4q_label_stats.csv (row "replicate (all copies, sigma 0.097)")
+        \item One measurement's log speedup varies by $\sigma\approx0.097$. A re-measurement with that noise would agree with the labels to a within-circuit Spearman of 0.64 (median over the 223 circuits; mean 0.57) and pick the same best plan in 40\% of them. No timing can be expected to do better.
+        % src/notes/release-issues.md entry 3 "Effect", entry 4 "Effect"
+        \item \textbf{Effect.} The rankers learn which plans have cheaper bookkeeping in this stack, from labels with about 10\% noise per plan. Another library, or larger circuits where arithmetic dominates, could order the same plans differently. Where the noise comes from is not established.
     \end{itemize}
 \end{frame}

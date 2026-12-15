@@ -86,9 +86,9 @@ Ranking stability A6000 vs V100 over 225 groups (Tables 8–9, p.16): mean Kenda
 
 ## Proposal claims, checked
 - "MinFill-first baselines find the fastest plan in only 12%": Table 6, mf_ndcg / mf_rand Top-1 = 12.00 (OOD 8.06, Table 7). Our exact MinFill Top-1 on the split matches.
-- "The ranker finds the fastest plan 5× more often" (slide 49, 60 vs 12): the 60 is the Top-1 of a 1-round model, and the row's Top-3 comes from a second model (above); one model per objective gives 56–60 (deck slide 53).
+- "The ranker finds the fastest plan 5× more often" (deck slide 49, proposal 47; 60 vs 12): the 60 is the Top-1 of a 1-round model, and the row's Top-3 comes from a second model (above); one model per objective gives 56–60 (deck slide 53).
 - "Random top pick beats MinFill in about 70%": random win rate 70.16 (Table 6; ties count half), 70.97 OOD (Table 7).
-- "Same-width plans with different runtimes" (slide 19): no table or figure in the paper; only qualitative statements (abstract; Sec 3.2 p.4; Sec 4 p.5; App. A.1 p.22 "Why width alone is not sufficient"; App. A.7 p.25 "runtime is not a monotone function of FLOPs").
+- "Same-width plans with different runtimes" (proposal slide 19, deck 21): no table or figure in the paper; only qualitative statements (abstract; Sec 3.2 p.4; Sec 4 p.5; App. A.1 p.22 "Why width alone is not sufficient"; App. A.7 p.25 "runtime is not a monotone function of FLOPs").
 - Winner distribution across the seven generators: NOT IN PAPER.
 
 ## Limitations stated by the authors

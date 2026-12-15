@@ -42,8 +42,10 @@ Edit slides in `deck/slides/<act>.html`, never `deck/index.html` (generated).
 ## Check before rehearsal
 
 ```sh
-node export/shots.mjs [from to] [--last]      # PNG per fragment state → export/out/shots/ (PORT=<n> if not 8001)
+node export/shots.mjs [from to] [--last]      # PNG per fragment state → export/out/shots/ (PORT=<n> if not 8001;
+                                              #   through container/run.sh: SINGULARITYENV_PORT=<n> APPTAINERENV_PORT=<n>)
 node export/check_steppers.mjs                # forward / backward / re-entry consistency
+node export/report_figs.mjs                   # deck figures used by the report → ../report/figures/*.png
 .venv/bin/python export/lint_numbers.py       # digits typed into slides instead of bound
 grep -rn "VERIFY:" deck/slides/               # claims still to check
 ```
@@ -57,9 +59,9 @@ grep -rn "VERIFY:" deck/slides/               # claims still to check
 | `data/` | generated traces |
 | `deck/` | `shell.html`, `slides/*.html`, `js/` (stepper, figure renderers, `deck.js` bootstrap and `data-bind`), `css/`, `vendor/` (offline reveal.js, KaTeX, fonts) |
 | `notes/paper-facts.md` | every number quoted from arXiv 2608.05819, with table and page |
-| `deck/slides/repro.html`, `traces/fig_repro.py` | reproduction section (deck slides 51–55): traces R1–R4 built from `../results/*.csv` and `../pyproject.toml`; findings in `../src/notes/deviations.md` |
+| `deck/slides/repro.html`, `traces/fig_repro.py` | reproduction section (deck slides 51–59): traces R1–R8 built from `../results/*.csv` and `../pyproject.toml`; findings in `../src/notes/deviations.md` and `../src/notes/release-issues.md` |
 | `prototypes/` | the chat prototypes (visual reference only) |
-| `export/` | build, screenshots, checks, PDF |
+| `export/` | build, screenshots, checks, PDF, figures for the report (`report_figs.mjs`) |
 
 ## Conventions
 
@@ -112,6 +114,6 @@ Postponed by decision on 2026-11-04; nothing here blocks the talk.
 
 - **Clips that play inside the PDF.** The DeckTape PDF shows each Manim clip as its poster frame. A second
   PDF with embedded movie annotations would let Okular play M1–M5 in place.
-- **Retitle slide 49** (`deck/slides/act4.html`). "Results: the ranker finds the fastest plan 5× more often
+- **Retitle deck slide 49** (`s47` in `deck/slides/act4.html`). "Results: the ranker finds the fastest plan 5× more often
   than MinFill" can be misread as "5× faster". The 5× is the Top-1 rate ratio, 60 % vs 12 % (paper Table 6),
   and it is the only number on the slides computed by hand instead of bound to a data file.

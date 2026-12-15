@@ -225,6 +225,8 @@
 .rp-ci.rp-compile { stroke: var(--muted-2); } .rp-dot.rp-compile { fill: var(--muted-2); }
 .rp-g-host { fill: var(--accent-ink); } .rp-g-gpu { fill: var(--side-b-ink); } .rp-g-compile { fill: var(--ink-2); }
 .rp-ceiling { stroke: var(--ink-2); stroke-width: 2.4; stroke-dasharray: 7 5; }
+/* rp6: says which statistic and circuit set each of the two ceiling figures is (dashed line in the chart, last table row) */
+.rp-ceiling-note { font-size: 0.5em; line-height: 1.35; color: var(--ink-2); margin-top: 0.5em; padding-left: 0.7em; border-left: 3px dashed var(--ink-2); text-align: left; }
 .rp-ph { stroke: var(--bg); stroke-width: 1; }
 .rp-ph-indices { fill: var(--accent); } .rp-ph-data { fill: var(--accent); fill-opacity: 0.45; }
 .rp-ph-einsum { fill: var(--side-b); } .rp-ph-rest { fill: var(--muted); }

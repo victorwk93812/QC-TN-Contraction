@@ -2,6 +2,7 @@
 // For every slide with step fragments: walk forward through all fragments, then backward, then leave
 // and re-enter from the next slide; at each state the "step" readout (when present) must equal the
 // number of visible step fragments, and the final readouts must match the trace's totals.
+// Slides are reported by their deck number (the "h.v" number shown on the slide).
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
@@ -22,6 +23,8 @@ const n = await page.evaluate(() => Reveal.getSlides().length);
 for (let h = 0; h < n; h++) {
   const steps = await page.evaluate((h) => Reveal.getSlides()[h].querySelectorAll(".step-fragment").length, h);
   if (!steps) continue;
+  const at = await page.evaluate((h) => Reveal.getIndices(Reveal.getSlides()[h]), h);
+  const label = `${at.h + 1}${at.v ? `.${at.v + 1}` : ""}`;
   const nf = await page.evaluate((h) => Reveal.getSlides()[h].querySelectorAll(".fragment").length, h);
   await page.evaluate((h) => { const i = Reveal.getIndices(Reveal.getSlides()[h]); Reveal.slide(i.h, i.v, -1); }, h);
   const seq = [];
@@ -32,10 +35,10 @@ for (let h = 0; h < n; h++) {
   seq.push(await state());
   for (const st of seq) {
     checked++;
-    if (st.step !== null && String(st.k) !== st.step) { fails++; console.log(`slide ${h + 1}: ${st.k} visible steps but readout says ${st.step}`); }
+    if (st.step !== null && String(st.k) !== st.step) { fails++; console.log(`slide ${label}: ${st.k} visible steps but readout says ${st.step}`); }
   }
   const last = seq[seq.length - 1];
-  console.log(`slide ${h + 1}: ${steps} steps, re-entry shows k=${last.k}, step readout ${last.step}, width ${last.width}`);
+  console.log(`slide ${label}: ${steps} steps, re-entry shows k=${last.k}, step readout ${last.step}, width ${last.width}`);
 }
 console.log(fails ? `${fails} FAILURES in ${checked} states` : `all ${checked} states consistent`);
 await browser.close();

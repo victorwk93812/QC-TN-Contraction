@@ -18,9 +18,22 @@ cd slides
 python3 tools/serve.py 8001 &                  # bare metal; the container shares the host network
 ../container/run.sh npm run pdf                # export/out/deck.pdf via DeckTape
 ../container/run.sh node export/check_steppers.mjs
+../container/run.sh node export/report_figs.mjs   # deck figures → report/figures/*.png (deck served, as above)
 
 cd ../report && ../container/run.sh latexmk    # report/output/
 ```
+
+**Another port.** `run.sh` starts the container with `--cleanenv`, so a variable set on the host, such as
+`PORT=8123`, does not reach the Node scripts and they fall back to 8001. Pass it with Singularity's own prefix
+(both spellings, so it works under Singularity and Apptainer):
+
+```sh
+python3 tools/serve.py 8123 &                  # bare metal, from slides/
+SINGULARITYENV_PORT=8123 APPTAINERENV_PORT=8123 ../container/run.sh node export/shots.mjs 51 59
+SINGULARITYENV_PORT=8123 APPTAINERENV_PORT=8123 ../container/run.sh node export/check_steppers.mjs
+```
+
+`npm run pdf` has port 8001 in its command line (`slides/package.json`), so it needs the server on 8001.
 
 `run.sh` mounts the repo at its host path and keeps the working directory, so every
 output lands in the normal tree and the bare-metal workflow picks it up unchanged.
@@ -38,3 +51,14 @@ The CI image is published and `sh container/pull.sh` pulls it on DGX106 without 
 reuse the main checkout's image with `QCTN_SIF=<main checkout>/container/qctn-toolchain.sif`.
 `shots.mjs` and `check_steppers.mjs` read the server port from `PORT` (default 8001), which helps on a
 shared node where 8001 may be taken. Manim clips, the PDF export and the report build were not re-run for this note.
+
+## Status (2026-12-15)
+
+Re-run on the login node in a worktree, with the main checkout's image (`QCTN_SIF`) and the deck served on port
+8137 because 8001 was taken: `export/vendor.sh` (reveal.js 5.2.1, KaTeX 0.18.10), `export/shots.mjs`,
+`export/check_steppers.mjs`, the new `export/report_figs.mjs`, and the report build (`latexmk`, pdfLaTeX + biber,
+30 pages). The port reached the scripts only as `SINGULARITYENV_PORT` / `APPTAINERENV_PORT` (see "Another port").
+`shots.mjs` now names its files by the deck's slide number (a Manim clip under a slide no longer shifts the
+numbers after it) and reports a slide only when its content is taller or wider than the slide.
+Not re-run: Manim clips (`deck/media/` is absent in a fresh worktree, so the five clip slides show an empty
+player and the browser logs a 404) and the DeckTape PDF export.

@@ -255,7 +255,12 @@ GROUPS = {"host": "Host-side overhead of the authors' stack", "compile": "Compil
 def R6():
     """What the labels track: within-circuit Spearman of each measure (−time, −flops) with the label speedups on
     the 15 labelled QASM circuits, mean with a 95% interval from resampling circuits (p4q_summary.csv); the full
-    run's medians over all labelled circuits (p4full_summary.csv); the noise ceiling (p4q_label_stats.csv)."""
+    run's medians over all labelled circuits (p4full_summary.csv); the noise ceiling.
+
+    The ceiling is one simulation (a re-measurement of the labels with their own noise) summarised twice:
+    `ceiling` on the 15 QASM circuits of the chart (p4q_summary.csv, row label_replicate_sigma_*), where the chart
+    shows means, and `ceiling_all` on all 223 labelled circuits (p4q_label_stats.csv, row "replicate (all copies …)"),
+    where the table shows medians. The slide names the statistic and the circuit set next to each."""
     summ = {r["measure"]: r for r in _rows("p4q_summary.csv")}
     rows = []
     for group, key, label in FOREST:
@@ -287,8 +292,11 @@ def R6():
                                             "source": "results/p4q_summary.csv, p4full_summary.csv, p4q_label_stats.csv; src/notes/deviations.md Phase 4b"}, {
         "rows": rows, "by_key": by, "groups": GROUPS, "circuits": n_qasm,
         "plans": len(_rows("p4q_timing.csv")),
-        "ceiling": {"mean": round(float(rep["spearman_mean"]), 2), "median": round(float(rep["spearman_median"]), 2),
-                    "mean_txt": _f2(rep["spearman_mean"])},
+        "ceiling": {"circuits": int(float(rep["circuits"])),
+                    "mean": round(float(rep["spearman_mean"]), 2), "median": round(float(rep["spearman_median"]), 2),
+                    "mean_txt": _f2(rep["spearman_mean"]), "median_txt": _f2(rep["spearman_median"])},
+        "ceiling_all": {"circuits": int(float(rep_all["circuits"])),
+                        "mean_txt": _f2(rep_all["spearman_mean"]), "median_txt": _f2(rep_all["spearman_median"])},
         "host_pos_txt": _span(min(r["mean"] for r in host_pos), max(r["mean"] for r in host_pos)),
         "host_pos_n": len(host_pos),
         "host_rest_txt": _span(min(r["mean"] for r in host_rest), max(r["mean"] for r in host_rest)),
@@ -302,9 +310,17 @@ PHASES = ["decomp_indices_s", "decomp_data_s", "decomp_einsum_s", "decomp_rest_s
 
 
 def R7():
-    """Where a run of QXTns contract_tn! spends its time (p4q_timing.csv): per circuit, the four phases of the
-    step-by-step re-implementation (`decomp`, synchronised after each phase) as shares of their sum over the
-    circuit's plans; the einsums alone and the same call on CPU arrays against the GPU run."""
+    """Where a run of QXTns contract_tn! spends its time (p4q_timing.csv). Every range on the slide is over the 17
+    circuits, and src/notes/deviations.md (Phase 4b) states the same numbers with the same definitions:
+
+    - phase shares (`share_txt`, the bars): each phase of the step-by-step re-implementation (`decomp`, synchronised
+      after each phase), summed over the circuit's plans and divided by the sum of all four phases;
+      `host_txt` is 1 − the einsum share;
+    - ratios (`ms_per_step`, `cpu_over_gpu`, `ome_over_run`): the median over the circuit's plans of the per-plan
+      ratio (library-call ms per step; CPU-array time / GPU time of the same plan; einsums alone / library call).
+
+    The `*_plan_txt` fields are the same quantities per plan (109 plans); they are wider and are quoted in the
+    notes only. Texts are formatted from unrounded values (rounding 4.147 to 4.15 and then to one decimal gave 4.2)."""
     t = _rows("p4q_timing.csv")
     circuits = sorted({r["circuit"] for r in t}, key=_family_order)
     rows = []
@@ -312,21 +328,34 @@ def R7():
         rr = [r for r in t if r["circuit"] == c]
         tot = {p: sum(float(r[p]) for r in rr) for p in PHASES}
         s = sum(tot.values())
+        ms = statistics.median(1e3 * float(r["qxtns_mean"]) / int(r["steps"]) for r in rr)
+        cpu = statistics.median(float(r["cpu_qxtns_mean"]) / float(r["qxtns_mean"]) for r in rr)
+        ome = statistics.median(float(r["ome_mean"]) / float(r["qxtns_mean"]) for r in rr)
         rows.append({"circuit": c, "short": _short(c), "plans": len(rr),
                      "steps": int(statistics.median(int(r["steps"]) for r in rr)),
-                     "shares": {p.split("_")[1]: round(tot[p] / s, 4) for p in PHASES},
-                     "ms_per_step": round(statistics.median(1e3 * float(r["qxtns_mean"]) / int(r["steps"]) for r in rr), 2),
-                     "cpu_over_gpu": round(statistics.median(float(r["cpu_qxtns_mean"]) / float(r["qxtns_mean"]) for r in rr), 2)})
+                     "shares": {p.split("_")[1]: tot[p] / s for p in PHASES},
+                     "ms_per_step": ms, "ms_per_step_txt": f"{ms:.1f}",
+                     "cpu_over_gpu": cpu, "cpu_over_gpu_txt": f"{cpu:.2f}",
+                     "ome_over_run": ome})
     pct = lambda v: f"{100 * v:.0f}"
-    share_txt = {k: _span(min(r["shares"][k] for r in rows), max(r["shares"][k] for r in rows), pct)
-                 for k in ("indices", "data", "einsum", "rest")}
+    keys = ("indices", "data", "einsum", "rest")
+    share_txt = {k: _span(min(r["shares"][k] for r in rows), max(r["shares"][k] for r in rows), pct) for k in keys}
     host = [1 - r["shares"]["einsum"] for r in rows]
-    ome = [float(r["ome_mean"]) / float(r["qxtns_mean"]) for r in t]
+    # the same quantities per plan (wider; for the notes)
+    plan_sh = [{p.split("_")[1]: float(r[p]) / sum(float(r[q]) for q in PHASES) for p in PHASES} for r in t]
+    share_plan_txt = {k: _span(min(p[k] for p in plan_sh), max(p[k] for p in plan_sh), pct) for k in keys}
+    host_plan = [1 - p["einsum"] for p in plan_sh]
+    ome_plan = [float(r["ome_mean"]) / float(r["qxtns_mean"]) for r in t]
+    ome = [r["ome_over_run"] for r in rows]
     cpu = sorted(r["cpu_over_gpu"] for r in rows)
     cpu_le = [v for v in cpu if v <= 1.05]
     cpu_gt = [v for v in cpu if v > 1.05]
     ms = lambda fam: [r["ms_per_step"] for r in rows if r["circuit"].startswith(fam)]
     run_s = [float(r["qxtns_mean"]) for r in t]
+    for r in rows:      # stored rounded; every text above and below comes from the unrounded value
+        r["shares"] = {k: round(v, 4) for k, v in r["shares"].items()}
+        r.update(ms_per_step=round(r["ms_per_step"], 3), cpu_over_gpu=round(r["cpu_over_gpu"], 3),
+                 ome_over_run=round(r["ome_over_run"], 4))
     hf = [r for r in _rows("p4q_hyperflops.csv")]
     split_names = {r["name"] for r in _rows("p2_split_sources.csv") if r["objective"] == "ndcg"}
     split_flops = [float(r["log2_flops_hyper"]) for r in hf if r["plan"] in split_names]
@@ -335,7 +364,9 @@ def R7():
                                             "source": "results/p4q_timing.csv, p4q_hyperflops.csv, p2_split_sources.csv; src/notes/deviations.md Phase 4b"}, {
         "rows": rows, "circuits": len(rows), "plans": len(t),
         "share_txt": share_txt, "host_txt": _span(min(host), max(host), pct),
+        "share_plan_txt": share_plan_txt, "host_plan_txt": _span(min(host_plan), max(host_plan), pct),
         "ome_txt": f"{100 * min(ome):.1f}–{100 * max(ome):.0f}",
+        "ome_plan_txt": f"{100 * min(ome_plan):.1f}–{100 * max(ome_plan):.0f}",
         "cpu_le_n": len(cpu_le), "cpu_le_txt": _span(min(cpu_le), max(cpu_le)),
         "cpu_gt_txt": " and ".join(f"{v:.1f}×" for v in cpu_gt),
         "ms_pricing_txt": _span(min(ms("pricingcall")), max(ms("pricingcall")), lambda v: f"{v:.1f}"),
