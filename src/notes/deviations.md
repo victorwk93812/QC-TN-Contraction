@@ -837,6 +837,12 @@ circuits are for one random draw per circuit; a rerun would give somewhat differ
 the run (`p4full_timing.csv`, the sizes of what was timed) differ in hyperindex sizes on RQC. The 17 QASM
 circuits checked in phase 4 and the other families have no random gates.
 
+**Later (benchmark extension).** Since builder version 2, `rqc` takes a seed with a fixed default (42), so two builds
+are identical; see [`ext-benchmark.md`](ext-benchmark.md). The numbers in this section are from the unseeded builds.
+That later run also timed plans identical to 171 of the plans this run had on DGX108: here they took 22% longer at
+the median, against 2 to 4% on DGX107, DGX109 and DGX110. Each circuit ran on one GPU, so within-circuit comparisons
+aren't affected; absolute times across circuits from different nodes are not uniform.
+
 **Not done.** Skipped and out-of-memory plans were not split or sliced to fit, and the executor doesn't avoid
 `tensordot`'s copies. The RQC draws were not seeded. No cross-GPU tables. The labels' within-circuit order is
 reproduced weakly (Spearman median 0.14 in the primary mode) and the mock times correlate more; this run doesn't
