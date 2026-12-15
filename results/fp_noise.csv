@@ -1,0 +1,47 @@
+mode,item,value,n,note
+hyper,"repeat cv, median",0.0140897,1438,sd / mean of the 50 runs of a plan
+hyper,"repeat cv, 95th percentile",0.0590686,1438,
+hyper,"standard error of the mean / mean, median",0.00199259,1438,cv / sqrt(50)
+hyper,"even vs odd repeats, median |ratio - 1|",0.00185163,1438,two interleaved halves of one session
+hyper,"even vs odd repeats, 95th percentile",0.00891208,1438,
+hyper,"last 25 / first 25 repeats, median",0.997993,1438,drift within a plan's runs
+hyper,"last 25 / first 25, 95th percentile of |ratio - 1|",0.0582222,1438,
+hyper,"identical plan / MinFill plan, median",0.999505,14,release plans that equal MinFill
+hyper,"identical plan / MinFill plan, max |ratio - 1|",0.0353162,14,
+hyper,"identical plan / MinFill plan, sd of log ratio",0.0134483,14,
+hyper,"full run / small run, median",1.0235,105,16 circuits
+hyper,run-to-run sd of a plan's log time within a circuit,0.0168797,105,after removing the circuit's mean ratio; both runs' noise
+hyper,apparent best-of-7 saving if all plans were equal,0.0161371,105,E[max of 7 normals] x one run's sd
+hyper,"oracle saving, selected on the full run, scored on the small run: where selected (mean)",0.0214071,16,
+hyper,"oracle saving, selected on the full run, scored on the small run: where scored (mean)",0.00989859,16,
+hyper,"oracle saving, selected on the full run, scored on the small run: where scored (median)",0.00373551,16,
+hyper,"oracle saving, selected on the small run, scored on the full run: where selected (mean)",0.0151046,16,
+hyper,"oracle saving, selected on the small run, scored on the full run: where scored (mean)",0.0179912,16,
+hyper,"oracle saving, selected on the small run, scored on the full run: where scored (median)",0.0107043,16,
+hyper,"oracle saving, selected on even repeats: where selected (mean)",0.154165,224,
+hyper,"oracle saving, selected on even repeats: on odd repeats (mean)",0.153272,224,
+hyper,"oracle saving, selected on even repeats: where selected (median)",0.0557782,224,
+hyper,"oracle saving, selected on even repeats: on odd repeats (median)",0.0487844,224,
+dense,"repeat cv, median",0.0140046,1304,sd / mean of the 50 runs of a plan
+dense,"repeat cv, 95th percentile",0.0517592,1304,
+dense,"standard error of the mean / mean, median",0.00198054,1304,cv / sqrt(50)
+dense,"even vs odd repeats, median |ratio - 1|",0.00182968,1304,two interleaved halves of one session
+dense,"even vs odd repeats, 95th percentile",0.00839321,1304,
+dense,"last 25 / first 25 repeats, median",0.999214,1304,drift within a plan's runs
+dense,"last 25 / first 25, 95th percentile of |ratio - 1|",0.0431961,1304,
+dense,"identical plan / MinFill plan, median",1.00367,13,release plans that equal MinFill
+dense,"identical plan / MinFill plan, max |ratio - 1|",0.0393649,13,
+dense,"identical plan / MinFill plan, sd of log ratio",0.0125241,13,
+dense,"full run / small run, median",1.04075,104,16 circuits
+dense,run-to-run sd of a plan's log time within a circuit,0.0152715,104,after removing the circuit's mean ratio; both runs' noise
+dense,apparent best-of-7 saving if all plans were equal,0.0145997,104,E[max of 7 normals] x one run's sd
+dense,"oracle saving, selected on the full run, scored on the small run: where selected (mean)",0.0126804,16,
+dense,"oracle saving, selected on the full run, scored on the small run: where scored (mean)",0.0102325,16,
+dense,"oracle saving, selected on the full run, scored on the small run: where scored (median)",0,16,
+dense,"oracle saving, selected on the small run, scored on the full run: where selected (mean)",0.0139711,16,
+dense,"oracle saving, selected on the small run, scored on the full run: where scored (mean)",0.0108141,16,
+dense,"oracle saving, selected on the small run, scored on the full run: where scored (median)",0,16,
+dense,"oracle saving, selected on even repeats: where selected (mean)",0.229276,203,
+dense,"oracle saving, selected on even repeats: on odd repeats (mean)",0.229181,203,
+dense,"oracle saving, selected on even repeats: where selected (median)",0.0508606,203,
+dense,"oracle saving, selected on even repeats: on odd repeats (median)",0.0486637,203,

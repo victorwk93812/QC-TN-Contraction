@@ -1,0 +1,7 @@
+mode,model,a_s,b_s_per_op,c_s_per_flop,plans,rel_err_median,rel_err_p90
+hyper,"recorded pred_run_s (fit on the small run, 17 circuits)",0,0.000127034,1.35008e-12,1438,0.111519,0.265049
+hyper,"pred_cv_s (refit, circuits held out)",,,,1438,0.0850906,0.212935
+hyper,fit on all candidate plans (in-sample),8.09783e-05,0.000139823,8.25431e-13,1438,0.0850793,0.209548
+dense,"recorded pred_run_s (fit on the small run, 17 circuits)",0,6.04217e-05,1.23776e-12,1304,0.23465,0.404011
+dense,"pred_cv_s (refit, circuits held out)",,,,1304,0.122815,0.311772
+dense,fit on all candidate plans (in-sample),0,7.35535e-05,6.80122e-13,1304,0.122567,0.313825
