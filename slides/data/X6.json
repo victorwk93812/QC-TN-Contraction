@@ -1,0 +1,137 @@
+{
+ "schema": 1,
+ "id": "X6",
+ "kind": "table",
+ "meta": {
+  "title": "Ranking plans: the cost model against flops; limits",
+  "source": "results/cm_ranking_summary.csv, cm_split_half.csv, cm_accuracy.csv, cm_terms.csv, cm_cal_v100_a.json; src/notes/ext-cost-model.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "ranking": {
+  "v100_full": {
+   "dense": {
+    "name": "dense",
+    "model": {
+     "spearman": 0.9549937104572924,
+     "spearman_txt": "0.95",
+     "best_txt": "74",
+     "regret_txt": "0.7",
+     "regret_s_txt": "0.13",
+     "circuits": 221,
+     "spread_txt": "34"
+    },
+    "flops": {
+     "spearman": 0.4439280032528609,
+     "spearman_txt": "0.44",
+     "best_txt": "25",
+     "regret_txt": "10.2",
+     "regret_s_txt": "2.46",
+     "circuits": 221,
+     "spread_txt": "34"
+    }
+   },
+   "hyper": {
+    "name": "hyperindex",
+    "model": {
+     "spearman": 0.8214285714285715,
+     "spearman_txt": "0.82",
+     "best_txt": "61",
+     "regret_txt": "0.9",
+     "regret_s_txt": "0.17",
+     "circuits": 142,
+     "spread_txt": "13"
+    },
+    "flops": {
+     "spearman": 0.19702760155977517,
+     "spearman_txt": "0.20",
+     "best_txt": "15",
+     "regret_txt": "7.1",
+     "regret_s_txt": "2.64",
+     "circuits": 142,
+     "spread_txt": "13"
+    }
+   }
+  },
+  "v100_same": {
+   "dense": {
+    "name": "dense",
+    "model": {
+     "spearman": 0.9642857142857145,
+     "spearman_txt": "0.96",
+     "best_txt": "71",
+     "regret_txt": "0.5",
+     "regret_s_txt": "0.01",
+     "circuits": 45,
+     "spread_txt": "16"
+    },
+    "flops": {
+     "spearman": 0.21428571428571433,
+     "spearman_txt": "0.21",
+     "best_txt": "22",
+     "regret_txt": "7.4",
+     "regret_s_txt": "0.25",
+     "circuits": 45,
+     "spread_txt": "16"
+    }
+   },
+   "hyper": {
+    "name": "hyperindex",
+    "model": {
+     "spearman": 0.7500000000000002,
+     "spearman_txt": "0.75",
+     "best_txt": "57",
+     "regret_txt": "0.8",
+     "regret_s_txt": "0.03",
+     "circuits": 44,
+     "spread_txt": "7"
+    },
+    "flops": {
+     "spearman": 0.03603749850782236,
+     "spearman_txt": "0.04",
+     "best_txt": "11",
+     "regret_txt": "3.4",
+     "regret_s_txt": "0.17",
+     "circuits": 44,
+     "spread_txt": "7"
+    }
+   }
+  }
+ },
+ "ceiling": {
+  "dense": {
+   "best_txt": "95",
+   "spearman_txt": "1.00"
+  },
+  "hyper": {
+   "best_txt": "91",
+   "spearman_txt": "1.00"
+  }
+ },
+ "transfer": {
+  "short_txt": "6\u201312",
+  "long_txt": "10 and 36",
+  "all_txt": "6\u201336"
+ },
+ "cpu": {
+  "dense": {
+   "median_txt": "17.4",
+   "bias_txt": "\u221217.4",
+   "plans": 334
+  },
+  "hyper": {
+   "median_txt": "7.7",
+   "bias_txt": "\u22121.7",
+   "plans": 335
+  }
+ },
+ "slow_kernel": {
+  "axes": [
+   18,
+   20
+  ],
+  "ratio_txt": "35\u201364",
+  "cupy": "14.2.0",
+  "device": "V100"
+ }
+}

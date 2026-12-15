@@ -118,9 +118,10 @@
 [data-lit].is-done .s-box { fill: var(--surface); stroke: var(--muted-2); }
 [data-lit].is-hidden { opacity: 0; }
 .arc-svg .s-box { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; }
-.arc-svg .act-num { font: 600 19px var(--font); fill: var(--accent-ink); letter-spacing: 0.05em; }
-.arc-svg .act-title { font: 600 24px var(--font); fill: var(--ink); }
-.arc-svg .act-meta { font: 400 20px var(--font); fill: var(--ink-2); }
+/* seven columns since the reproduction box: type one step smaller than with six, so every title fits its box */
+.arc-svg .act-num { font: 600 17px var(--font); fill: var(--accent-ink); letter-spacing: 0.05em; }
+.arc-svg .act-title { font: 600 21px var(--font); fill: var(--ink); }
+.arc-svg .act-meta { font: 400 18px var(--font); fill: var(--ink-2); }
 .arc-svg .arrow { stroke: var(--muted-2); stroke-width: 1.4; fill: none; }
 
 /* stepper svg sizing outside .fig and with height classes */
@@ -241,3 +242,34 @@
 .rp-group li { margin-bottom: 0.5em; }
 .rp-facts { font-size: 0.56em; line-height: 1.4; margin: 0 0 0 1em; padding: 0; }
 .rp-facts li { margin-bottom: 0.55em; }
+
+/* ---- beyond the paper (deck/slides/beyond.html, js/figs/beyond.js) ----
+   Planning and host time = accent, contraction and device time = side-b, what a choice saves = derived. */
+.bx-seg { fill: var(--surface); stroke: var(--muted-2); stroke-width: 1; }
+.bx-seg.is-limit { fill: var(--accent-soft); stroke: var(--accent); }
+.bx-contract { fill: var(--side-b); }
+.bx-saving { fill: var(--derived); }
+.bx-stem { stroke-width: 3; stroke-linecap: round; }
+.bx-stem.bx-seven { stroke: var(--accent); } .bx-dot.bx-seven { fill: var(--accent); }
+.bx-stem.bx-pair { stroke: var(--side-b); } .bx-dot.bx-pair { fill: var(--side-b); }
+.bx-g-seven { fill: var(--accent-ink); } .bx-g-pair { fill: var(--side-b-ink); }
+.bx-pt { fill: var(--derived); fill-opacity: 0.55; stroke: var(--derived-ink); stroke-width: 0.6; }
+.bx-pt.bx-dense { fill: var(--derived); } .bx-pt.bx-hyper { fill: var(--side-b); stroke: var(--side-b-ink); }
+.bx-edge { stroke: var(--muted-2); stroke-width: 1; stroke-dasharray: 5 5; }
+.bx-median { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.bx-medlabel { fill: var(--accent-ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.bx-note { font-size: 0.5em; line-height: 1.35; color: var(--ink-2); text-align: left; margin-top: 0.6em; }
+.bx-noise { fill: var(--muted); fill-opacity: 0.45; }
+.bx-frame { fill: none; stroke: var(--muted-2); stroke-width: 1; }
+.bx-diag { stroke: var(--ink-2); stroke-width: 1.6; }
+.bx-band { stroke: var(--muted-2); stroke-width: 1; stroke-dasharray: 4 4; }
+.bx-lane { stroke: var(--muted); stroke-width: 1; }
+.bx-host { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.bx-device { fill: var(--side-b-soft); stroke: var(--side-b); stroke-width: 1.5; }
+.bx-issue { fill: none; stroke: var(--muted-2); stroke-width: 1.4; }
+.bx-issue.is-wait { stroke: var(--ink-2); stroke-dasharray: 5 4; }
+.bx-mark { stroke: var(--muted-2); stroke-width: 1.4; stroke-dasharray: 3 4; }
+.bx-mark.is-pred { stroke: var(--ink); stroke-width: 2.2; stroke-dasharray: none; }
+.bx-formula { font-size: 0.62em; margin: 0.2em 0 0.4em; }
+.bx-coming { font-size: 0.56em; color: var(--ink-2); margin-top: 0.6em; }
+.reveal table.tbl td.best { background: var(--side-b-soft); font-weight: 600; }

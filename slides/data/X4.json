@@ -1,0 +1,126 @@
+{
+ "schema": 1,
+ "id": "X4",
+ "kind": "chart",
+ "meta": {
+  "title": "A plan's time: host issues, device computes",
+  "source": "results/cm_calibrations.csv, cm_terms.csv, cm_predictions.csv, cm_cal_v100_a.json; src/notes/ext-cost-model.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "toy": {
+  "steps": [
+   {
+    "k": 1,
+    "h": 3,
+    "w": 2,
+    "host": [
+     0,
+     3
+    ],
+    "device": [
+     3,
+     5
+    ],
+    "waits": false
+   },
+   {
+    "k": 2,
+    "h": 3,
+    "w": 2,
+    "host": [
+     3,
+     6
+    ],
+    "device": [
+     6,
+     8
+    ],
+    "waits": false
+   },
+   {
+    "k": 3,
+    "h": 3,
+    "w": 8,
+    "host": [
+     6,
+     9
+    ],
+    "device": [
+     9,
+     17
+    ],
+    "waits": false
+   },
+   {
+    "k": 4,
+    "h": 3,
+    "w": 7,
+    "host": [
+     9,
+     12
+    ],
+    "device": [
+     17,
+     24
+    ],
+    "waits": true
+   },
+   {
+    "k": 5,
+    "h": 3,
+    "w": 2,
+    "host": [
+     12,
+     15
+    ],
+    "device": [
+     24,
+     26
+    ],
+    "waits": true
+   },
+   {
+    "k": 6,
+    "h": 3,
+    "w": 2,
+    "host": [
+     15,
+     18
+    ],
+    "device": [
+     26,
+     28
+    ],
+    "waits": true
+   }
+  ],
+  "host_end": 18,
+  "pipeline": 28,
+  "additive": 41
+ },
+ "calibration": {
+  "seconds_txt": "146",
+  "steps": 945,
+  "quick_seconds_txt": "26",
+  "quick_steps": 347,
+  "quick_vs_full_pct_txt": "0.4\u20131.0",
+  "node": "DGX103",
+  "date": "2026-12-15"
+ },
+ "terms": 38,
+ "additive": {
+  "dense": {
+   "pct_txt": "6"
+  },
+  "hyper": {
+   "pct_txt": "4"
+  }
+ },
+ "env": {
+  "device": "Tesla V100-SXM2-16GB",
+  "cupy": "14.2.0",
+  "numpy": "2.5.3",
+  "cpu": "Intel Xeon E5-2698 v4"
+ }
+}

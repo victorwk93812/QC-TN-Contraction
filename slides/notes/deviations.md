@@ -31,6 +31,28 @@ simulation, with mean 0.57 on both sets and median 0.62 and 0.64; each panel com
 The narrative arc (`F00`, deck slides 8 and 60) printed "slides 51–53" for Act V; it is 60–62 since the reproduction section,
 which has no box in the arc. `test_F00_arc` and `test_slide_numbers_in_comments_and_readme` now check the arc, the file header
 comments and the README row against the deck's own numbering.
+A "beyond the paper" section (`bx1`–`bx8`, `deck/slides/beyond.html`, Dec 2026) follows the reproduction section as deck slides
+60–67: `bx1` the two questions, `bx2`–`bx4` the whole process against plain MinFill (`src/notes/ext-full-process.md`), `bx5`–`bx7`
+a calibrated cost function (`src/notes/ext-cost-model.md`), `bx8` what comes next. From proposal slide 49 on (Act V)
+**deck number = proposal number + 19**; the deck has 70 slides + B1–B6. Traces X1–X6 (`traces/fig_beyond.py`) read `results/fp_*.csv`
+and `results/cm_*`. `rp9` is no longer "Next": it says what the closed reproduction leaves open and that phase 5 was replaced by
+this section. The arc has a seventh box, "Reproduction" (deck slides 51–67, both sections), without minutes: its time in the talk
+isn't decided. Later results (open benchmark, larger circuits, a learned model on the cost function's errors) are named on `bx1`
+and `bx8` and get their slides before `bx8`.
+Where these slides state a number differently from the notes, the slide follows the committed result file:
+- Spearman of the cost model on the full run, dense: 0.95 on the slide (`cm_ranking_summary.csv`: 0.95499); the notes print 0.96.
+- Full-run nodes, measured over predicted: 1.11–1.12 and "11–33% slower" on the slide (`cm_nodes.csv`: 1.1053 to 1.3323); the notes
+  print 1.10–1.12 and the summary "10–33%".
+- CuPy's slow element-wise kernels: "35–64 times slower per element" on the slide, from the V100 calibration's prices in
+  `cm_terms.csv` (the `*_wide` price times 18 or 20 axes over the plain per-element price, for copy and for multiply); the notes
+  give 1.0–1.3 ns against 0.02–0.05 ns per element, summarised elsewhere as "about 50 times".
+- Plain sum against the pipeline: the slide gives how far the model's additive prediction lies above its pipeline prediction
+  (`cm_predictions.csv`, `cm_add` / `cm`, median over the same-session plans: 6% dense, 4% hyperindex). The measured comparison
+  (the recursion within +1% and +3% of the end-to-end time, the plain sum of synchronised step times 6% and 12% too high; Slurm
+  job 256726) is in the notes and in the raw output only, so it is in the speaker notes, not on the slide.
+- Generator medians are rounded half up from the CSV's decimals (0.415 → 0.42, 2.065 → 2.07), as in the notes.
+Not changed, and now in tension with `bx3`: takeaway 4 of Act V ("ranking a diverse pool of plans beats committing to any single
+heuristic") holds per contraction; whether it pays depends on how often and how large (see the round's report).
 Proposal slide 10 (spectrum) became "Certificates that treewidth is large" (K₅ and the 4×4 grid); the spectrum
 picture moved into the primer. Act I is 9 min, Act II 9 min (F00).
 
