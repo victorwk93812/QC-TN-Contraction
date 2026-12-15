@@ -1,6 +1,9 @@
 """Every number a slide reads from data/*.json is asserted here, and every data file must be
 exactly what the builders produce now (so a stale trace can never reach the deck)."""
 import json
+import re
+import runpy
+import statistics
 
 import pytest
 
@@ -19,7 +22,7 @@ def test_data_file_is_current(fid):
     assert json.loads(json.dumps(figures.BUILDERS[fid]())) == on_disk
 
 
-def test_F03_ring_table():                    # slides 3, 4
+def test_F03_ring_table():                    # deck slides 1, 3, 6
     d = load("F03")
     assert [r["elim"] for r in d["table"]] == ["i", "j", "k", "l"]
     assert d["steps"][0]["fill"] == [["j", "l"]]
@@ -28,7 +31,7 @@ def test_F03_ring_table():                    # slides 3, 4
     assert d["total_cost"] == 22 and d["width"] == 2 and d["peak_size"] == 4
 
 
-def test_F04_ring_trees():                    # slides 2, 12
+def test_F04_ring_trees():                    # deck slides 2, 14, 60, 62
     d = load("F04")
     assert d["trees"]["good"]["max_rank"] == 2 and d["trees"]["bad"]["max_rank"] == 4
     assert d["trees"]["good"]["cost"] == 20 and d["trees"]["bad"]["cost"] == 48
@@ -36,18 +39,18 @@ def test_F04_ring_trees():                    # slides 2, 12
     assert d["carving_width"] == 2 == d["max_degree"]
 
 
-def test_F05_spectrum():                      # slide 10
+def test_F05_spectrum():                      # proposal slide 10; on no deck slide since the primer (notes/deviations.md)
     assert load("F05")["tw"] == {"tree": 1, "cycle": 2, "grid": 4, "clique": 5}
 
 
-def test_F09_bowtie_graphs():                 # slide 13
+def test_F09_bowtie_graphs():                 # deck slide 15
     d = load("F09")
     assert d["hub_degree"] == 4 and d["hub_clique"] and d["index_tw"] == 3
     assert (d["best_elimination"]["width"], d["best_elimination"]["cost"]) == (3, 62)
     assert d["n_orders"] == 40320
 
 
-def test_F10_tree_vs_list():                  # slide 13
+def test_F10_tree_vs_list():                  # deck slide 15
     d = load("F10")
     assert (d["tree"]["max_rank"], d["tree"]["cost"]) == (2, 50) == tuple(d["tree_opt"].values())
     assert (d["list"]["max_rank"], d["list"]["cost"]) == (3, 58) == tuple(d["list_opt"].values())
@@ -56,18 +59,18 @@ def test_F10_tree_vs_list():                  # slide 13
     assert d["carving_width"] == 4
 
 
-def test_F11_catalog_small_cases():           # slide 11
+def test_F11_catalog_small_cases():           # deck slide 13
     c = load("F11")["checks"]
     assert c == {"forest": 1, "cycle_9": 2, "K_7": 6, "K_3_5": 3, "grid_3": 3, "grid_4": 4, "Q_3": 3, "Q_4": 6}
 
 
-def test_F17_cut_is_separator():              # slide 7
+def test_F17_cut_is_separator():              # deck slide 9
     d = load("F17")
     assert d["cut"] == ["p", "q"] and d["is_separator"]
     assert d["components"] == [["a", "b", "c", "d"], ["e"]]
 
 
-def test_S05_counts():                         # slide 5
+def test_S05_counts():                         # deck slide 7
     d = load("S05")["named"]
     assert (d["circuit"]["tensors"], d["circuit"]["indices"]) == (33, 54)
     assert (d["circuit"]["trees_m"], d["circuit"]["trees_e"]) == (1.1, 44)      # 63!! = 1.1e44
@@ -75,19 +78,19 @@ def test_S05_counts():                         # slide 5
     assert (d["bowtie"]["trees_m"], d["bowtie"]["trees_e"]) == (1.0, 4)         # 11!! = 10395
 
 
-def test_F06_ring_minfill():                   # slide 8
+def test_F06_ring_minfill():                   # deck slide 10
     d = load("F06_ring")
     assert d["width"] == 2 and [s["bag"] for s in d["steps"]] == [3, 3, 2, 1]
     assert len(d["steps"][0]["fill"]) == 1 and all(not s["fill"] for s in d["steps"][1:])
 
 
-def test_F14_separator_tree():                 # slide 9
+def test_F14_separator_tree():                 # deck slides 11, 33
     d = load("F14")
     assert [(l["own"], l["inherited"], l["bag"]) for l in d["levels"]] == [(7, 0, 7), (3, 7, 10), (3, 6, 9)]
     assert d["leaf_max_bag"] == 8 and d["width"] == 9
 
 
-def test_S14_widths():                         # slide 14
+def test_S14_widths():                         # deck slide 16
     r = load("S14")["rows"]
     assert {k: (v["tw_G"], v["tw_LG"], v["cw_G"]) for k, v in r.items()} == {
         "ring": (2, 2, 2), "bowtie": (2, 3, 4), "grid2x3": (2, 3, 3), "grid3x3": (3, 5, 4)}
@@ -95,10 +98,41 @@ def test_S14_widths():                         # slide 14
         assert v["tw_LG"] >= v["max_degree"] - 1 and v["cw_G"] >= v["max_degree"]
 
 
-def test_F00_arc():                            # slides 6, 49
+def _deck_ranges():
+    """First and last deck slide number of each file of deck/slides, in the build order of export/build_deck.py."""
+    root = DATA.parent
+    n, out = 0, {}
+    for name in runpy.run_path(str(root / "export" / "build_deck.py"))["ORDER"]:
+        k = len(re.findall(r"<section\b", (root / "deck" / "slides" / f"{name}.html").read_text()))
+        out[name] = (n + 1, n + k)
+        n += k
+    return out
+
+
+ACT_FILES = {"I": "act1", "II": "act2", "III": "act3", "DD1": "dd1", "DD2": "dd2", "DD3": "dd3", "DD4": "dd4",
+             "IV": "act4", "V": "act5"}
+
+
+def test_F00_arc():                            # deck slides 8, 60
     d = load("F00")
     assert d["total_slides"] == 53 and [a["slides"] for a in d["acts"]] == [8, 8, 6, 6, 9, 4, 3, 6, 3]
     assert d["total_minutes"] == 62
+    # the ranges printed in the arc are the deck's own numbers; the reproduction section (51–59) has no box
+    deck = _deck_ranges()
+    assert {a["id"]: (a["first"], a["last"]) for a in d["acts"]} == {k: deck[f] for k, f in ACT_FILES.items()}
+    assert deck["repro"] == (51, 59) and deck["act5"] == (60, 62) and deck["backup"] == (63, 68)
+
+
+def test_slide_numbers_in_comments_and_readme():
+    """Slide numbers written outside the traces (file header comments, README) are the deck's own."""
+    root = DATA.parent
+    for name, (a, b) in _deck_ranges().items():
+        if name != "backup":
+            head = (root / "deck" / "slides" / f"{name}.html").read_text().split("-->")[0]
+            assert f"deck slides {a}–{b}" in head, (name, head)
+    a, b = _deck_ranges()["repro"]
+    assert f"reproduction section follows (deck slides {a}–{b})" in (root / "deck" / "slides" / "act4.html").read_text()
+    assert f"reproduction section (deck slides {a}–{b}): traces R1–R8" in (root / "README.md").read_text()
 
 
 def test_carving_width_dp_matches_enumeration():
@@ -108,7 +142,7 @@ def test_carving_width_dp_matches_enumeration():
         assert carving_width_dp(T) == min(tree_stats(T, t)["carving_width"] for t in figures.all_trees(T))
 
 
-def test_S14_published_bounds_hold():          # slide 14 math anchor
+def test_S14_published_bounds_hold():          # deck slide 16, math anchor
     for v in load("S14")["rows"].values():
         D, tw, twl, cw = v["max_degree"], v["tw_G"], v["tw_LG"], v["cw_G"]
         assert max(D - 1, tw - 1) <= twl <= D * (tw + 1) - 1         # Harvey–Wood
@@ -117,18 +151,18 @@ def test_S14_published_bounds_hold():          # slide 14 math anchor
 
 # ---------------------------------------------------------------- deep dives 1-2
 
-def test_F06_corners_first():                  # slide 21
+def test_F06_corners_first():                  # deck slide 23
     d = load("F06")
     assert sorted(d["first_elims"][:4]) == [0, 5, 30, 35] and d["first_fills"][:4] == [1, 1, 1, 1]
     assert d["width"] == 6
 
 
-def test_F06_chordal_zero_fill():              # slide 22
+def test_F06_chordal_zero_fill():              # deck slide 24
     d = load("F06_chordal")
     assert d["is_chordal"] and d["total_fill"] == 0 and d["width"] == d["clique_number"] - 1 == 2
 
 
-def test_F07_F08_minfill_grids():              # slides 23, 24
+def test_F07_F08_minfill_grids():              # deck slides 25, 26
     d = load("F07")
     mf = dict(zip(d["L"], d["minfill"]))
     sw = dict(zip(d["L"], d["sweep"]))
@@ -139,7 +173,7 @@ def test_F07_F08_minfill_grids():              # slides 23, 24
     assert load("F08")["width"] == 13
 
 
-def test_S25_ties_chain_cubic():               # slide 25
+def test_S25_ties_chain_cubic():               # deck slide 27
     d = load("S25")
     assert (d["tie_min"], d["tie_max"], d["tie_median"]) == (26, 30, 28)
     assert sum(d["tie_hist"]["count"]) == 40 and d["bags_max"] == 27 and d["n_steps"] == 400
@@ -148,19 +182,19 @@ def test_S25_ties_chain_cubic():               # slide 25
     assert c["nd"] == {"spectral": 57, "flowcutter": 64, "bfs": 67, "kl0": 78}
 
 
-def test_P26_paper_table6_table7():            # slide 26
+def test_P26_paper_table6_table7():            # deck slide 28
     d = load("P26")
     assert d["id"]["mf_ndcg"]["top1"] == 12.00 and d["id"]["opt_ndcg"]["top1"] == 60.00
     assert d["id"]["random"]["win"] == 70.16 and d["ood"]["mf_ndcg"]["top1"] == 8.06
 
 
-def test_F15_corner_vs_middle():               # slides 27, 32
+def test_F15_corner_vs_middle():               # deck slides 29, 34
     p = load("F15")["panels"]
     assert (p["corner"]["size"], p["corner"]["sizes"]) == (2, [46, 1])
     assert (p["middle"]["size"], p["middle"]["sizes"]) == (7, [21, 21]) and p["middle"]["balanced_half"]
 
 
-def test_F16_presets():                        # slides 28, 29
+def test_F16_presets():                        # deck slides 30, 31
     d = load("F16")
     r = d["preset_reports"]
     assert not r["c"]["sep"]
@@ -180,33 +214,33 @@ def test_F16_presets():                        # slides 28, 29
     assert not set(d["menger_paths"][0][1:-1]) & set(d["menger_paths"][1][1:-1])
 
 
-def test_F12_separator_last_and_nd():          # slides 30, 31
+def test_F12_separator_last_and_nd():          # deck slides 32, 33
     a = load("F12_sideA")
     assert a["side_a_fill_inside"] and a["width_A"] <= 7 and a["width"] == 7
     assert load("F12")["width"] == 9
 
 
-def test_F13_balance_price():                  # slide 33
+def test_F13_balance_price():                  # deck slide 35
     d = load("F13")
     assert d["nd"] == [9, 21, 33, 45] and d["hybrid"] == d["sweep"] == [7, 15, 23, 31] and d["minfill"][3] == 41
     assert d["bisection32"] == {"max_rank": 40, "max_exp": 48}
 
 
-def test_F18_F19_flowcutter():                 # slide 34
+def test_F18_F19_flowcutter():                 # deck slide 36
     d = load("F18")
     front = [(d["steps"][i]["size"], d["steps"][i]["small_side"]) for i in d["pareto"]]
     assert front == [(k, k * (k - 1) // 2) for k in range(2, 8)]
     assert load("F19")["circuit"]["front"] == [[3, 1], [5, 2], [6, 23]]
 
 
-def test_S35_order_to_tree():                  # slide 35
+def test_S35_order_to_tree():                  # deck slides 37, 46
     d = load("S35")
     assert d["nd"]["width"] == d["alt"]["width"] == 3
     assert (d["nd"]["cost"], d["alt"]["cost"]) == (52, 72)
     assert (d["width3_orders"], d["width3_cost_min"], d["width3_cost_max"]) == (3168, 52, 72)
 
 
-def test_SC_scorecard_rows():                  # slides 26, 35
+def test_SC_scorecard_rows():                  # deck slides 28, 37, 44
     r = load("SC")["rows"]
     assert (r["minfill"]["w7"], r["minfill"]["w20"], r["minfill"]["wc"]) == (8, 26, 10)
     assert (r["nd_fc"]["w7"], r["nd_fc"]["w20"], r["nd_fc"]["wc"]) == (9, 28, 13)
@@ -215,19 +249,19 @@ def test_SC_scorecard_rows():                  # slides 26, 35
 
 # ---------------------------------------------------------------- treewidth primer
 
-def test_primer_star_two_orders():             # slide 3a
+def test_primer_star_two_orders():             # deck slide 4 (s03a)
     hub, leaves = load("PR1_hub"), load("PR1_leaves")
     assert hub["width"] == 6 and hub["steps"][0]["bag"] == 7 and hub["total_fill"] == 15
     assert leaves["width"] == 1 and all(s["bag"] <= 2 for s in leaves["steps"]) and leaves["total_fill"] == 0
     assert hub["tw_exact"] == leaves["tw_exact"] == 1
 
 
-def test_primer_four_families_optimal():       # slide 3b: every shown order reaches the exact treewidth
+def test_primer_four_families_optimal():       # deck slide 5 (s03b): every shown order reaches the exact treewidth
     tree, cycle, grid, clique = load("PR2_tree"), load("PR2_cycle"), load("PR2_grid"), load("PR2_clique")
     assert [(d["width"], d["tw_exact"]) for d in (tree, cycle, grid, clique)] == [(1, 1), (2, 2), (3, 3), (4, 4)]
 
 
-def test_S10_certificates():                   # slide 10
+def test_S10_certificates():                   # deck slide 12
     d = load("S10")
     assert (d["clique"]["omega"], d["clique"]["tw"], d["clique"]["degeneracy"]) == (5, 4, 4)
     assert (d["grid"]["k"], d["grid"]["tw"], d["grid"]["omega"], d["grid"]["degeneracy"]) == (4, 4, 2, 2)
@@ -436,7 +470,12 @@ def test_R6_what_the_labels_track():            # deck slide 56
     assert all(r["mean"] < 0 for r in d["rows"] if r["group"] == "gpu")
     assert all(r["lo"] <= 0 <= r["hi"] for r in d["rows"] if r["group"] == "compile")   # compilation: not supported
     assert all(r["lo"] <= r["mean"] <= r["hi"] for r in d["rows"])
+    # the ceiling, twice: mean on the chart's 15 circuits (dashed line), median over all 223 (table row);
+    # the slide prints all four figures with their statistic and circuit set
     assert (d["ceiling"]["mean_txt"], d["ceiling"]["median"]) == ("0.57", 0.62)
+    assert (d["ceiling"]["circuits"], d["ceiling"]["median_txt"]) == (15, "0.62")
+    assert d["ceiling_all"] == {"circuits": 223, "mean_txt": "0.57", "median_txt": "0.64"}
+    assert d["ceiling"]["circuits"] == d["circuits"] and d["ceiling_all"]["median_txt"] == d["full"][3]["median_txt"]
     assert k["qxtns_mean"]["mean"] < d["ceiling"]["mean"] / 2 + 0.01      # "about half" of a re-measurement
     f = d["full"]
     assert [(r["circuits"], r["median_txt"], r["best_pct"]) for r in f] == [(221, "0.14", 20), (211, "0.04", 12), (221, "0.21", 38), (223, "0.64", 40)]
@@ -449,14 +488,31 @@ def test_R7_time_breakdown():                   # deck slide 57
     for r in d["rows"]:
         assert abs(sum(r["shares"].values()) - 1) < 1e-3
         assert r["shares"]["indices"] + r["shares"]["data"] > 0.8 > r["shares"]["einsum"]   # bookkeeping dominates
+    # one definition per number, the same as in src/notes/deviations.md (Phase 4b) and release-issues.md entry 3:
+    # shares summed over a circuit's plans; ratios as the median over a circuit's plans; ranges over the 17 circuits
     assert d["share_txt"] == {"indices": "47–52", "data": "29–46", "einsum": "2–15", "rest": "0–5"}
-    assert d["ome_txt"] == "0.5–10"
+    assert d["host_txt"] == "85–98"
+    assert d["ome_txt"] == "0.6–10"
     assert (d["cpu_le_n"], d["cpu_le_txt"], d["cpu_gt_txt"]) == (15, "0.74–1.02", "2.8× and 7.6×")
+    # the same quantities per plan are wider (quoted in the notes, not on the slide)
+    assert d["share_plan_txt"] == {"indices": "43–54", "data": "29–47", "einsum": "1–17", "rest": "0–6"}
+    assert (d["host_plan_txt"], d["ome_plan_txt"]) == ("83–99", "0.5–10")
+    t = figures.BUILDERS["R7"].__globals__["_rows"]("p4q_timing.csv")       # recompute two rows from the CSV
+    for short, circuit in (("DJ indep 130", "dj_indep_qiskit_130"), ("Pricing call 11", "pricingcall_nativegates_ibm_qiskit_opt3_11")):
+        rr = [r for r in t if r["circuit"] == circuit]
+        row = next(r for r in d["rows"] if r["short"] == short)
+        ms = statistics.median(1e3 * float(r["qxtns_mean"]) / int(r["steps"]) for r in rr)
+        assert row["ms_per_step_txt"] == f"{ms:.1f}" and abs(row["ms_per_step"] - ms) < 1e-3
+        assert abs(row["cpu_over_gpu"] - statistics.median(float(r["cpu_qxtns_mean"]) / float(r["qxtns_mean"]) for r in rr)) < 1e-3
+        assert abs(row["ome_over_run"] - statistics.median(float(r["ome_mean"]) / float(r["qxtns_mean"]) for r in rr)) < 1e-4
+    by = {r["short"]: r for r in d["rows"]}
+    assert (by["DJ indep 130"]["ms_per_step_txt"], by["Pricing call 11"]["ms_per_step_txt"]) == ("4.1", "0.6")   # not 4.2, 0.7
+    assert all(r["cpu_over_gpu_txt"] == f"{r['cpu_over_gpu']:.2f}" for r in d["rows"])
     big = sorted(d["rows"], key=lambda r: r["steps"])[-2:]                 # the two largest networks
     assert {r["short"] for r in big} == {"Pricing call 23", "Pricing call 25"} and all(r["cpu_over_gpu"] > 2 for r in big)
     assert (d["split_under_2_36"], d["split_plans"], d["split_max_log2_txt"]) == (1379, 1463, "41.2")
     assert d["arith_ms_2_36_txt"] == "35" and d["run_s_txt"] == "0.1–14.6"
-    assert d["ms_pricing_txt"] == "0.5–0.7" and d["ms_other_txt"] == "1.3–4.2"
+    assert d["ms_pricing_txt"] == "0.5–0.7" and d["ms_other_txt"] == "1.3–4.1"
 
 
 def test_R8_identical_plans():                  # deck slide 58
@@ -468,6 +524,6 @@ def test_R8_identical_plans():                  # deck slide 58
     assert abs(d["sigma"] - d["sigma_csv"]) < 5e-4 and d["sigma_txt"] == "0.097"   # recomputed sigma = the CSV's
     r = d["replicate"]
     assert (r["circuits"], r["median_txt"], r["mean_txt"], r["best_pct"], r["qasm_mean_txt"]) == (223, "0.64", "0.57", 40, "0.57")
-    assert r["qasm_mean_txt"] == load("R6")["ceiling"]["mean_txt"]         # the dashed line on the slide before
+    assert r["qasm_mean_txt"] == load("R6")["ceiling"]["mean_txt"]         # the dashed line on deck slide 56
     ex = d["example"]["rows"]
     assert [e["label_txt"] for e in ex] == ["1.00", "0.60", "0.83"] and [e["qxtns_s_txt"] for e in ex] == ["9.76", "9.85", "9.87"]

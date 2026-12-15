@@ -55,7 +55,8 @@
 
   /* <div data-fig="forest" data-trace="R6"></div>
      One row per measure, grouped (host overhead / compilation / GPU work): mean within-circuit Spearman with the
-     labels and its 95% interval; the noise ceiling as a dashed line; median and mean [95%] as text columns. */
+     labels and its 95% interval; the noise ceiling (its mean over the same circuits) as a dashed line; median and
+     mean [95%] as text columns. */
   global.Figs.forest = (box, t) => {
     const W = 985, rowH = 34, headH = 38, top = 44, lo = -0.5, hi = 0.8;
     const ax = { l: 365, r: 665 }, cMed = 688, cMean = 768;
@@ -71,7 +72,8 @@
     });
     const cx = x(t.ceiling.mean);
     el("line", { x1: cx, y1: top - 22, x2: cx, y2: yEnd, class: "rp-ceiling" }, svg);
-    text(svg, cx + 6, top - 26, `re-measurement with the labels' noise: ${t.ceiling.mean_txt}`, "c-tick", { "text-anchor": "end", fill: "var(--ink)" });
+    // centred on the line: right-aligned, the longer label ran past the left edge of the figure
+    text(svg, cx, top - 26, `re-measurement with the labels' noise, mean over these ${t.ceiling.circuits} circuits: ${t.ceiling.mean_txt}`, "c-tick", { "text-anchor": "middle", fill: "var(--ink)" });
     text(svg, cMed, top + headH / 2 + 4, "median", "c-tick", { "font-weight": 600, "dominant-baseline": "central" });
     text(svg, cMean, top + headH / 2 + 4, "mean [95%]", "c-tick", { "font-weight": 600, "dominant-baseline": "central" });
     let y = top;
@@ -94,7 +96,7 @@
 
   /* <div data-fig="phasebars" data-trace="R7"></div>
      One stacked bar per circuit: shares of a step-by-step contract_tn! run (indices, tensor_data, einsum, rest);
-     ms per step and CPU / GPU time as text columns. */
+     ms per step and CPU / GPU time (medians over the circuit's plans) as text columns, formatted by the trace. */
   global.Figs.phasebars = (box, t) => {
     const W = 1000, rowH = 32, top = 64, m = { l: 190, r: 760 };
     const parts = [["indices", "find indices"], ["data", "tensor_data"], ["einsum", "einsum"], ["rest", "rest"]];
@@ -118,8 +120,8 @@
         el("rect", { x: x(acc), y: yc - 10, width: Math.max(0, x(acc + w) - x(acc)), height: 20, class: `rp-ph rp-ph-${k}` }, svg);
         acc += w;
       });
-      text(svg, 790, yc, r.ms_per_step.toFixed(1), "c-tick", { "dominant-baseline": "central", fill: "var(--ink)" });
-      text(svg, 905, yc, `${r.cpu_over_gpu.toFixed(2)}×`, "c-tick", { "dominant-baseline": "central", fill: r.cpu_over_gpu > 1.05 ? "var(--ink)" : "var(--ink-2)" });
+      text(svg, 790, yc, r.ms_per_step_txt, "c-tick", { "dominant-baseline": "central", fill: "var(--ink)" });
+      text(svg, 905, yc, `${r.cpu_over_gpu_txt}×`, "c-tick", { "dominant-baseline": "central", fill: r.cpu_over_gpu > 1.05 ? "var(--ink)" : "var(--ink-2)" });
     });
     const ly = H - 18;
     let lx = 0;

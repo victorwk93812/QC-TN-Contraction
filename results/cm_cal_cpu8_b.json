@@ -1,0 +1,88 @@
+{
+ "format": "qctn.cost calibration 1",
+ "library": "numpy",
+ "host": {
+  "copy:el": 1.1421884372949617e-09,
+  "copy:iters": 6.6330881978445656e-09,
+  "dot:el": 5.4074666427247e-10,
+  "es.nditer:axes": 7.589705785923606e-08,
+  "es.nditer:call": 2.364278996502033e-06,
+  "gemm:flops": 1.5404104343336516e-11,
+  "gemm:flops_1t": 1.0227742505408514e-10,
+  "gemm:in_el": 1.8517812489173725e-10,
+  "gemm:out_el": 8.372216934891696e-10,
+  "mul:el": 8.510708447606867e-10,
+  "mul:iters": 4.932284182379728e-06,
+  "nditer:fills": 4.243250381689039e-08,
+  "nditer:fills_nd": 2.001035987045321e-08,
+  "nditer:flops_s": 1.5540422411765294e-09,
+  "nditer:flops_w": 3.387557514476866e-09,
+  "nditer:rows": 2.7505656019528483e-09,
+  "nditer:rows_buf": 6.653533037336568e-09,
+  "td.gemm:axes": 2.1339456591777287e-07,
+  "td.gemm:call": 3.45548291083069e-06,
+  "td.gemm:copy": 5.220342899276633e-07,
+  "td.inner:axes": 2.164049305064744e-07,
+  "td.inner:call": 4.0318578052611475e-06,
+  "td.inner:copy": 5.180692070860126e-07,
+  "td.scalar:axes": 2.6095918124662545e-08
+ },
+ "device": {},
+ "environment": {
+  "backend": "numpy",
+  "date": "2026-12-15T12:18:18+08:00",
+  "python": "3.12.16",
+  "numpy": "2.5.3",
+  "machine": "x86_64",
+  "node": "DGX106",
+  "slurm_job": "256757",
+  "threads": {
+   "OMP_NUM_THREADS": "8",
+   "OPENBLAS_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8"
+  },
+  "cpus": 16,
+  "cpu": "Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz",
+  "blas": "scipy-openblas 0.3.34.106.0",
+  "device": "Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz"
+ },
+ "dtype": "complex64",
+ "protocol": {
+  "repeats": 50,
+  "min_repeats": 3,
+  "device_repeats": 8,
+  "step_budget": 0.3,
+  "max_step": 0.1,
+  "seed": 0,
+  "grid": {},
+  "empty": {
+   "host": 4.190951585769653e-08,
+   "tail": 6.332993507385254e-08
+  },
+  "blocker": null
+ },
+ "statistic": "mean",
+ "calibration_seconds": 333.9,
+ "grid_steps": {
+  "ok": 788,
+  "skipped": 161
+ },
+ "fit": {
+  "es.nditer": {
+   "steps": 391,
+   "host_median_abs_rel": 0.1140372570936371
+  },
+  "td.gemm": {
+   "steps": 340,
+   "host_median_abs_rel": 0.10073775061817333
+  },
+  "td.inner": {
+   "steps": 25,
+   "host_median_abs_rel": 0.03903987670205093
+  },
+  "td.scalar": {
+   "steps": 32,
+   "host_median_abs_rel": 0.08887417031233366
+  }
+ }
+}

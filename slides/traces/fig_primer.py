@@ -1,4 +1,4 @@
-"""fig_primer.py — the treewidth primer (slides 3a, 3b) and the certificate slide (10).
+"""fig_primer.py — the treewidth primer (s03a, s03b: deck slides 4, 5) and the certificate slide (s10: deck slide 12).
 Registered into figures.BUILDERS."""
 from __future__ import annotations
 

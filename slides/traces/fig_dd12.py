@@ -244,7 +244,7 @@ def F19():
 
 
 def S35():
-    """From cuts to a plan, on the 2x3 tensor grid of slide 7: index separator {p, q} last, the
+    """From cuts to a plan, on the 2x3 tensor grid of deck slide 9 (s07): index separator {p, q} last, the
     tree decomposition of that order, and the pairwise contraction tree it induces; a second order
     of equal width gives a different tree (the conversion is not unique)."""
     names = ["T00", "T01", "T02", "T10", "T11", "T12"]

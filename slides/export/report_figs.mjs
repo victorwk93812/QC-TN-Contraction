@@ -1,0 +1,29 @@
+// report_figs.mjs — export slide figures for the report as PNGs, straight from the built deck (nothing is redrawn).
+//   node export/report_figs.mjs            → ../report/figures/<name>.png
+// Requires the deck to be served:  python3 tools/serve.py 8001  (from slides/); PORT=<n> for another port.
+// Each entry: [section id, selector of the figure inside it, file name]. The figure is drawn by the deck's own
+// renderer from its trace (data/<id>.json), so a figure in the report shows what the slide shows.
+// Rerun after a trace or a renderer changes, then rebuild the report (cd ../report && latexmk).
+import { chromium } from "playwright";
+import fs from "node:fs";
+
+const FIGS = [
+  ["rp6", '[data-fig="forest"]', "repro_labels_forest"],       // deck slide 56, trace R6
+  ["rp8", '[data-fig="copies"]', "repro_identical_plans"],     // deck slide 58, trace R8
+];
+const out = "../report/figures";
+fs.mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 3 });
+await page.goto(`http://localhost:${process.env.PORT || 8001}/deck/index.html`, { waitUntil: "networkidle" });
+await page.waitForFunction(() => document.body.dataset.deckReady === "1", null, { timeout: 30000 });
+for (const [id, sel, name] of FIGS) {
+  await page.evaluate((id) => { const i = Reveal.getIndices(document.getElementById(id)); Reveal.slide(i.h, i.v, -1); }, id);
+  await page.waitForTimeout(500);
+  const fig = page.locator(`#${id} ${sel} svg`).first();
+  await fig.screenshot({ path: `${out}/${name}.png` });
+  const box = await fig.boundingBox();
+  console.log(`${out}/${name}.png  (${id}, ${Math.round(box.width)}×${Math.round(box.height)} css px at 3×)`);
+}
+await browser.close();

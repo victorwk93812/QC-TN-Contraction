@@ -384,9 +384,16 @@
  "circuits": 15,
  "plans": 109,
  "ceiling": {
+  "circuits": 15,
   "mean": 0.57,
   "median": 0.62,
-  "mean_txt": "0.57"
+  "mean_txt": "0.57",
+  "median_txt": "0.62"
+ },
+ "ceiling_all": {
+  "circuits": 223,
+  "mean_txt": "0.57",
+  "median_txt": "0.64"
  },
  "host_pos_txt": "0.28\u20130.46",
  "host_pos_n": 5,
