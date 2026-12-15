@@ -1,10 +1,13 @@
-# Extension: larger circuits, stage 1 (the size list)
+# Extension: larger circuits (the size list, and the run on it)
 
 This goes beyond the paper (arXiv 2608.05819). The open benchmark ([`ext-benchmark.md`](ext-benchmark.md)) showed
 that on the release's circuits choosing among the seven generators' plans doesn't pay: planning costs 33 s, a
 MinFill contraction 0.1 s. The saving grows with size ([`ext-full-process.md`](ext-full-process.md)), so the next
-run should be on networks whose MinFill contraction takes seconds. Stage 1, reported here, finds which networks
-those are, without spending the GPU time of the run: a size list for the user. Stage 2 (the run) has not started.
+run should be on networks whose MinFill contraction takes seconds. Stage 1 (sections 1 to 7) finds which
+networks those are, without spending the GPU time of the run: a size list for the user. Stage 2 (from "Stage 2:
+the run" on) is the run the user chose from that list: every listed network with a plan that fits, timed with
+the seven generators' plans, and what plan selection then costs and saves. Stage 1's text is left as it was
+written before the run; where the run corrects it, stage 2 says so.
 
 Code: `experiments/bl_core.py` (sizing a plan), `bl_sizes.py` (sweep, selection), `bl_generate.py` (the seven
 generators, planning times), `bl_probe.py` (GPU probes), `bl_protocol.py` (repeats), `bl_analyze.py` (tables);

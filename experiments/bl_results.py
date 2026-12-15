@@ -48,27 +48,108 @@ RESOLVED = 0.027  # two plans of a block differ beyond the noise above this (ope
 LABEL = "extension: cotengra search"
 
 
-def load(a):
-    t = pd.read_csv(R / "bl_timings.csv")
-    p = pd.read_csv(R / "bl_planning.csv")
-    sl = pd.read_csv(R / "bl_size_list.csv")
-    x = pd.read_csv(R / "bl_ext_cotengra_planning.csv") if (R / "bl_ext_cotengra_planning.csv").exists() else None
-    first = t[(t.session == a.session) & (t.role == "plan")].drop_duplicates(["circuit", "plan"]).set_index(["circuit", "plan"])
+def join_runs(t: pd.DataFrame, p: pd.DataFrame, session: str) -> pd.DataFrame:
+    """The generator runs `p` with the timing of each run's plan in `session` (`timing`: its status, or `none`)."""
+    first = t[(t.session == session) & (t.role == "plan")].drop_duplicates(["circuit", "plan"]).set_index(["circuit", "plan"])
     cols = ["status", "n", "mean", "median", "min", "cv", "peak_copy_gb", "peak_gb", "log2_flops", "pred_a_s", "pred_b_s",
             "pred_here_s", "beyond_grid_share", "steps_beyond_grid", "compile_s", "node", "session_id"]
     cols = [c for c in cols if c in first]
     runs = p.merge(first[cols].rename(columns={"status": "timing"}), left_on=["circuit", "plan"], right_index=True,
                    how="left", suffixes=("_plan", ""))
     runs["timing"] = runs.timing.fillna("none")
+    mf = runs[(runs.generator == "mf") & (runs.timing == "ok")].set_index("circuit")["mean"]
+    runs["t_mf"] = runs.circuit.map(mf)
+    return runs
+
+
+def load_additions():
+    """The networks added after the reference session (`bl_additions.py`), timed in session `a1`: their runs,
+    with `group` `added: other gate draws` or `added: more depths` and `base` the reference network of a
+    network with another seed."""
+    t = pd.read_csv(R / "bl_timings_add.csv")
+    runs = join_runs(t, pd.read_csv(R / "bl_add_planning.csv"), "a1")
+    c = pd.read_csv(R / "bl_add_circuits.csv").set_index("circuit")
+    runs["role"] = runs.circuit.map(c.kind)
+    runs["group"] = runs.role.map({"seed": "added: other gate draws", "depth": "added: more depths"})
+    runs["base"] = runs.circuit.map(c.base)
+    runs["seed"] = runs.circuit.map(c.seed)
+    return t, runs, c.reset_index()
+
+
+def load(a):
+    t = pd.read_csv(R / "bl_timings.csv")
+    p = pd.read_csv(R / "bl_planning.csv")
+    sl = pd.read_csv(R / "bl_size_list.csv")
+    x = pd.read_csv(R / "bl_ext_cotengra_planning.csv") if (R / "bl_ext_cotengra_planning.csv").exists() else None
+    runs = join_runs(t, p, a.session)
     meta = sl.set_index("circuit")
     runs["role"] = runs.circuit.map(meta.role)
     big = meta.beyond_grid_share > 0.3
     group = np.where(meta.role == "frontier", "frontier",
                      np.where(meta.role == "near", "near", np.where(big, "candidates, large steps", "candidates, small steps")))
     runs["group"] = runs.circuit.map(pd.Series(group, index=meta.index))
-    mf = runs[(runs.generator == "mf") & (runs.timing == "ok")].set_index("circuit")["mean"]
-    runs["t_mf"] = runs.circuit.map(mf)
     return t, runs, sl, x
+
+
+def seeds_table(ref_ct: pd.DataFrame, add_ct: pd.DataFrame, add_runs: pd.DataFrame, strategy: str = "best7") -> pd.DataFrame:
+    """Per reference network built with other gate draws: MinFill time, best generator and saving for each
+    seed, and whether they hold. A saving `holds` when the three draws' savings lie within 10 points; the best
+    generator holds when it is the same one for every draw whose MinFill plan ran."""
+    a = add_ct[(add_ct.strategy == strategy) & (add_ct.group == "added: other gate draws")].copy()
+    info = add_runs.drop_duplicates("circuit").set_index("circuit")
+    a["base"], a["seed"] = a.circuit.map(info.base), a.circuit.map(info.seed).astype(int)
+    r = ref_ct[(ref_ct.strategy == strategy) & ref_ct.circuit.isin(a.base)].assign(seed=42)
+    r["base"] = r.circuit
+    d = pd.concat([r, a])
+    rows = []
+    for base, g in d.groupby("base"):
+        g = g.sort_values("seed")
+        row = dict(base=base)
+        for s in g.itertuples():
+            row.update({f"t_mf_{s.seed}": s.t_mf, f"best_{s.seed}": s.pick, f"time_{s.seed}": s.time,
+                        f"saving_{s.seed}": s.saving_share, f"breakeven_{s.seed}": s.breakeven})
+        ok = g[g.t_mf.notna()]
+        row.update(draws_with_minfill=len(ok), same_best_generator=ok.pick.nunique() == 1 if len(ok) else None,
+                   saving_min=ok.saving_share.min(), saving_max=ok.saving_share.max(),
+                   saving_holds=bool(ok.saving_share.max() - ok.saving_share.min() <= 0.10) if len(ok) else None,
+                   t_mf_spread=ok.t_mf.max() / ok.t_mf.min() if len(ok) else None)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def additions(a, ref_ct: pd.DataFrame, ref_runs: pd.DataFrame) -> None:
+    """The additions on their own, the draws next to the reference network, and the combined picture."""
+    t, runs, circ = load_additions()
+    runs.to_csv(R / "bl_res_add_plans.csv", index=False)
+    ct = pd.concat([circuits_table(runs, lim, a.limit_gb) for lim in (a.gn_limit, 300.0)], ignore_index=True)
+    ct.to_csv(R / "bl_res_add_circuits.csv", index=False)
+    st = summarise_groups(ct, [(g, d) for g, d in ct.groupby("group")])
+    st.to_csv(R / "bl_res_add_strategies.csv", index=False)
+    show = ["group", "gn_limit_s", "strategy", "circuits", "t_mf_sum", "time_sum", "saving_share_sum",
+            "saving_share_median", "planning_median", "breakeven_set", "breakeven_median", "pays_within_1",
+            "pays_within_10", "pays_within_30", "never", "failed_picks"]
+    print(st[show].round(3).to_string())
+    lim = ct.gn_limit_s == a.gn_limit
+    sd = seeds_table(ref_ct[ref_ct.gn_limit_s == a.gn_limit], ct[lim], runs)
+    sd.to_csv(R / "bl_res_seeds.csv", index=False)
+    print(sd.round(3).to_string())
+    # combined: the reference set's large-step candidates and the added depths (one draw each, seed 42); the
+    # networks with other draws are repeats of reference networks and stay out of the sums
+    ref = ref_ct[ref_ct.group == "candidates, large steps"]
+    dep = ct[ct.group == "added: more depths"]
+    both = pd.concat([ref, dep])
+    cb = summarise_groups(both, [("reference: candidates, large steps", ref), ("added: more depths", dep),
+                                 ("combined", both)])
+    cb.to_csv(R / "bl_res_combined.csv", index=False)
+    print(cb[show].round(3).to_string())
+    mem = memory_table(t, "a1")
+    mem.to_csv(R / "bl_res_add_memory.csv", index=False)
+    mt, rk = model_table(runs, None)
+    mt.to_csv(R / "bl_res_add_model.csv", index=False)
+    print(mt[mt.set == "all"].round(3).to_string())
+    nz = noise_table(t, "a1")
+    nz.to_csv(R / "bl_res_add_noise.csv", index=False)
+    print(nz.round(4).to_string())
 
 
 def pool(d: pd.DataFrame, anytime_limit: float, gn_limit: float) -> pd.DataFrame:
@@ -144,10 +225,16 @@ def circuits_table(runs: pd.DataFrame, gn_limit: float, limit_gb: float) -> pd.D
 
 
 def summarise(ct: pd.DataFrame) -> pd.DataFrame:
-    rows = []
     groups = [(g, d) for g, d in ct.groupby("group")]
     cand = ct[ct.group.str.startswith("candidates")]
     groups.append(("candidates, all", cand))
+    return summarise_groups(ct, groups)
+
+
+def summarise_groups(ct: pd.DataFrame, groups) -> pd.DataFrame:
+    """Per group of circuits (name, rows of a circuits table), Girvan-Newman limit and strategy: the sums, the
+    set's break-even (summed overhead / summed saving) and the per-circuit distribution."""
+    rows = []
     for g, d in groups:
         d = d[d.t_mf.notna()]
         for (lim, s), x in d.groupby(["gn_limit_s", "strategy"], sort=False):
@@ -393,6 +480,8 @@ def main(argv=None):
     nz = noise_table(t, a.session)
     nz.to_csv(R / "bl_res_noise.csv", index=False)
     print(nz.round(4).to_string())
+    if (R / "bl_timings_add.csv").exists():
+        additions(a, ct, runs)
 
 
 if __name__ == "__main__":
