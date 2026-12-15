@@ -262,7 +262,9 @@ def S14():
 
 
 def F00():
-    """Narrative arc: acts and deep dives with their slide ranges and minutes (from PROPOSAL.md)."""
+    """Narrative arc: acts and deep dives with their deck slide ranges and minutes (acts from PROPOSAL.md).
+    The ranges are deck numbers and are checked against deck/slides/*.html in test_F00_arc. The reproduction
+    section (deck slides 51–59) is not an act and has no box, so Act V starts at 60."""
     acts = [("I", "Why contraction order matters", (1, 8), 9, 1),
             ("II", "The shared language", (9, 16), 9, 2),
             ("III", "Seven techniques at a glance", (17, 22), 5, 3),
@@ -271,7 +273,7 @@ def F00():
             ("DD3", "Community detection: Girvan–Newman", (38, 41), 5, 4),
             ("DD4", "Treewidth solvers: Jdrasil, Tamaki", (42, 44), 4, 4),
             ("IV", "Head-to-head: a learned ranker", (45, 50), 8, 5),
-            ("V", "Conclusion and open questions", (51, 53), 4, 6)]
+            ("V", "Conclusion and open questions", (60, 62), 4, 6)]
     rows = [{"id": a, "title": t, "first": f, "last": l, "slides": l - f + 1, "minutes": m, "group": g}
             for a, t, (f, l), m, g in acts]
     return write_doc("F00", "static", {"title": "Narrative arc"},
@@ -284,13 +286,13 @@ BUILDERS = {f.__name__: f for f in [F00, F03, F04, F05, F09, F10, F11, F17, S05,
 
 from .fig_dd12 import BUILDERS as _DD12   # noqa: E402  (deep dives 1-2)
 BUILDERS.update(_DD12)
-from .fig_primer import BUILDERS as _PRIMER   # noqa: E402  (treewidth primer, slides 3a/3b, 10)
+from .fig_primer import BUILDERS as _PRIMER   # noqa: E402  (treewidth primer s03a/s03b and certificates s10: deck slides 4, 5, 12)
 BUILDERS.update(_PRIMER)
 from .fig_dd34 import BUILDERS as _DD34       # noqa: E402  (deep dives 3-4)
 BUILDERS.update(_DD34)
 from .fig_act345 import BUILDERS as _A345     # noqa: E402  (Acts III-V, backups)
 BUILDERS.update(_A345)
-from .fig_repro import BUILDERS as _REPRO     # noqa: E402  (reproduction section, phase 1)
+from .fig_repro import BUILDERS as _REPRO     # noqa: E402  (reproduction section, phases 1–4b: deck slides 51–59)
 BUILDERS.update(_REPRO)
 
 

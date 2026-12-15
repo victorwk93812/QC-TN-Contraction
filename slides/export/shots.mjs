@@ -1,6 +1,8 @@
 // shots.mjs — step through the deck and save one PNG per fragment state, for review by eye.
 //   node export/shots.mjs                 all slides, every fragment state
-//   node export/shots.mjs 2 5 --last      slides 2..5 (1-based), first and last state only
+//   node export/shots.mjs 2 5 --last      deck slides 2..5, first and last state only
+// Slide numbers are the deck's own (the "h.v" number shown on each slide), so s56-f01.png is deck slide 56. A Manim
+// clip under a slide (press ↓) is saved as e.g. s36v2-f00.png and doesn't shift the numbers after it.
 // Requires the deck to be served:  python3 tools/serve.py 8001  (from slides/); PORT=<n> for another port
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -23,13 +25,16 @@ await page.waitForTimeout(500);
 
 const n = await page.evaluate(() => Reveal.getSlides().length);
 const report = [];
-for (let h = from - 1; h < Math.min(n, to); h++) {
+for (let h = 0; h < n; h++) {
+  const at = await page.evaluate((h) => Reveal.getIndices(Reveal.getSlides()[h]), h);   // {h, v}: h + 1 is the deck number
+  if (at.h + 1 < from || at.h + 1 > to) continue;
+  const label = `${String(at.h + 1).padStart(2, "0")}${at.v ? `v${at.v + 1}` : ""}`;
   const nf = await page.evaluate((h) => Reveal.getSlides()[h].querySelectorAll(".fragment").length, h);
   const states = lastOnly ? [...new Set([-1, nf - 1])] : Array.from({ length: nf + 1 }, (_, i) => i - 1);
   for (const f of states) {
     await page.evaluate(([h, f]) => { const i = Reveal.getIndices(Reveal.getSlides()[h]); Reveal.slide(i.h, i.v, f); }, [h, f]);
     await page.waitForTimeout(250);
-    const file = `${out}/s${String(h + 1).padStart(2, "0")}-f${String(f + 1).padStart(2, "0")}.png`;
+    const file = `${out}/s${label}-f${String(f + 1).padStart(2, "0")}.png`;
     await page.screenshot({ path: file });
     report.push(file);
   }
@@ -38,7 +43,7 @@ for (let h = from - 1; h < Math.min(n, to); h++) {
     const s = Reveal.getSlides()[h];
     return { h: s.scrollHeight, w: s.scrollWidth, missing: s.querySelectorAll(".bind-missing").length };
   }, h);
-  if (ov.h > 900 * 0.95 || ov.w > 1600 || ov.missing) console.log(`slide ${h + 1}: height ${ov.h}, width ${ov.w}, missing binds ${ov.missing}`);
+  if (ov.h > 900 || ov.w > 1600 || ov.missing) console.log(`slide ${label}: height ${ov.h}, width ${ov.w}, missing binds ${ov.missing}`);
 }
 console.log(`${report.length} screenshots in ${out}`);
 if (errors.length) console.log("console errors:\n" + [...new Set(errors)].join("\n"));

@@ -10,7 +10,7 @@
     const svg = svgFor(box, 0, 0, W, H, "narrative arc of the talk");
     svg.classList.add("arc-svg");
     const defs = el("defs", {}, svg);
-    const mid = `arrowhead-${Math.random().toString(36).slice(2, 8)}`;      // unique per instance (slides 6 and 51)
+    const mid = `arrowhead-${Math.random().toString(36).slice(2, 8)}`;      // unique per instance (deck slides 8 and 60)
     const mk = el("marker", { id: mid, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, defs);
     el("path", { d: "M0,0 L10,5 L0,10 z", fill: "var(--muted-2)" }, mk);
     const big = acts.filter((a) => !a.id.startsWith("DD")), dds = acts.filter((a) => a.id.startsWith("DD"));
