@@ -17,6 +17,8 @@ sessions. The statistic is the mean of the 50 runs. Writes
   plan timed again under another generator's name against its first timing in the block; `sessions`: a plan's
   mean in s2 against s1; `sessions_speedup`: the same for its time relative to the block's MinFill time), mode
   and time scale; `bench_noise_pairs.csv` has the pairs.
+- `results/bench_resolved.csv`: per circuit, which differences between its plans exceed the noise within a
+  block (the 95th percentile of the `controls` and `identical` differences at that time scale).
 - `results/bench_limits_summary.csv`: the three anytime solvers at each limit: fallbacks, plans identical to the
   10 s plan, contraction time and flops against the 10 s plan, planning seconds; `bench_limits_best.csv`: the
   best of the seven plans per circuit when the anytime solvers get each limit, against MinFill.
@@ -305,6 +307,42 @@ def planning(gen: pd.DataFrame) -> pd.DataFrame:
     return out.sort_values(["time_limit", "order"], ascending=[False, True], na_position="first").drop(columns="order")
 
 
+def resolved(tab: pd.DataFrame, P: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Which differences between a circuit's plans exceed the noise within a block (hyperindex mode, s1).
+
+    The threshold is the 95th percentile of the relative difference between two timings of the same plan in one
+    block (levels `controls` and `identical` pooled, per time scale of `SCALES`). Per circuit: the distinct
+    timed plans, the spread max / min, whether the fastest plan is resolved from MinFill's and from the second
+    fastest, and how many of the plan pairs are resolved."""
+    pool = P[P.level.isin(["controls", "identical"]) & (P["mode"] == "hyper")]
+    thr = {name: pool[(pool.scale_s >= lo) & (pool.scale_s < hi)].d.abs().quantile(0.95) for name, lo, hi in SCALES}
+
+    def threshold(t):
+        name = next(n for n, lo, hi in SCALES[1:] if lo <= t < hi)
+        return thr[name] if np.isfinite(thr[name]) else thr["all"]
+
+    h = tab[(tab["mode"] == "hyper") & (tab.timing_status == "ok")].drop_duplicates(["circuit", "hash"])
+    rows = []
+    for c, d in h.groupby("circuit"):
+        t = np.sort(d["mean"].to_numpy())
+        mf = d[d.generator == "mf"]["mean"]
+        th = threshold(t[0])
+        pairs = [(a, b) for i, a in enumerate(t) for b in t[i + 1:]]
+        rows.append(dict(circuit=c, family=d.family.iloc[0], tensors=d.tensors.iloc[0], plans=len(t), best_s=t[0],
+                         threshold=th, spread=t[-1] / t[0],
+                         mf_over_best=mf.iloc[0] / t[0] if len(mf) else np.nan,
+                         best_beats_mf=bool(len(mf) and rel(t[0], mf.iloc[0]) > th),
+                         best_beats_second=bool(len(t) > 1 and rel(t[0], t[1]) > th),
+                         pairs=len(pairs), pairs_resolved=sum(rel(a, b) > th for a, b in pairs)))
+    R = pd.DataFrame(rows)
+    S = pd.DataFrame([dict(
+        circuits=len(R), plans=int(R.plans.sum()), spread_median=R.spread.median(), spread_p90=R.spread.quantile(0.9),
+        best_beats_mf=int(R.best_beats_mf.sum()), best_beats_second=int(R.best_beats_second.sum()),
+        pairs=int(R.pairs.sum()), pairs_resolved=int(R.pairs_resolved.sum()),
+        **{f"threshold {k}": v for k, v in thr.items()})])
+    return R, S
+
+
 def loaded(gen: pd.DataFrame, raw: Path) -> pd.DataFrame:
     """The same generator runs on a node under heavy load from other jobs (`raw`: the set-aside output of
     `bench_generate.py run`), against the dataset's runs of the same circuits: planning seconds and plans."""
@@ -355,6 +393,8 @@ def main(argv=None):
     N, P = noise(T)
     N.to_csv(out / "bench_noise.csv", index=False)
     P.to_csv(out / "bench_noise_pairs.csv", index=False)
+    RV, RVS = resolved(tab, P)
+    RV.to_csv(out / "bench_resolved.csv", index=False)
     L, B = limits(tab, gen)
     L.to_csv(out / "bench_limits_summary.csv", index=False)
     B.to_csv(out / "bench_limits_best.csv", index=False)
@@ -370,7 +410,8 @@ def main(argv=None):
     if len(LD):
         LD.to_csv(out / "bench_planning_load.csv", index=False)
     pd.set_option("display.width", 250, "display.max_columns", 40, "display.float_format", "{:.4g}".format)
-    for name, df in (("noise", N), ("limits", L), ("best of seven", B), ("repeated runs", RS),
+    for name, df in (("noise", N), ("resolved differences", RVS), ("limits", L), ("best of seven", B),
+                     ("repeated runs", RS),
                      ("against the release's plans", VS), ("planning", PL.drop(columns="hosts")),
                      ("planning on a loaded node", LD)):
         print(f"\n== {name}\n{df.to_string(index=False)}")
