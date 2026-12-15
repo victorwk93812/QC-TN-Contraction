@@ -26,6 +26,14 @@ export OMP_NUM_THREADS=$N OPENBLAS_NUM_THREADS=$N MKL_NUM_THREADS=$N PYTHONPATH=
 echo "node $(hostname -s), job ${SLURM_JOB_ID:-}, threads $N, CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-}"
 if [ -n "${CUDA_VISIBLE_DEVICES:-}" ]; then
     nvidia-smi --query-gpu=index,uuid,pci.bus_id,name,driver_version,memory.total,memory.used,utilization.gpu --format=csv
+    # Refuse a GPU that something else is using: Slurm has handed out cards with processes started outside it
+    # (DGX102, GPU 0), and timings next to them are wrong. QCTN_ALLOW_BUSY_GPU=1 overrides.
+    APPS=$(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>/dev/null)
+    USED=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1)
+    if [ -z "${QCTN_ALLOW_BUSY_GPU:-}" ] && { [ -n "$APPS" ] || [ "${USED:-0}" -gt 64 ]; }; then
+        echo "GPU busy before the job started (processes: ${APPS:-none listed}; memory used: ${USED} MiB): not timing here"
+        exit 3
+    fi
 fi
 date +"start %F %T"
 "$PY" "$@"
