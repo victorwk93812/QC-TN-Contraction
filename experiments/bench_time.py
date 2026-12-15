@@ -60,6 +60,8 @@ from p4full_timing import fit_coefficients, gpu_snapshot, node_snapshot  # noqa:
 
 ITEMSIZE = 8  # complex64
 SESSIONS = ("s1", "s2")
+# PCI buses of a DGX-1's eight GPUs in the order of the node's GPU indices (checked against `scontrol show job -d`)
+DGX1_BUSES = ("06", "07", "0a", "0b", "85", "86", "89", "8a")
 
 
 def modes_of(session: str, sampled: bool) -> tuple[str, ...]:
@@ -297,6 +299,21 @@ def collect(a) -> None:
         for f in sorted(Path(raw).glob("timings/*/*.jsonl")):
             timings += read_jsonl(f)
     timings.sort(key=lambda t: (t["session"], t["position"]))
+    # The node's GPU index. Sessions started before `provenance.device` asked Slurm for it recorded
+    # nvidia-smi's index, which is 0 inside a job confined to its GPU; for those it follows from the PCI bus.
+    index = {}
+    for raw in a.raw:
+        for f in sorted(Path(raw).glob("tasks/*.json")):
+            i = json.loads(f.read_text())
+            dev = i["env"]["device"]
+            bus = (((i.get("start") or {}).get("gpus") or [{}])[0].get("pci.bus_id") or "")[-7:-5].lower()
+            if dev.get("index_from") == "slurm":
+                index[i["env"]["session"]] = dev["index"]
+            elif bus in DGX1_BUSES:
+                index[i["env"]["session"]] = DGX1_BUSES.index(bus)
+    for t in timings:
+        if t["session"] in index:
+            t["gpu_index"] = index[t["session"]]
     ds.timings = timings
     problems = ds.validate()
     if problems:
@@ -311,7 +328,7 @@ def collect(a) -> None:
             i = json.loads(f.read_text())
             e, g0 = i["env"], ((i.get("start") or {}).get("gpus") or [{}])[0]
             g1 = ((i.get("end") or {}).get("gpus") or [{}])[0]
-            rows.append(dict(session=e["session"], shard=i["shard"], node=e["node"], gpu_index=e["device"]["index"],
+            rows.append(dict(session=e["session"], shard=i["shard"], node=e["node"], gpu_index=index.get(e["session"], e["device"]["index"]),
                              device=e["device"]["model"], partition=e.get("partition"), job=e.get("slurm_job"),
                              array_job=e.get("array_job"), circuits=len(i["circuits"]),
                              timings=int((t.session == e["session"]).sum()), seconds=i.get("seconds"),

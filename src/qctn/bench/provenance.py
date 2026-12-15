@@ -141,17 +141,34 @@ def device_state() -> dict:
     return d
 
 
+def slurm_gpu_index() -> int | str | None:
+    """The node's index of the GPU Slurm gave this job (`scontrol show job -d`: `GRES=gpu:...(IDX:k)`), or None.
+    Inside a job that is confined to its GPU, `nvidia-smi` and CUDA number the visible device 0 whichever it is."""
+    job = os.environ.get("SLURM_JOB_ID")
+    if not job:
+        return None
+    m = re.search(r"GRES=\S*\(IDX:([0-9,-]+)\)", _run(["scontrol", "show", "job", "-d", job]))
+    if not m:
+        return None
+    return int(m[1]) if m[1].isdigit() else m[1]
+
+
 def device(backend: str = "cupy") -> dict:
-    """`model`, `index`, `uuid` and `memory_gb` of the device the process uses (the CPU model for numpy)."""
+    """`model`, `index`, `uuid`, `pci_bus` and `memory_gb` of the device the process uses (the CPU model for
+    numpy). `index` is the node's index of the GPU: Slurm's inside a job, `nvidia-smi`'s otherwise."""
     if backend != "cupy":
         return dict(model=cpu_model(), index=None, uuid=None, memory_gb=None)
     import cupy
 
     p = cupy.cuda.runtime.getDeviceProperties(cupy.cuda.Device().id)
-    d = dict(model=p["name"].decode(), index=None, uuid=None, memory_gb=round(p["totalGlobalMem"] / 2**30, 1))
-    out = _run(["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader,nounits"])
+    d = dict(model=p["name"].decode(), index=None, uuid=None, pci_bus=None,
+             memory_gb=round(p["totalGlobalMem"] / 2**30, 1))
+    out = _run(["nvidia-smi", "--query-gpu=index,uuid,pci.bus_id", "--format=csv,noheader,nounits"])
     if out:
         v = [x.strip() for x in out.splitlines()[0].split(",")]
-        if len(v) == 2:
-            d.update(index=int(v[0]) if v[0].isdigit() else v[0], uuid=v[1])
+        if len(v) == 3:
+            d.update(index=int(v[0]) if v[0].isdigit() else v[0], uuid=v[1], pci_bus=v[2])
+    s = slurm_gpu_index()
+    if s is not None:
+        d.update(index=s, index_from="slurm")
     return d
