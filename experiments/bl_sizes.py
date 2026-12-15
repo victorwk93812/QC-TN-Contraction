@@ -12,7 +12,8 @@ the prediction that lies beyond the calibration grid). Nothing is contracted.
 
 Series, each in order of size:
 
-- RQC: every grid `rows x cols` with 2 <= rows <= cols, rows x cols <= `--max-qubits`, depth `--depths`;
+- RQC: every grid `rows x cols` with 2 <= rows <= cols <= 12 and `--min-qubits` <= rows x cols <=
+  `--max-qubits`, depth `--depths`;
   square grids with the final Hadamard layer, as the catalog names them;
 - QFT, QFT_IQFT: n from 20 up; GHZ: n up to 20000;
 - every QASM family: every file the release has (`external/authors-data/circuits`), by its catalog name.
@@ -21,9 +22,14 @@ Series, each in order of size:
 A generated series stops after `--patience` instances in a row whose plan doesn't compile or has more than
 `--stop-gb` GB of live tensors: MinFill's plans grow unevenly, so a few misses don't end a series.
 
-`select` writes `results/bl_candidates.csv`: the instances whose MinFill plan fits (`--limit-gb`, by the count
-with copies) and is predicted to take `--min-s` to `--max-s` seconds, thinned to at most `--per-series` per
-series (evenly spaced in log seconds), plus `near` instances for the families that have none.
+`merge` joins several sweeps into one table. `select` writes `results/bl_candidates.csv`, the networks for the
+planning runs, one row per distinct network of the catalog's families:
+
+- `candidate`: the MinFill plan fits (`--limit-gb`, by the count with copies) and is predicted to take
+  `--min-s` to `--max-s` seconds; at most `--per-series` per series, evenly spaced in log seconds;
+- `near`: for a family without a candidate, its `--near` slowest fitting instances;
+- `frontier`: instances whose MinFill plan doesn't fit, evenly spaced over the swept part of the series in
+  `FRONTIER`, to see whether another generator's plan fits there.
 """
 from __future__ import annotations
 
@@ -76,7 +82,7 @@ def qasm_series() -> list[dict]:
 def all_series(a) -> list[dict]:
     lo, hi, step = (int(x) for x in a.depths.split(":"))
     out = []
-    for r in range(2, 9):
+    for r in range(2, 13):
         for c in range(r, 13):
             if r * c > a.max_qubits or r * c < a.min_qubits:
                 continue
@@ -145,6 +151,14 @@ def sweep(a) -> None:
     print(f"{len(df)} instances -> {a.out}; errors: {int(df.error.notna().sum()) if 'error' in df else 0}")
 
 
+def merge(a) -> None:
+    """Several sweeps as one table: one row per circuit name, the first file's row where they overlap."""
+    df = pd.concat([pd.read_csv(f) for f in a.files]).drop_duplicates("circuit")
+    df = df.sort_values(["series", "tensors", "circuit"]).reset_index(drop=True)
+    df.to_csv(a.out, index=False)
+    print(f"{len(df)} instances in {df.series.nunique()} series -> {a.out}")
+
+
 def classify(df: pd.DataFrame, limit_gb: float) -> pd.Series:
     """`fits`, `memory`, `labels` (over 52 einsum labels) or `error` per row."""
     err = df.error.fillna("") if "error" in df else pd.Series("", index=df.index)
@@ -166,23 +180,58 @@ def thin(d: pd.DataFrame, k: int) -> pd.DataFrame:
     return d.iloc[idx]
 
 
+def distinct_networks(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per network. In a generated series two names can give the same circuit (an RQC depth whose layer
+    has no gate on that grid adds nothing): the same series, gate count and tensor count. The smaller
+    parameter is kept."""
+    size = df.circuit.str.extract(r"(\d+)$")[0].astype(float)
+    df = df.assign(_size=size).sort_values(["series", "_size", "circuit"])
+    gen = ~df.series.str.startswith("qasm:")
+    keep = ~(gen & df.duplicated(["series", "gates", "tensors"]) & df.gates.notna())
+    return df[keep].drop(columns="_size")
+
+
+# Series whose instances beyond MinFill's limit get the seven generators too (role `frontier`), with how many:
+# is there a plan that fits where MinFill's doesn't?
+FRONTIER = {"QFT": 6, "QFT_IQFT": 6, "qasm:qft_nativegates_ibm_qiskit_opt3": 6, "RQC 3x7": 2, "RQC 3x8": 2,
+            "RQC 3x9": 2, "RQC 4x5": 2, "RQC 4x6": 2, "RQC 4x7": 2, "RQC 5x5": 2, "RQC 6x6": 2, "RQC 7x7": 2,
+            "RQC 2x11": 2, "RQC 5x10": 2, "RQC 10x10": 2}
+
+
+def spaced(d: pd.DataFrame, k: int) -> pd.DataFrame:
+    """`k` rows of `d` (in its order), evenly spaced, without the first: the positions i * n / k, i = 1..k."""
+    if len(d) <= k:
+        return d
+    return d.iloc[sorted({min(len(d) - 1, round(i * len(d) / k) - 1) for i in range(1, k + 1)})]
+
+
 def select(a) -> None:
-    df = pd.read_csv(a.sweep)
+    df = distinct_networks(pd.read_csv(a.sweep))
     df["fit"] = classify(df, a.limit_gb)
-    ok = df[(df.fit == "fits") & df.pred_a_s.between(a.min_s, a.max_s)]
+    df = df[df.tensors.fillna(0) <= a.max_tensors]
+    cat = df[df.catalog_family]
+    ok = cat[(cat.fit == "fits") & cat.pred_a_s.between(a.min_s, a.max_s)]
     picked = pd.concat([thin(d, a.per_series) for _, d in ok.groupby("series")]) if len(ok) else ok
     picked = picked.assign(role="candidate")
-    # families without a candidate: their slowest fitting instance, for the record
+    # families without a candidate: their slowest fitting instances, for the record
     near = []
-    for fam, d in df[df.fit == "fits"].groupby("family"):
+    for fam, d in cat[cat.fit == "fits"].groupby("family"):
         if fam not in set(picked.family):
-            near.append(d.sort_values("pred_a_s").tail(1).assign(role="near"))
-    out = pd.concat([picked, *near]).sort_values(["family", "pred_a_s"])
-    cols = ["circuit", "family", "series", "role", "source", "qubits", "tensors", "ops", "log2_flops", "peak_gb",
-            "peak_copy_gb", "pred_a_s", "pred_b_s", "beyond_grid_share", "top_terms", "mf_s", "in_bench"]
+            near.append(d.sort_values("pred_a_s").tail(a.near).assign(role="near"))
+    # beyond MinFill's limit: instances whose MinFill plan doesn't fit
+    frontier = []
+    for s, k in FRONTIER.items():
+        d = cat[(cat.series == s) & cat.fit.isin(["memory", "labels"])]
+        d = d.assign(_size=d.circuit.str.extract(r"(\d+)$")[0].astype(float)).sort_values("_size")
+        frontier.append(spaced(d, k).drop(columns="_size").assign(role="frontier"))
+    out = pd.concat([picked, *near, *frontier]).drop_duplicates("circuit")
+    out = out.sort_values(["family", "role", "pred_a_s"])
+    cols = ["circuit", "family", "series", "role", "fit", "source", "qubits", "tensors", "ops", "log2_flops",
+            "peak_gb", "peak_copy_gb", "pred_a_s", "pred_b_s", "beyond_grid_share", "top_terms", "mf_s", "in_bench"]
     out[cols].to_csv(a.out, index=False)
     print(out.groupby(["family", "role"]).agg(n=("circuit", "size"), s_min=("pred_a_s", "min"),
-                                               s_max=("pred_a_s", "max")).round(2).to_string())
+                                               s_max=("pred_a_s", "max"), tensors_max=("tensors", "max"))
+          .round(2).to_string())
     print(f"{len(out)} instances -> {a.out}")
 
 
@@ -198,15 +247,20 @@ def main(argv=None):
     p.add_argument("--patience", type=int, default=12)
     p.add_argument("--stop-gb", type=float, default=64.0)
     p.add_argument("--only", default="", help="regular expression on the series name")
+    p = sub.add_parser("merge")
+    p.add_argument("files", nargs="+")
+    p.add_argument("--out", default=str(B.RESULTS / "bl_sweep.csv"))
     p = sub.add_parser("select")
     p.add_argument("--sweep", default=str(B.RESULTS / "bl_sweep.csv"))
     p.add_argument("--out", default=str(B.RESULTS / "bl_candidates.csv"))
-    p.add_argument("--limit-gb", type=float, default=B.CARD_GB)
+    p.add_argument("--limit-gb", type=float, default=B.FIT_GB)
     p.add_argument("--min-s", type=float, default=1.0)
     p.add_argument("--max-s", type=float, default=60.0)
-    p.add_argument("--per-series", type=int, default=3)
+    p.add_argument("--per-series", type=int, default=4)
+    p.add_argument("--near", type=int, default=2, help="instances of a family that has no candidate")
+    p.add_argument("--max-tensors", type=int, default=40000, help="larger networks are left out")
     a = ap.parse_args(argv)
-    {"sweep": sweep, "select": select}[a.cmd](a)
+    {"sweep": sweep, "merge": merge, "select": select}[a.cmd](a)
 
 
 if __name__ == "__main__":
