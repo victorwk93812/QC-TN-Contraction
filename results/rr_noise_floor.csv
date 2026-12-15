@@ -1,0 +1,35 @@
+what,subset,predictor,circuits,spearman_circuits,spearman_median,spearman_mean,same_best,tie_best,regret_rel_mean,regret_rel_median,regret_rel_max,regret_s_sum,regret_res_rel_mean,regret_res_s_sum,regret_below_res,q50,q90,q95,q99,below_resolution
+"second timing in the same block (simulated, mean of 200 draws)",all,remeasured,250,245,0.950145,0.901947,0.71622,0.9807,0.00295986,0,0.0418614,0.101051,0.000670882,0.021922,0.811942,,,,,
+"second timing in the same block (simulated, mean of 200 draws)",std7,remeasured,248,243,0.956786,0.885891,0.766835,0.982782,0.00267703,0,0.0414736,0.0931667,0.000602802,0.0173228,0.834886,,,,,
+"second session (other nodes), same plans",all,second_session,42,42,0.941126,0.859519,0.642857,0.97619,0.00355364,0,0.0319672,0.013453,0.000761123,0.0029311,0.782124,,,,,
+"second session (other nodes), same plans",all,flops,42,42,0.360832,0.278435,0.152778,0.380952,0.0676807,0.0468917,1.12653,0.370211,0.0640771,0.359283,0.0295186,,,,,
+"second session (other nodes), same plans",all,cm,42,42,0.904762,0.822755,0.642857,0.97619,0.00395629,0,0.04,0.0124344,0.000952381,0.0005857,0.952897,,,,,
+"second session (other nodes), same plans",all,cm_add,42,42,0.880952,0.790118,0.595238,0.880952,0.0082026,0,0.0570933,0.0283938,0.00550269,0.0190799,0.328026,,,,,
+"second session (other nodes), same plans",all,cm_b,42,42,0.910714,0.809949,0.619048,0.952381,0.00506396,0,0.0465221,0.0158978,0.00206005,0.0040491,0.745304,,,,,
+"second session (other nodes), same plans",all,two,42,42,0.563636,0.378748,0.172902,0.380952,0.0681586,0.0395473,1.12653,0.391191,0.0632634,0.377871,0.034052,,,,,
+"second session (other nodes), same plans",all,paper_ndcg,42,42,0.521212,0.498941,0.335317,0.666667,0.0475264,0.012007,1.12653,0.259622,0.0429331,0.244707,0.0574488,,,,,
+"second session (other nodes), same plans",all,paper_pair,42,42,0.526991,0.482163,0.284524,0.619048,0.0491374,0.0167403,0.960031,0.482443,0.0444019,0.462708,0.0409069,,,,,
+"second session (other nodes), same plans",all,direct,42,42,0.471829,0.440062,0.296429,0.595238,0.0284474,0.0158964,0.119046,0.180773,0.0239261,0.163967,0.092966,,,,,
+"second session (other nodes), same plans",all,res_level,42,42,0.933983,0.843375,0.714286,0.952381,0.00407672,0,0.0465221,0.010551,0.00206005,0.0040491,0.616235,,,,,
+"second session (other nodes), same plans",all,res_order,42,42,0.909957,0.851187,0.714286,1,0.0023169,0,0.0209971,0.0086385,0,0,1,,,,,
+"second session (other nodes), same plans",all,res_order_cost,42,42,0.928571,0.852435,0.714286,0.97619,0.00336435,0,0.0465221,0.0120184,0.00110767,0.0034634,0.711825,,,,,
+"second session (other nodes), same plans",all,rank_cm,42,42,0.928571,0.855516,0.642857,0.97619,0.00389999,0,0.04,0.0165151,0.000952381,0.0005857,0.964536,,,,,
+"second session (other nodes), same plans",std7,second_session,42,42,0.953571,0.853741,0.738095,0.97619,0.00271761,0,0.0319672,0.0108788,0.000761123,0.0029311,0.730569,,,,,
+"second session (other nodes), same plans",std7,flops,42,42,0.307814,0.222058,0.128968,0.380952,0.06675,0.0468917,1.12653,0.367471,0.0631384,0.356524,0.029792,,,,,
+"second session (other nodes), same plans",std7,cm,42,42,0.871429,0.810134,0.714286,0.97619,0.00394785,0,0.04,0.0139584,0.000952381,0.0005857,0.95804,,,,,
+"second session (other nodes), same plans",std7,cm_add,42,42,0.871429,0.77476,0.642857,0.880952,0.00789158,0,0.0570933,0.0271934,0.00530581,0.0183217,0.326245,,,,,
+"second session (other nodes), same plans",std7,cm_b,42,42,0.892857,0.797889,0.738095,0.97619,0.00347903,0,0.04,0.0093986,0.000952381,0.0005857,0.937682,,,,,
+"second session (other nodes), same plans",std7,two,42,42,0.446429,0.329737,0.150794,0.404762,0.0668891,0.0401075,1.12653,0.388681,0.0617937,0.375262,0.0345243,,,,,
+"second session (other nodes), same plans",std7,paper_ndcg,42,42,0.557143,0.475346,0.359127,0.619048,0.049128,0.0150028,1.12653,0.277676,0.0455037,0.268817,0.031904,,,,,
+"second session (other nodes), same plans",std7,paper_pair,42,42,0.553547,0.44812,0.332143,0.571429,0.0258129,0.0179782,0.108985,0.125167,0.0224443,0.107905,0.137916,,,,,
+"second session (other nodes), same plans",std7,direct,42,42,0.423451,0.37739,0.284524,0.595238,0.0289033,0.0158964,0.119046,0.177761,0.0244178,0.164561,0.0742586,,,,,
+"second session (other nodes), same plans",std7,res_level,42,42,0.892857,0.841597,0.761905,0.952381,0.0035955,0,0.04,0.0084633,0.0016589,0.0023085,0.727234,,,,,
+"second session (other nodes), same plans",std7,res_order,42,42,0.875,0.843297,0.785714,1,0.00197404,0,0.0209971,0.0077654,0,0,1,,,,,
+"second session (other nodes), same plans",std7,res_order_cost,42,42,0.910714,0.845678,0.809524,0.97619,0.0026123,0,0.0296737,0.0093851,0.000706517,0.0017228,0.816432,,,,,
+"second session (other nodes), same plans",std7,rank_cm,42,42,0.928571,0.837716,0.738095,0.952381,0.00376782,0,0.04,0.014191,0.0016589,0.0023085,0.837327,,,,,
+error in the ratio of two times,"two timings of one plan, same block",,905,,,,,,,,,,,,,0.00508361,0.0183935,0.02665,0.0406658,0.950276
+error in the ratio of two times,"cost model, pairs of plans of a circuit",,7292,,,,,,,,,,,,,0.015152,0.0498839,0.0802579,0.347614,0.731075
+error in the ratio of two times,cost model + res_order (cv),,7292,,,,,,,,,,,,,0.010874,0.0422703,0.0628837,0.155621,0.809929
+error in the ratio of two times,cost model + res_order (lofo),,7292,,,,,,,,,,,,,0.0125985,0.0484408,0.0738417,0.162772,0.769885
+error in the ratio of two times,"cost model, pairs among the seven standard plans",,4326,,,,,,,,,,,,,0.014719,0.0442439,0.0646468,0.153031,0.75705
+error in the ratio of two times,"flops, pairs of plans of a circuit",,7292,,,,,,,,,,,,,1.01523,3.50504,4.47076,7.21007,0.0363412
