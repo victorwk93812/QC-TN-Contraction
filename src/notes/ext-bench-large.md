@@ -433,6 +433,12 @@ plan records of the seven generators, 967 distinct plans, 1294 timing records), 
 - **Extension: cotengra search**, at about the seven's planning time: where its plan fits (28 or 29 of the 49
   candidates per objective) it is faster than the best of seven on 14 to 17 and slower on 7 to 9; on 14
   candidates neither of its plans runs. It runs on 7 frontier networks where none of the seven does.
+- **Additions (S9, kept apart from the numbers above).** Twelve of the candidates with two more gate draws: the
+  best generator is the same for every draw, the outcome class holds (no saving stays no saving, 85 to 93%
+  stays there), and on two networks another draw puts MinFill's plan over the memory limit. Forty more RQC
+  depths: 35% saved in the sum, set break-even 89; with the reference candidates, 89 networks: 42% saved,
+  break-even 63 (33 at 1 s limits), MinFill plus FlowCutter at 1 s 2.4 for the set, within one contraction on
+  13 networks and never on 53.
 
 ## S2. What was timed
 
@@ -699,3 +705,150 @@ in the tables are the measured ones.
 - The memory rule failed for other generators' plans between 11 and 13 GB; the cause is not established.
 - The extension's searches had 1 to 10 trials each; with KaHyPar or cotengra's compiled back end the outcome
   would differ.
+
+## S9. Additions after the reference session: other gate draws, more depths
+
+The reference session left hours of the budget unused, and the user approved two additions, kept apart from the
+reference numbers above. `experiments/bl_additions.py` chose 64 networks by rules fixed before any of them was
+planned or timed (`results/bl_add_circuits.csv`):
+
+- **Other gate draws (24 networks).** Twelve of the reference set's arithmetic-bound RQC candidates, built
+  again with seeds 1 and 2 (`<name>[seed=k]`, own network records; the reference set is seed 42). The twelve
+  span the measured outcomes: by the `best7` saving in the reference session, four with no faster plan (under
+  2.7%), four in the middle (30 to 75%), four with a large saving (85% and more); within each class sorted by
+  MinFill time and taken evenly spaced.
+- **More depths (40 networks, seed 42)**, from stage 1's sweep by its predictions alone: (a) on each of the
+  eight grids of at most 24 qubits with several fitting depths of a second or more (2x9, 2x10, 2x11, 2x12, 3x6,
+  3x7, 4x4, 4x5), three more depths, evenly spaced in log predicted seconds (24 networks, 1.0 to 5.0 s
+  predicted); (b) of the grids with no network in the reference list, the sixteen whose slowest fitting MinFill
+  plan is predicted slowest, that network each (0.6 to 1.0 s predicted; fifteen wider grids from 3x10 to 9x9,
+  and 2x8). Two of the (a) networks had their MinFill plan timed in stage 1's probes (RQC 3x7 depth 82, 2x11
+  depth 199); no other plan of any of the 64 had been timed.
+
+Same procedure as the reference session. Planning: Slurm array 256862 (16 tasks of 8 CPUs on DGX109 and DGX110,
+load 8.4 at the median, Girvan-Newman stopped at 300 s on 12 networks, 5.2 task-hours; 640 runs, 534 distinct
+plans). Timing: session `a1`, jobs 256878 to 256885, 16 December, 02:59 to 03:53, four tasks each on DGX109 and
+DGX110 (GPUs 0 to 3, empty at the start), 656 timing records (273 plans timed, 2 out of memory, 259 not run,
+122 MinFill controls) in 6.75 GPU-hours. Data: `results/bench_large_v1_additions/`; tables
+`results/bl_add_planning.csv`, `bl_timings_add.csv`, `bl_res_add_*.csv`, `bl_res_seeds.csv`,
+`bl_res_combined.csv`. The extension (cotengra search) was not run on the additions.
+
+**Other gate draws** (`results/bl_res_seeds.csv`; `best7`, Girvan-Newman limit 30 s; saving against MinFill):
+
+| network | seed 42: MinFill s, best, saving | seed 1 | seed 2 | best generator the same | saving within 10 points |
+|---|---|---|---|---|---|
+| RQC 2x10 depth 481 | 3.18, `mf`, 0% | 3.44, `mf`, 0% | 3.18, `mf`, 0% | yes | yes |
+| RQC 2x11 depth 318 | 7.66, `mf`, 0% | MinFill's plan doesn't fit (16.0 GB), no plan of the seven does | 7.07, `mf`, 0% | yes (two draws) | yes |
+| RQC 4x5 depth 108 | 2.07, `mf`, 0% | 1.95, `mf`, 0% | 2.26, `mf`, 0% | yes | yes |
+| RQC 4x5 depth 133 | 1.10, `mf`, 0% | MinFill's doesn't fit (18.1 GB); `jdrasil` runs, 1.30 s | MinFill's doesn't fit; `jdrasil`, 1.20 s | no MinFill time to compare | |
+| RQC 2x9 depth 303 | 1.09, `tamaki`, 35% | 0.91, `tamaki`, 21% | 1.06, `tamaki`, 33% | yes | no |
+| RQC 2x9 depth 417 | 3.26, `jdrasil`, 68% | 2.72, `jdrasil`, 43% | 2.71, `jdrasil`, 54% | yes | no |
+| RQC 5x11 depth 27 | 1.42, `jdrasil`, 63% | 1.36, `jdrasil`, 58% | 1.39, `jdrasil`, 66% | yes | yes |
+| RQC 4x5 depth 258 | 7.49, `tamaki`, 55% | 6.67, `tamaki`, 51% | 8.04, `tamaki`, 59% | yes | yes |
+| RQC 5x10 depth 22 | 1.12, `jdrasil`, 87% | 1.03, `jdrasil`, 86% | 0.98, `jdrasil`, 86% | yes | yes |
+| RQC 3x8 depth 52 | 1.41, `fc`, 90% | 1.40, `fc`, 89% | 1.39, `fc`, 89% | yes | yes |
+| RQC 3x9 depth 51 | 2.21, `fc`, 91% | 1.42, `fc`, 85% | 2.18, `fc`, 91% | yes | yes |
+| RQC 5x5 depth 42 | 3.49, `fc`, 93% | 3.33, `fc`, 92% | 3.32, `fc`, 92% | yes | yes |
+
+- **The best generator is the same for every draw** on all eleven networks with a MinFill time in more than one
+  draw. The classes hold: no faster plan stays no faster plan, a large saving stays within 6 points (85 to 93%);
+  the two middle networks on the 2x9 grid move by 14 and 25 points.
+- The MinFill time itself moves with the draw by up to 20% on most networks and by a factor of 1.56 on one (3x9
+  depth 51: 2.21, 1.42, 2.18 s), and **on two of the twelve networks another draw puts MinFill's plan over the
+  memory limit** (16.0 and 18.1 GB against 10.9 and 10.1 GB with seed 42). So the list of what fits belongs to
+  the draw; the outcome class of a grid and depth, on this sample, doesn't.
+- Break-even per network (`best7`) stays within a factor of about two across draws (RQC 5x5 depth 42: 10.9, 11.4,
+  11.5; 2x9 depth 417: 34, 66, 52). For the 21 networks with a MinFill time: 46% saved in the sum, set
+  break-even 44 (`best7`), 20 (`best7_1s`), 1.6 (`mf_fc1`, which pays within one contraction on 6).
+
+**More depths** (`results/bl_res_add_strategies.csv`; MinFill ran on all 40; Girvan-Newman limit 30 s):
+
+| | networks | MinFill, sum s | `best7`: saved, sum (median) | no faster plan | break-even of the set (median network) | `best7_1s` | `mf_fc1`: saved, break-even of the set, pays within 1 / 10 |
+|---|---|---|---|---|---|---|---|
+| (a) narrow grids, 16 to 24 qubits | 24 | 59.0 | 25% (16%) | 11 | 108 (95 of the 13 with a saving) | 30%, 52 | 1.3%, 33, 0 / 1 |
+| (b) grids not in the list | 16 | 13.6 | 77% (82%) | 0 | 62 (57) | 76%, 21 | 75%, 1.6, 0 / 16 |
+| all 40 | 40 | 72.6 | 35% (47%) | 11 | 89 (89) | 39%, 40 | 15%, 3.8, 0 / 17 |
+
+- The two rules fall on the two sides found in the reference set. On the narrow deep grids MinFill's plan is
+  the fastest that fits on 11 of 24 networks, and where there is a saving it is Jdrasil's, Tamaki's or FlowCutter's plan and
+  costs 43 to 79 s of planning. On the wider grids every network has a much faster plan (FlowCutter's on 5 at
+  10 s and on 9 at 1 s, Jdrasil's on 7), and FlowCutter's 1 s plan alone gets 75% of the MinFill time back; with
+  a MinFill time of 0.6 to 1 s it needs 1.6 contractions to pay for its 1.2 s, so it pays within ten on all 16
+  and within one on none.
+- The cost model's pick takes 47.49 s in the sum, the oracle 47.49 s; no pick failed.
+- Memory: all 61 MinFill plans up to 13 GB ran (reference and additions together: 136 of 136). Of the other
+  generators' plans, the 6 between 11 and 13 GB ran here (reference and additions together: 16 ran, 8 out of
+  memory); the two that ran out of memory were at 15.2 and 15.5 GB.
+- The cost model: -10.5% at the median on large-step plans, MinFill's -9.7%, Tamaki's -17% (a tenth of them
+  under -37%); as in S5.
+- Noise within a block: 0.16% at the median, 0.55% at the 95th percentile, largest 1.2% (183 pairs).
+
+**Combined** (`results/bl_res_combined.csv`): the reference set's 49 arithmetic-bound candidates and the 40
+added depths, 89 networks, one gate draw each (seed 42). The networks with other draws are repeats of reference
+networks and are not in these sums.
+
+| strategy | contraction, sum s (MinFill 191.5) | saved, sum | median network | planning, median s | break-even of the set | of the median network | pays within 1 / 10 / 30 / 100 | never |
+|---|---|---|---|---|---|---|---|---|
+| `best7` | 111.1 | 42% | 63% | 58.2 | 63 | 64 | 0 / 0 / 16 / 51 | 23 |
+| `best7_1s` | 111.4 | 42% | 55% | 31.4 | 33 | 35 | 0 / 14 / 42 / 58 | 23 |
+| `model7` | 111.1 | 42% | 63% | 58.2 | 65 | 66 | 0 / 0 / 15 / 51 | 23 |
+| `flops7` | 123.4 | 36% | 63% | 58.2 | 77 | 67 | 0 / 0 / 15 / 51 | 24 |
+| `mf_fc1` | 153.1 | 20% | 0% | 1.23 | 2.4 | never | 13 / 35 / 36 / 36 | 53 |
+
+The picture of the reference set stands with the additions: about four tenths of the MinFill time saved in the
+sum by the seven; a set-level break-even of 63 contractions at the standard limits and 33 at 1 s limits (51 and
+29 on the reference set alone, 89 and 40 on the added depths alone, which hold more of the narrow grids); a
+quarter of the networks where nothing fitting beats MinFill; and MinFill plus FlowCutter at 1 s paying within
+ten contractions on 35 of 89 networks, within one on 13, and never on 53. With Girvan-Newman as it ran (300 s),
+the `best7` break-even of the 89 is 154.
+
+## S10. GPU time, and what is not established
+
+| | jobs | GPU-hours |
+|---|---|---|
+| stage 1 probes | 256807, 256810, 256811, 256829 | 0.41 |
+| reference session `s1` | 256848 to 256855 | 9.74 |
+| second session `s2` | 256859 to 256861 | 1.64 |
+| additions `a1` | 256878 to 256885 | 6.75 |
+| all | | **18.54** of 30 |
+
+CPU (compute nodes, 8 CPUs a task): sweeps about 0.3 task-hours, planning of the 117 networks 4.9, of the 64 added
+5.2, the extension's searches 5.0.
+
+Not established, beyond the limits in S8: the savings on other GPU models or executors; the 10 to 60 s range
+(needs slicing); what the three anytime solvers return under other loads or seeds of their own; why the other
+generators' plans run out of memory between 11 and 13 GB by the count; the per-element prices beyond 2^26
+elements that Tamaki's plans need; whether the outcome classes hold across gate draws on more than these twelve
+networks.
+
+## Reproduce (stage 2)
+
+    P="PYTHONPATH=src .venv/bin/python"
+    $P experiments/bl_generate.py collect --raw results/raw/bl/gen1 --dataset results/bench_large_v1
+    $P experiments/bl_ext_cotengra.py circuits
+    sbatch --array=0-15 -p normal -t 01:30:00 --cpus-per-task=8 scripts/slurm/bl_run.sbatch \
+        experiments/bl_ext_cotengra.py run --out results/raw/bl/ext_cotengra                         # 256830
+    $P experiments/bl_ext_cotengra.py collect --raw results/raw/bl/ext_cotengra
+    $P experiments/bl_time.py inventory
+    sbatch -p nchc,normal --exclude=DGX102 -w <node> -t 03:30:00 scripts/slurm/bl_time.sbatch s1 --shard <0..7>   # 256848-256855
+    sbatch -p nchc,normal --exclude=DGX102 -w <another node> -t 02:00:00 scripts/slurm/bl_time.sbatch s2 --circuits <list>   # 256859-256861
+    $P experiments/bl_time.py collect --raw results/raw/bl/time1
+    $P experiments/bl_results.py                       # the reference set; with the additions' tables present, those too
+    $P experiments/bl_additions.py select              # needs results/bl_res_circuits.csv of the reference session
+    BL_TAG=gen_add sbatch --array=0-15 -p normal -t 02:00:00 scripts/slurm/bl_generate.sbatch --gn-limit 300 \
+        --circuits-file results/bl_add_circuits.csv                                                   # 256862
+    $P experiments/bl_generate.py collect --raw results/raw/bl/gen_add --out results/bl_add_planning.csv \
+        --dataset results/bench_large_v1_additions
+    A="--dataset results/bench_large_v1_additions --ext --circuits-file results/bl_add_circuits.csv"
+    $P experiments/bl_time.py inventory $A --sizes results/bl_add_planning.csv --sessions a1 --tag _add
+    BL_TAG=time_add sbatch -p nchc,normal --exclude=DGX102 -w <node> -t 03:00:00 scripts/slurm/bl_time.sbatch a1 \
+        --shard <0..7> $A --shards-file results/bl_time_shards_add.csv                                # 256878-256885
+    $P experiments/bl_time.py collect --raw results/raw/bl/time_add $A --tag _add
+    $P experiments/bl_results.py
+
+The second session's circuits per job are in `results/bl_sessions.csv` and `bl_timings.csv` (session `s2`): each
+network ran on another node than in `s1`. Loading and checking the datasets needs none of this:
+
+    from qctn.bench import Dataset
+    for d in ("bench_large_v1", "bench_large_v1_ext_cotengra", "bench_large_v1_additions"):
+        assert Dataset.load(f"results/{d}").validate() == []
