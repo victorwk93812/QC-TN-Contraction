@@ -19,6 +19,10 @@ Strategies (`run | pick`):
 - `fixed@N | cm`                           MinFill plus the fixed set of at most two configurations (possibly
                                            none) with the least total time for N contractions on the training
                                            circuits (folds of circuits / families held out);
+- `gate@N | cm`                            MinFill, plus FlowCutter at 1 s where the MinFill plan has at least
+                                           2^theta flops; theta is the threshold with the least total time for N
+                                           contractions on the training circuits. No feature beyond the MinFill
+                                           plan's flop count, which compiling it gives;
 - `top1`, `top2 | cm`                      MinFill plus the one or two configurations the selector ranks first
                                            (`qctn.rank.select.GeneratorSelector`: trees on each configuration's
                                            measured relative saving, from features of the network and of the
@@ -71,6 +75,8 @@ CANDIDATES = ("gn", "minfill_mrs", "minfillbg_mrs", "fc", "tamaki", "jdrasil", "
 REPEATS = (1, 10, 100, 1000, 10000)
 PRICE = ("compile_s", "steps_s", "predict_s")  # what picking by the cost model costs per candidate
 SPLITS = ("cv", "lofo")
+GATE = "fc@1"  # the configuration behind the flops threshold
+THRESHOLDS = [float(k) for k in range(20, 44)] + [np.inf]  # log2 flops of the MinFill plan; inf: never
 
 
 def write(df: pd.DataFrame, name: str) -> None:
@@ -189,6 +195,7 @@ def evaluate(c: pd.DataFrame, x: pd.DataFrame, sel_g: dict, sel_p: dict, call_s:
             r = S.process_row(by_c[circuit], s, "score", "cm", candidate_cost=PRICE)
             over[i, j], tpick[i, j] = r["overhead_s"], r["t_pick"]
     set_names = list(sets)
+    flops = x.mf_log2_flops.to_numpy(float)
 
     learned_extra = x.network_inputs_s + x.mf_describe_s + 2 * call_s
     for circuit in x.index:
@@ -228,6 +235,14 @@ def evaluate(c: pd.DataFrame, x: pd.DataFrame, sel_g: dict, sel_p: dict, call_s:
                 for circuit in x.index[te]:
                     r = add(f"fixed@{n:g} ({split}) | cm", circuit, sets[name], n=n, split=split)
                     r["fixed_set"] = name
+                # one number, one threshold: FlowCutter at 1 s where the MinFill plan has at least 2^theta flops
+                j0, j1 = set_names.index("none"), set_names.index(GATE)
+                cost0, cost1 = over[:, j0] + n * tpick[:, j0], over[:, j1] + n * tpick[:, j1]
+                train = [np.where(flops[~te] >= th, cost1[~te], cost0[~te]).sum() for th in THRESHOLDS]
+                theta = THRESHOLDS[int(np.argmin(train))]
+                for circuit, lf in zip(x.index[te], flops[te]):
+                    r = add(f"gate@{n:g} ({split}) | cm", circuit, (GATE,) if lf >= theta else (), n=n, split=split)
+                    r["threshold"] = theta
         G, Pl = sel_g[split], sel_p[split]
         for k in (1, 2):
             for circuit, s in zip(x.index, S.choose_top(G, k)):
@@ -382,13 +397,14 @@ def main(argv=None):
                        "mf+jdrasil | cm", "mf+jdrasil@1 | cm", "top1 (cv) | cm", "top1 (lofo) | cm",
                        "top2 (cv) | cm", "oracle_one | oracle"]
     order = {k: i for i, k in enumerate(rr_data.FLOP_BINS[1])}
-    bf = summarise(d[d.strategy.isin(main_strategies) | d.strategy.str.startswith(("pay@", "fixed@", "oracle_pay@"))],
+    bf = summarise(d[d.strategy.isin(main_strategies) | d.strategy.str.startswith(("pay@", "fixed@", "gate@", "oracle_pay@"))],
                    ["flops_bin"])
     write(bf.sort_values("flops_bin", key=lambda k: k.map(order), kind="stable"), "rr_select_by_flops.csv")
     bn = by_n(d)
     write(bn, "rr_select_by_n.csv")
     fx = d[d.strategy.str.startswith("fixed@")]
     print(fx.groupby(["strategy", "fixed_set"]).size().to_string())
+    print(d[d.strategy.str.startswith("gate@")].groupby(["strategy", "threshold"]).size().to_string())
     write(versus_full_process(s), "rr_vs_full_process.csv")
     pd.set_option("display.width", 250)
     pd.set_option("display.max_rows", 500)
