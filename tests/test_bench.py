@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 
 from qctn import builders as B
-from qctn.bench import Dataset, from_ssa, make, network_hash, plan_hash, read_jsonl, stats, to_ssa, validate, write_jsonl
-from qctn.bench import protocol
+from qctn.bench import (Dataset, from_ssa, make, network_hash, plan_hash, protocol, read_jsonl, stats, to_ssa,
+                        validate, write_jsonl)
 from qctn.bench.provenance import effective_seed, generator_version, host_class
 from qctn.bench.records import FORMAT
 from qctn.catalog import candidates

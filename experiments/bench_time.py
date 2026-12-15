@@ -328,8 +328,9 @@ def collect(a) -> None:
             i = json.loads(f.read_text())
             e, g0 = i["env"], ((i.get("start") or {}).get("gpus") or [{}])[0]
             g1 = ((i.get("end") or {}).get("gpus") or [{}])[0]
-            rows.append(dict(session=e["session"], shard=i["shard"], node=e["node"], gpu_index=index.get(e["session"], e["device"]["index"]),
-                             device=e["device"]["model"], partition=e.get("partition"), job=e.get("slurm_job"),
+            rows.append(dict(session=e["session"], shard=i["shard"], node=e["node"],
+                             gpu_index=index.get(e["session"], e["device"]["index"]), device=e["device"]["model"],
+                             partition=e.get("partition"), job=e.get("slurm_job"),
                              array_job=e.get("array_job"), circuits=len(i["circuits"]),
                              timings=int((t.session == e["session"]).sum()), seconds=i.get("seconds"),
                              errors=sum("error" in c for c in i["circuits"]),

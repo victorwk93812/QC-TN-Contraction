@@ -226,7 +226,8 @@ def repeats(gen: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         circuits=("circuit", "size"), all_runs_identical=("distinct_plans", lambda x: int((x == 1).sum())),
         three_distinct=("distinct_plans", lambda x: int((x == 3).sum())),
         mixed_fallback=("fallbacks", lambda x: int(((x > 0) & (x < 3)).sum())),
-        log2_flops_range_median=("log2_flops_range", "median"), log2_flops_range_p90=("log2_flops_range", lambda x: x.quantile(0.9)),
+        log2_flops_range_median=("log2_flops_range", "median"),
+        log2_flops_range_p90=("log2_flops_range", lambda x: x.quantile(0.9)),
         log2_flops_range_max=("log2_flops_range", "max"), max_rank_range_max=("max_rank_range", "max")).reset_index()
     return R, S.sort_values(["generator", "time_limit"], ascending=[True, False])
 
@@ -320,7 +321,8 @@ def loaded(gen: pd.DataFrame, raw: Path) -> pd.DataFrame:
         df = d.hyper_log2_flops_loaded.astype(float) - d.hyper_log2_flops.astype(float)
         out.append(dict(generator=g, time_limit=lim, runs=len(d), circuits=d.circuit.nunique(),
                         load1_loaded=d.meta_load1_loaded.median(), load1=d.meta_load1.median(),
-                        planning_ratio_median=r.median(), planning_ratio_p90=r.quantile(0.9), planning_ratio_max=r.max(),
+                        planning_ratio_median=r.median(), planning_ratio_p90=r.quantile(0.9),
+                        planning_ratio_max=r.max(),
                         same_plan=int((d.hash == d.hash_loaded).sum()),
                         fallback_loaded=int(d.fallback_loaded.sum()), fallback=int(d.fallback.sum()),
                         d_log2_flops_median=df.median(), d_log2_flops_p90=df.quantile(0.9), d_log2_flops_max=df.max(),
