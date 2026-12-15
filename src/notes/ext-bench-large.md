@@ -384,3 +384,318 @@ quality.
 The probed circuits are the `circuit` column of `results/bl_probes.csv`. The first sweep (256802) ran with the
 memory limit at the card's 15.8 GB; the limit of 13.0 GB came from the probes and is applied in `select` and in
 the tables.
+
+# Stage 2: the run
+
+The user chose option C: every listed network with a plan that fits. All 117 networks of the list went into the
+reference session (the 27 frontier networks without a fitting plan only produce "not run" records). Decisions
+taken with the user before the run: the range stays 1 to 7.5 s, no slicing; stage 1's plans and planning times
+are reused; the cost model is used as it is (no grid extension); every plan up to the card's 15.8 GB by the count
+with copies is attempted; the long-run rule of section 5. **Girvan-Newman is counted with a limit of 30 s: a
+run that took longer gives no plan and costs 30 s. That limit is our choice, not the paper's**; the runs were
+given 300 s, and every table has that variant next to it.
+
+Code: `experiments/bl_time.py` (timing), `bl_ext_cotengra.py` (extension: cotengra search), `bl_additions.py`
+(networks added later), `bl_results.py` (analysis); `scripts/slurm/bl_time.sbatch`. Data, in the benchmark's
+format (`qctn.bench`, [`ext-benchmark.md`](ext-benchmark.md)): `results/bench_large_v1/` (117 networks, 1170
+plan records of the seven generators, 967 distinct plans, 1294 timing records), `results/bench_large_v1_ext_cotengra/`
+(extension: cotengra search; 98 networks, 196 plans, 226 timing records) and
+`results/bench_large_v1_additions/` (section S9). Tables: `results/bl_timings.csv` (one row per timing record),
+`results/bl_res_*.csv`; session calibrations `results/bl_cal/`.
+
+## S1. Result in short (reference set)
+
+- **Seven generators, 49 arithmetic-bound candidates** (47 RQC, 2 random; MinFill 1.1 to 7.7 s). The MinFill
+  contractions take 118.9 s together, the fastest plans of the seven 63.6 s: 47% saved in the sum, 66% at the
+  median network, nothing on 12 of the 49 (MinFill's plan is the fastest that fits). Planning all seven costs
+  64 s per network at the median. **Break-even for the set as one job: 51 contractions of every network; with
+  the anytime solvers at 1 s: 29.** Per network it ranges from 11 to over 1000 (median of the 37 with a
+  saving: 34; at 1 s limits from 2.6, median 15). No network pays within 10 contractions at the standard
+  limits; 12 do at 1 s limits.
+- **MinFill plus FlowCutter at 1 s** costs 1.3 s of planning per network (68 s for the 49) and saves 23% in the
+  sum: half of the seven's saving for 2% of their planning. **Break-even for the set: 1.85 contractions. On 13
+  of the 49 networks it pays within the first contraction, on 18 within ten; on 30 it never pays** (FlowCutter's
+  plan doesn't fit or isn't faster). It works on the networks of up to 2000 tensors (25: 62% saved, set
+  break-even 0.9) and does nothing on the deep narrow grids (24: 0.1% saved).
+- **The cost model picks the plan without timing anything**: its pick among the seven's plans takes 63.61 s in
+  the sum against the oracle's 63.60 s (fewest flops: 71.3 s). Stage 1's predicted savings held: median
+  difference 0.6 points, the same best generator on 46 of 49 networks.
+- **Long chains of small steps (11 candidates: GHZ, Grover, pricing call, QWalk, one RQC): 8% saved, break-even
+  448.** As predicted.
+- **Where MinFill's plan doesn't fit (42 networks), a plan of the seven ran on 17**, in 0.14 to 9.2 s: QFT up
+  to 38 qubits (Girvan-Newman's plan), QFT_qasm 35, 36, 38, ten RQC networks. On the other 25 nothing of the
+  seven fits.
+- **The 13 GB memory rule holds for MinFill's plans and not for the others**: between 11 and 13 GB by the count
+  with copies, 8 of the 18 plans of other generators (the extension's included) ran out of memory. Below 11 GB
+  all 429 ran.
+- **The cost model's bias beyond its grid is the same for the other generators' plans as for MinFill's (-8 to
+  -11%), except Tamaki's (-36%)** and those of the extension (cotengra search).
+- **Extension: cotengra search**, at about the seven's planning time: where its plan fits (28 or 29 of the 49
+  candidates per objective) it is faster than the best of seven on 14 to 17 and slower on 7 to 9; on 14
+  candidates neither of its plans runs. It runs on 7 frontier networks where none of the seven does.
+
+## S2. What was timed
+
+Reference session `s1`: jobs 256848 to 256855, 15 December 2026, 22:10 to 23:28, eight tasks at once on DGX106
+(GPUs 0 to 2), DGX109 (0 to 2) and DGX110 (0, 1), each GPU empty at the start (3 MiB, no process), a quick
+calibration of the session first (26 s). 1313 timing records in 9.74 GPU-hours. Second session `s2`: jobs
+256859 to 256861, 16 December, 02:03 to 02:46, 18 networks, each on another node than in `s1` (DGX109,
+DGX110), 207 records in 1.64 GPU-hours. Tesla V100-SXM2-16GB, CuPy 14.2.0, code at `831555a` (`s1`) and
+`0c8307b` (`s2`; the difference is in the collecting step). Occupancy at the two submissions: 10 and
+14 of the 64 GPUs of the eight nodes up were allocated to other users (DGX101, DGX103, DGX104, DGX107, later
+DGX106); DGX105 and DGX111 down, DGX108 drained, DGX102 excluded. `results/bl_sessions.csv` has one row per
+task.
+
+| `s1` | records | timed | out of memory | not run: memory over 15.8 GB | not run: over 52 labels |
+|---|---|---|---|---|---|
+| seven generators: distinct plans | 967 | 366 | 5 | 596 (with the next column) | |
+| MinFill controls (middle, end) | 150 | 150 | 0 | | |
+| extension: cotengra search | 196 | 88 | 5 | 103 (with the next column) | |
+| all | 1313 | 604 | 10 | 532 | 167 |
+
+92 of the 117 networks have at least one timed plan of the seven (the 75 whose MinFill plan runs and 17
+frontier networks), 99 with the extension's plans. A timed plan takes 0.03 to 17.3 s per run (median 0.57 s).
+Under the rule of section 5, 389 of the 454 timed plans got the full 50 repeats and 65 fewer (7 at 17.3 s). No
+plan was over the 60 s limit.
+
+**Noise** (`results/bl_res_noise.csv`):
+
+| what is compared | pairs | median | 90th pct | 95th pct | max |
+|---|---|---|---|---|---|
+| the MinFill plan's three timings in a block, pairwise | 225 | 0.18% | 1.2% | 1.8% | 6.0% |
+| ... MinFill under 1 s | 39 | 0.59% | 2.1% | 3.8% | 6.0% |
+| ... MinFill 1 to 3 s | 135 | 0.16% | 0.9% | 1.6% | 2.7% |
+| ... MinFill 3 s and more | 51 | 0.14% | 0.7% | 0.9% | 1.4% |
+| a plan in `s2` against `s1` (another node) | 72 | 1.4% | 7.2% | 8.3% | 9.3% |
+| the same, relative to the block's MinFill time | 64 | 0.6% | 3.5% | 4.1% | 5.1% |
+
+Start to end of a block: +0.04% at the median. The rule with fewer repeats loses nothing: plans of 3 s and more
+(24 repeats or fewer) agree better within a block than the shorter ones with 50. The open benchmark's 2.7%
+(within a block) and 3.8% (relative, across sessions) hold here as 1.8% and 4.1%; 2.7% is used below as the
+size from which two plans differ.
+
+## S3. Strategies on the candidates
+
+`results/bl_res_circuits.csv` (per network and strategy), `bl_res_strategies.csv` (sums). Definitions as in
+[`ext-full-process.md`](ext-full-process.md): saving = MinFill's time minus the pick's; overhead = the
+strategy's planning and selection seconds minus MinFill's planning seconds; break-even N* = overhead / saving
+per network; for a set, summed overhead / summed saving (every network contracted N times, as one job). The
+generators run one after another; warm-up, network build and transfers are left out for every strategy alike.
+
+- `minfill`: the MinFill plan.
+- `best7`: all seven at the standard limits (10 s), the fastest plan that ran. An oracle: it needs the timings.
+- `best7_1s`: the same with FlowCutter, Tamaki and Jdrasil at 1 s.
+- `flops7`, `model7`: all seven; the plan with the fewest flops, or with the smallest predicted seconds (cost
+  model, stored calibration `v100_a`, uncorrected), among the plans that compile and pass the 13 GB rule. No
+  timing is used; compiling the plans is counted (0.1 to 0.5 s each). A pick that then doesn't run falls back to
+  the MinFill plan.
+- `mf_fc1`: MinFill and FlowCutter at 1 s, the faster of the two (an oracle of two); `mf_fc1_model`: the one the
+  cost model predicts faster.
+
+**The 49 arithmetic-bound candidates** (MinFill 118.9 s in the sum; Girvan-Newman limit 30 s):
+
+| strategy | contraction, sum s | saved, sum | saved, median network | faster than MinFill's plan on | planning, sum s | median s | break-even of the set | of the median network | pays within 1 / 10 / 30 / 100 contractions | never |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `minfill` | 118.9 | | | | 17 | 0.24 | | | | |
+| `best7` | 63.6 | 47% | 66% | 37 | 2859 | 64.4 | **51** | 45 | 0 / 0 / 14 / 29 | 12 |
+| `best7_1s` | 66.8 | 44% | 55% | 37 | 1527 | 37.7 | **29** | 40 | 0 / 12 / 24 / 33 | 12 |
+| `model7` | 63.6 | 46% | 66% | 37 | 2859 | 64.4 | 53 | 47 | 0 / 0 / 13 / 29 | 12 |
+| `model7_1s` | 68.1 | 43% | 55% | 37 | 1527 | 37.7 | 32 | 43 | 0 / 11 / 24 / 33 | 12 |
+| `flops7` | 71.3 | 40% | 66% | 36 | 2859 | 64.4 | 62 | 50 | 0 / 0 / 13 / 29 | 13 |
+| `mf_fc1` | 91.5 | 23% | 0% | 19 | 68 | 1.26 | **1.85** | never | 13 / 18 / 19 / 19 | 30 |
+| `mf_fc1_model` | 91.5 | 23% | 0% | 19 | 68 | 1.26 | 3.1 | never | 9 / 18 / 18 / 19 | 30 |
+
+With Girvan-Newman as it ran (up to 300 s) the contraction times are the same to 0.01 s (no plan of a run over
+30 s is the fastest anywhere) and the planning more than doubles: `best7` 7153 s, break-even of the set 129
+(median network 92); `best7_1s` 5821 s, 111.
+
+How to read the two break-even columns. The set's number is what one job that contracts every network N times
+needs; it is carried by the networks with the large savings. The per-network numbers are spread widely:
+
+| strategy | networks with a saving | N*: smallest | 10th pct | quartile | median | quartile | 90th pct | largest |
+|---|---|---|---|---|---|---|---|---|
+| `best7` | 37 of 49 | 10.9 | 20 | 24 | 34 | 63 | 149 | 1036 |
+| `best7_1s` | 37 | 2.6 | 5.7 | 8.4 | 15 | 49 | 95 | 205 |
+| `mf_fc1` | 19 | 0.31 | 0.5 | 0.5 | 0.8 | 1.0 | 1.2 | 15 |
+
+- With all seven at the standard limits no network pays within 10 contractions: the smallest N* is 10.9
+  (RQC_5_5_42: 3.49 s against 0.24 s, 35.6 s of planning). At 1 s limits 12 networks pay within 10.
+- The saving is all or nothing more than it is gradual: a quarter of the networks save under 4%, the median 66%,
+  a quarter over 87%. The fastest plan is FlowCutter's on 13 networks, MinFill's on 12, Jdrasil's and Tamaki's
+  on 9 each, `minfillbg_mrs`' on 5, Girvan-Newman's on 1.
+- **`mf_fc1` pays within one contraction on 13 networks** (N* 0.31 to 0.95: RQC 5x5 depth 34 and 42, 5x6, 4x6,
+  3x8 depth 43 and 52, 3x9, 3x11, 3x12 depth 42, 2x12 depth 70, 7x9, 8x12, 10x10; savings 52 to 94%) and within
+  1.25 on five more. FlowCutter's 1 s plan ran on 20 of the 49 networks and is faster than MinFill's on 19; on
+  the other 29 it doesn't fit. Against `best7` it keeps 50% of the saving for 1.8% of the planning overhead
+  (`best7_1s`: 94% for 53%). The cost model picks the faster of the two on all 49; its break-even is higher
+  (3.1) because compiling both plans is counted.
+- By size. Up to 2000 tensors (25 networks): `best7` saves 74% in the sum (87% at the median), set break-even
+  34; `best7_1s` 68%, 14; `mf_fc1` 62%, **0.9**. Over 2000 tensors (24 networks, the deep grids of 16 to 22
+  qubits): `best7` 30%, 77 (median network 150); `mf_fc1` 0.1%.
+
+**The other candidates and the near networks** (Girvan-Newman limit 30 s):
+
+| group | networks | MinFill, sum s | `best7`: saved, sum | break-even of the set | `best7_1s` | `mf_fc1` |
+|---|---|---|---|---|---|---|
+| long chains of small steps (GHZ 4, Grover 2, pricing call 3, QWalk 1, RQC 4x4 depth 464) | 11 | 30.4 | 8% | 448 | 1%, 1832 | 0%, never |
+| near (the slowest fitting networks of the families without a candidate) | 15 | 6.1 | 45% | 238 | 38%, 122 | 25%, 10 |
+| all 60 candidates | 60 | 149.3 | 39% | 68 | 35%, 42 | 18%, 2.6 |
+
+- Small steps: Tamaki's plan is 9 to 12% faster than MinFill's on three GHZ networks, Jdrasil's 21% on the
+  27-qubit pricing call (the one with a share of large steps); elsewhere under 5%. Planning costs 67 to 129 s
+  there with the limit, 330 to 400 s without.
+- Near: QFT_28 and QFT_29 save 82 and 87% with Girvan-Newman's plan (N* 69 and 43), QFT_IQFT 60 to 74%,
+  QFT_qasm 27 to 50%, QNN 11 to 23%; the small networks of the other families nothing.
+
+**Predicted against measured** (`results/bl_res_predicted.csv`; stage 1's size list against the reference
+session, 49 arithmetic-bound candidates): the MinFill time was predicted 9.1% low uncorrected (4.9 to 13.9%),
+so the factor 1.12 used for the budget was right to 3%. The predicted saving differs from the measured one by
+0.6 points at the median; the predicted best generator is the measured one on 46 of 49. On the 37 networks
+with a measured saving the predicted break-even (Girvan-Newman as it ran, 300 s) has median 39.3 against the
+measured 39.7; the measured one is within 10% of the predicted on 28 and within 20% on 36 (the other is RQC
+3x6 depth 362, a 4% saving: 4723 against 2707). The one large miss is RQC_3_7_99: Jdrasil's plan, predicted to
+save 65%, ran out of memory at 12.1 GB (S6).
+
+## S4. Where MinFill's plan doesn't fit
+
+`results/bl_res_frontier.csv`. 42 networks; none has a MinFill time, so there is no saving or break-even:
+selection decides whether the contraction runs.
+
+| family | networks | a plan of the seven ran on | fastest plan, s (generator) | planning of the seven, s (Girvan-Newman limit 30 s) |
+|---|---|---|---|---|
+| QFT | 6 (31 to 43 qubits) | 4: 31, 34, 36, 38 | 0.14, 0.21, 0.49, 1.10 (`gn`) | 40 to 58 |
+| QFT_IQFT | 6 (25 to 37) | 0 | | 37 to 72 |
+| QFT_qasm | 6 (35 to 40) | 3: 35, 36, 38 | 0.40, 0.75 (`jdrasil`), 0.79 (`minfill_mrs`) | 72 to 73 |
+| RQC | 24 on 12 grids | 10 | 0.18 to 0.54 on 3x9 depth 52, 4x7 depth 42, 5x5 depth 44, 7x7 depth 30; 1.2 and 1.5 on 6x6 depth 34 and 5x5 depth 54 (all `fc`); 3.8 to 9.2 on 4x5 depth 294 and 480, 3x7 depth 205 and 327 (`tamaki`) | 36 to 78 |
+
+17 networks ran a plan of the seven (16 at the standard limits; on RQC 3x7 depth 205 only Tamaki's 1 s plan),
+as stage 1 predicted for 15, plus RQC 7x7 depth 30 (13.04 GB, over the rule's 13.0) and 3x7 depth 205. One
+attempted plan ran out of memory (Jdrasil at 1 s on QFT_qasm_36). The cost model's pick is the plan that ran on
+15 of the 16. On the QFT networks Girvan-Newman is the only or the fastest generator that fits and takes 7 to
+20 s, inside the 30 s limit.
+
+## S5. The cost model on these plans
+
+`results/bl_res_model.csv`, `bl_res_ranking.csv`. 454 timed plans (the seven's 366 and the extension's 88).
+Predicted / measured - 1, median, by calibration: stored `v100_a` (made on 15 December on DGX103, uncorrected),
+and the quick calibration made at the start of each session on its own GPU:
+
+| plans | n | stored calibration | 10th to 90th pct | session's quick calibration |
+|---|---|---|---|---|
+| small steps (under 30% of the predicted time beyond the grid) | 281 | -10.3% | -16.7% to -7.0% | -2.1% |
+| large steps | 173 | -10.0% | -36.7% to -5.3% | -7.9% |
+| large steps, by generator: `mf` | 56 | -8.9% | -12.3% to -6.0% | -5.3% |
+| `fc` | 14 | -10.6% | -15.2% to -4.8% | -7.3% |
+| `jdrasil` | 32 | -9.0% | -13.2% to -6.0% | -5.5% |
+| `minfill_mrs` | 14 | -10.9% | -15.3% to -8.2% | -8.8% |
+| `minfillbg_mrs` | 9 | -8.4% | -11.2% to -4.7% | -7.1% |
+| `gn` | 3 | -7.1% | | -2.6% |
+| `tamaki` | 22 | **-36.3%** | -38.0% to -10.4% | -42.4% |
+| extension: cotengra search, flops objective | 13 | -20.6% | -57.6% to -5.8% | -16.3% |
+| extension: cotengra search, seconds objective | 10 | -35.2% | -55.0% to -4.7% | -37.9% |
+
+- The answer to "do other generators' plans show MinFill's bias beyond 2^36 multiply-adds": yes for five of the
+  six (-7 to -11%, MinFill's -9%), which is the matrix-product price found in section 3. No for Tamaki's.
+- **Tamaki's plans on the deep narrow grids are a kind of plan the probes didn't have.** They contract the
+  network along the circuit: hundreds of steps that each combine a tensor of 2^27 or 2^28 elements with one of
+  4 or 8 elements (2^28 to 2^29 multiply-adds a step). Their time is in the per-element terms (`copy:el`,
+  `bgemm:in_el`, `bgemm:out_el`, `mul:el`), priced on arrays of up to 2^26 elements, and they are predicted 36
+  to 38% low, uniformly (eleven plans between -36% and -38%). Two single plans are further off (Tamaki on RQC 4x9
+  depth 31: -76%, one step with a 2^28-element operand contracted over 24 labels to 32 elements; on QNN_26:
+  -59%). A session calibration doesn't change this; a calibration grid with arrays of 2^27 to 2^29 elements
+  would be the test (section 3).
+- The stored calibration is 10% low on small-step plans too in these sessions, and the session's own removes
+  it (-2%): that part is the host's speed on the day and node (three tasks per node here).
+- **Ranking** (networks with at least three timed plans of the seven; regret = time of the pick / time of the
+  fastest - 1):
+
+| group | networks | slowest / fastest plan, median | Spearman, model / flops | model's pick is the fastest | mean regret, model / flops |
+|---|---|---|---|---|---|
+| arithmetic-bound candidates | 37 | 5.3 | 1.00 / 1.00 | 92% | 0.1% (largest 2.4%) / 15% |
+| small-step candidates | 11 | 1.27 | 0.83 / 0.50 | 82% | 0.5% / 8.5% |
+| near | 15 | 1.38 | 0.93 / 0.20 | 67% | 0.3% / 148% |
+
+  The plans of an arithmetic-bound network differ by a factor of 5, and the model orders them without error at
+  the median, Tamaki's bias included (a plan 36% slower than predicted is still far from its neighbours). The
+  flop count orders them as well and picks worse: its pick is 15% slower on average. With the session's quick
+  calibration the model's regret on the arithmetic-bound networks is 1.6% (largest 52%): the quick grid has few
+  large steps.
+
+## S6. Memory: how the 13 GB rule holds
+
+`results/bl_res_memory.csv`; the distinct plans attempted in `s1` (454 ran, 10 ran out of memory), by the
+count with copies:
+
+| count with copies | MinFill's plans: ran / out of memory | other generators' (the seven): ran / out of memory | extension: cotengra search |
+|---|---|---|---|
+| up to 8 GB | 38 / 0 | 247 / 0 | 78 / 0 |
+| 8 to 11 GB | 24 / 0 | 38 / 0 | 4 / 0 |
+| 11 to 13 GB | 13 / 0 | 4 / 4 | 6 / 4 |
+| 13 to 13.65 GB | | 2 / 0 (13.04, 13.13) | |
+| 13.65 to 15.8 GB | | 0 / 1 (14.2) | 0 / 1 (14.0) |
+
+- For MinFill's plans the rule holds as in stage 1 (13 more plans between 11 and 13 GB ran).
+- For the others it doesn't: between 11 and 13 GB 10 ran and 8 ran out of memory, all eight at 12.0 to 12.15 GB
+  (8 to 9.6 GB of live tensors and a counted copy of 2.5 to 4 GB; Jdrasil on QFT_qasm_36 and RQC 3x7 depth 99,
+  FlowCutter on GROVER_13, `minfill_mrs` on RQC 4x4 depth 382, four of the extension's). The count misses something these
+  steps allocate; which step, was not profiled. **Below 11 GB every one of the 429 attempted plans ran**, so
+  11 GB is the limit that held for all generators here, and 13 GB the one for MinFill's plans.
+- What it cost the selectors: one failed pick in 49 (`model7` and `flops7` on RQC 3x7 depth 99, falling back to
+  MinFill). An out-of-memory attempt takes seconds.
+
+## S7. Extension: cotengra search
+
+Not one of the paper's seven generators; everything in this section is the extension. `bl_ext_cotengra.py`,
+Slurm array 256830 (16 tasks of 8 CPUs on DGX109 and DGX110, 5.0 task-hours); plans in
+`results/bench_large_v1_ext_cotengra/`, tables `results/bl_ext_cotengra_planning.csv`,
+`results/bl_res_cotengra.csv`, `bl_res_cotengra_summary.csv`. The plans were timed in the same blocks as the
+seven's.
+
+cotengra 0.8.3's hyper-optimiser with its defaults in this environment (methods `greedy` and `labels`, since
+KaHyPar is not installed; subtree reconfiguration on; one process) on the network in hyperindex form, two
+searches per network, each given the planning time of the seven on that network (standard limits,
+Girvan-Newman up to 30 s; 64 s at the median):
+
+- `cotengra_flops`: cotengra's default objective;
+- `cotengra_seconds`: a trial is scored by the run time this project's cost model predicts for its tree as
+  the executor would run it, with a penalty if it doesn't pass the 13 GB rule. The subtree reconfiguration
+  inside a trial still minimises flops (cotengra's dynamic programming only knows its own costs), so the
+  objective chooses between trials and steers the hyper-parameters; `CostModel.pair_cost` is not used.
+
+On 98 networks: the 49 arithmetic-bound candidates, 7 near networks and the 42 frontier networks. **The time
+was equal in the request, not in the outcome**: a search ends after the trial that passes its limit, trials
+take 5 to 20 s here (cotengra runs in pure Python), so a search made 5 trials at the median (1 to 10) and took
+73 s against a budget of 64 s (17% over at the median, 5.7 times on the largest networks). The planning times
+in the tables are the measured ones.
+
+| | 49 candidates: plan passes the rule / ran | faster / slower than the best of seven (2.7%) | sum of times where it ran: cotengra / best of seven / MinFill | 42 frontier networks: ran | ran where none of the seven did |
+|---|---|---|---|---|---|
+| flops objective | 30 / 28 | 14 / 9 | 12.1 / 17.8 / 50.6 s | 12 | 7 |
+| seconds objective | 30 / 29 | 17 / 7 | 15.9 / 24.4 / 62.8 s | 7 | 3 |
+
+- Where a cotengra plan runs it is often better than the best of seven: on the 28 and 29 candidates its plans
+  take two thirds of the best-of-seven time in the sum. But on 14 of the 49 candidates neither search gives a
+  plan that runs (the seven always have MinFill's), and the two searches together cost 8046 s of planning on
+  the 49 against the seven's 2859 s.
+- Taking the faster of the two cotengra plans: faster than the best of seven on 22 candidates, slower on 7,
+  none on 14.
+- The seconds objective against the flops objective, on the 22 candidates where both ran: faster on 11, slower
+  on 2, median ratio 0.97. With five trials a search the objective chooses among five trees; this is a weak
+  test of the objective, and the two searches don't see the same trees.
+- On the frontier, cotengra's plans ran on 7 networks where no plan of the seven did: QFT_IQFT_25 and _28
+  (0.57 s), QFT_qasm_37, _39, _40 (0.37 to 0.80 s), RQC 3x8 depth 67 (3.9 s), RQC 5x10 depth 33 (0.21 s).
+- The cost model is 21 to 35% low on cotengra's large-step plans (S5), so the seconds objective searched with
+  a biased price.
+
+## S8. Limits of the reference set
+
+- One GPU model, one executor, one night; the second session is the same night on other nodes. Three tasks
+  shared a node in the reference session.
+- RQC networks are one gate draw (seed 42); S9 has two more draws for twelve of them.
+- The break-even counts planning as it was measured on compute nodes with 8 tasks per node, one generator
+  after another; the anytime solvers' plans depend on that machine and load.
+- `best7` and `mf_fc1` are oracles (the fastest plan that ran). `model7` and `mf_fc1_model` are what can be
+  had without timing; they are within 0.01 s and 0.03 s of the oracles in the sum.
+- The memory rule failed for other generators' plans between 11 and 13 GB; the cause is not established.
+- The extension's searches had 1 to 10 trials each; with KaHyPar or cotengra's compiled back end the outcome
+  would differ.
