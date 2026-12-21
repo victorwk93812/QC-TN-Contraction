@@ -202,7 +202,10 @@ def plans(a) -> None:
 
 # ---------------------------------------------------------------- run (GPU)
 
-def run_circuit(row: dict, g: dict, ds, by_id: dict, a, env: dict, counter: list[int], out_dir: Path, mods: dict) -> dict:
+def run_circuit(row: dict, g: dict, ds, by_id: dict, a, env: dict, counter: list[int], out_dir: Path, mods: dict,
+                phase: str) -> dict:
+    """One block. `phase` `hyper`: MinFill's plan, the fastest of the seven, the gate-order plan, in hyperindex
+    mode. `dense`: the gate-order plan in dense mode (its own block, later in the same session)."""
     from qctn.bench import from_ssa, make, network_hash
     from qctn.bench.protocol import DTYPE, PROTOCOL
     from qctn.bench.provenance import device_state
@@ -215,16 +218,16 @@ def run_circuit(row: dict, g: dict, ds, by_id: dict, a, env: dict, counter: list
         return dict(circuit=row["circuit"], error="network hash differs from the record's")
     leaves = list(tn.tensors)
     block = []
-    if g["mf_ran"]:
-        block.append((plan_id(row["circuit"], "mf", None), "hyper", a.mf_cap))
-    if g["best7_plan"] and g["best7_plan"] != g["mf_plan"]:
-        block.append((plan_id(row["circuit"], g["best7_generator"], g["best7_limit"]), "hyper", a.cap))
-    block += [(plan_id(row["circuit"], GENERATOR, None), m, a.cap) for m in MODES
-              if m == "hyper" or g["qubits"] <= a.dense_max_qubits]
+    if phase == "hyper":
+        if g["mf_ran"]:
+            block.append((plan_id(row["circuit"], "mf", None), "hyper", a.mf_cap))
+        if g["best7_plan"] and g["best7_plan"] != g["mf_plan"]:
+            block.append((plan_id(row["circuit"], g["best7_generator"], g["best7_limit"]), "hyper", a.cap))
+    block.append((plan_id(row["circuit"], GENERATOR, None), phase, a.cap))
     rule = dict(PROTOCOL, warmup=1, rule="cap", min_repeats=a.min_repeats, max_repeats=a.max_repeats,
                 max_run_s=a.max_run, max_gb=a.max_gb, timer="cuda_event" if a.backend == "cupy" else "perf_counter")
     state = device_state() if a.backend == "cupy" else {}
-    part = out_dir / f"{row['circuit']}.jsonl.part"
+    part = out_dir / f"{row['circuit']}.{phase}.jsonl.part"
     with open(part, "w") as f:
         for k, (pid, mode, cap) in enumerate(block):
             p = by_id[pid]
@@ -262,8 +265,9 @@ def run_circuit(row: dict, g: dict, ds, by_id: dict, a, env: dict, counter: list
             print(f"{time.strftime('%H:%M:%S')} {pid} {mode}: {rec['status'][:50]}, {len(rec['times'])} repeats, mean "
                   f"{mean:.4g} s, predicted {size.get('pred_a_s', float('nan')):.4g} s, "
                   f"{size.get('peak_copy_gb', float('nan')):.3g} GB, result {rec['result']}", flush=True)
-    part.rename(out_dir / f"{row['circuit']}.jsonl")
-    return dict(circuit=row["circuit"], seconds=round(time.time() - t0, 1))
+    part.rename(out_dir / f"{row['circuit']}.{phase}.jsonl")
+    return dict(circuit=row["circuit"], phase=phase, seconds=round(time.time() - t0, 1),
+                load1=round(os.getloadavg()[0], 2))
 
 
 def run(a) -> None:
@@ -284,9 +288,10 @@ def run(a) -> None:
     mine = table[table.circuit.isin(a.circuits.split(","))] if a.circuits else \
         table[table["shard"] == k].sort_values("pred_block_s", ascending=False)
     mine = mine[~mine.circuit.isin(a.skip.split(","))]
-    job =os.environ.get("SLURM_JOB_ID") or f"local{os.getpid()}"
+    job = os.environ.get("SLURM_JOB_ID") or f"local{os.getpid()}"
     env = dict(session=f"{a.session}-{job}", node=node_name(), versions=library_versions(a.backend),
-               device=device(a.backend), slurm_job=os.environ.get("SLURM_JOB_ID"), device_state_start=state0)
+               device=device(a.backend), slurm_job=os.environ.get("SLURM_JOB_ID"), device_state_start=state0,
+               cpus=len(os.sched_getaffinity(0)), load_start=[round(x, 2) for x in os.getloadavg()])
     out = Path(a.out)
     tdir = out / "timings" / a.session
     for d in (tdir, out / "tasks", out / "cal"):
@@ -309,14 +314,21 @@ def run(a) -> None:
         env["calibration"] = f"results/bl_cal/{env['session']}.json"
         info["calibration_s"] = m["seconds"]
     counter = [0]
-    for g in mine.to_dict("records"):
-        if (tdir / f"{g['circuit']}.jsonl").exists():
+    # Priority if the time runs out: the reference networks in hyperindex mode, then the frontier networks,
+    # then the dense blocks. No new block starts after the deadline; a rerun picks up what is left.
+    ref = mine[mine.group != "frontier"].to_dict("records")
+    frontier = mine[mine.group == "frontier"].to_dict("records")
+    dense = [g for g in ref + frontier if g["qubits"] <= a.dense_max_qubits]
+    for g, phase in [(g, "hyper") for g in ref + frontier] + [(g, "dense") for g in dense]:
+        if (tdir / f"{g['circuit']}.{phase}.jsonl").exists():
             continue
         if a.deadline is not None and time.time() - t0 > a.deadline:
-            info.setdefault("not_started", []).append(g["circuit"])  # the budget: a rerun picks these up
+            info.setdefault("not_started", []).append(f"{g['circuit']} {phase}")
             continue
-        info["circuits"].append(run_circuit(circ.loc[g["circuit"]].to_dict(), g, ds, by_id, a, env, counter, tdir, mods))
+        info["circuits"].append(run_circuit(circ.loc[g["circuit"]].to_dict(), g, ds, by_id, a, env, counter, tdir,
+                                            mods, phase))
         task_file.write_text(json.dumps(info, indent=1))
+    env["load_end"] = [round(x, 2) for x in os.getloadavg()]
     info.update(end=node_snapshot(env["node"]) if gpu else None, seconds=round(time.time() - t0, 1))
     task_file.write_text(json.dumps(info, indent=1))
     print(f"{env['session']} shard {k}: {len(info['circuits'])} circuits in {info['seconds']} s", flush=True)
@@ -341,6 +353,11 @@ def collect(a) -> None:
             e = i["env"]
             srows.append(dict(session=e["session"], shard=i["shard"], node=e["node"], gpu_index=e["device"]["index"],
                               job=e.get("slurm_job"), circuits=len(i["circuits"]), seconds=i.get("seconds"),
+                              cpus=e.get("cpus"), load1_start=(e.get("load_start") or [None])[0],
+                              load1_end=(e.get("load_end") or [None])[0],
+                              load1_blocks_median=float(np.median([c["load1"] for c in i["circuits"] if "load1" in c]))
+                              if any("load1" in c for c in i["circuits"]) else None,
+                              not_started=len(i.get("not_started") or []),
                               gpu_mem_start=((i.get("start") or {}).get("gpus") or [{}])[0].get("memory.used"),
                               node_jobs_start=len((i.get("start") or {}).get("node_jobs") or []),
                               node_jobs_end=len((i.get("end") or {}).get("node_jobs") or [])))
