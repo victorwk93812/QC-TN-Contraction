@@ -37,15 +37,17 @@ QUBIT_LABELS = ["16 to 18", "20 to 22", "24, 25", "27, 28", "30 to 36", "over 36
 
 
 def per_network() -> pd.DataFrame:
-    t = pd.read_csv(R / "bl_gate_order_timings.csv")
+    t = pd.read_csv(R / "bl_gate_order_timings.csv").sort_values(["session", "position"])  # g1 before the pilot p1
     p = pd.read_csv(R / "bl_gate_order_plans.csv").set_index("circuit")
+    full = set(t[t.session == "g1"].circuit)
+    t = t[(t.session == "g1") | ~t.circuit.isin(full)]  # the pilot's timing only where the full run has none
     rows = []
     for c, d in t.groupby("circuit", sort=False):
         g = p.loc[c]
         row = dict(label=LABEL, circuit=c, group=g.group, family=g.family, qubits=int(g.qubits), tensors=int(g.tensors),
                    node=d.node.iloc[0], gate_planning_s=g.planning_s, gate_steps=int(g.n_steps),
                    mf_planning_s=g.mf_planning_s, best7_generator=g.best7_generator if isinstance(g.best7_generator, str) else "",
-                   mf_s1=g.mf_s1, best7_s1=g.best7_s1)
+                   mf_s1=g.mf_s1, best7_s1=g.best7_s1, session=d.session.iloc[0])
         get = lambda what, mode: d[(d.what == what) & (d["mode"] == mode)]  # noqa: E731
         res = {}
         for key, what, mode in (("mf", "mf", "hyper"), ("best7", "best7", "hyper"), ("gate_hyper", "gate_order", "hyper"),
@@ -123,9 +125,19 @@ def summary(d: pd.DataFrame) -> pd.DataFrame:
 
 
 def strategies(d: pd.DataFrame) -> pd.DataFrame:
-    """The reference set's strategies with the gate-order plan added, from this session's block times. The
-    seven's planning seconds are the reference analysis's (Girvan-Newman limit 30 s); gate order's is measured."""
-    ref = d[(d.group == "candidates, large steps") & d.mf_s.notna()].set_index("circuit")
+    """`strategies_of` for the whole reference set and for each bin of qubits."""
+    ref = d[(d.group == "candidates, large steps") & d.mf_s.notna()]
+    bins = pd.cut(ref.qubits, QUBIT_BINS, labels=QUBIT_LABELS)
+    out = [strategies_of(ref, "all", with_reference_session=True)]
+    out += [strategies_of(x, f"{name} qubits") for name, x in ref.groupby(bins, observed=True)]
+    return pd.concat(out, ignore_index=True)
+
+
+def strategies_of(ref: pd.DataFrame, cut: str, with_reference_session: bool = False) -> pd.DataFrame:
+    """The strategies on the networks `ref` with the gate-order plan added, from this session's block times.
+    The seven's planning seconds are the reference analysis's (Girvan-Newman limit 30 s); gate order's is
+    measured. `best7` is the best of seven, `best7_gate` the best of eight."""
+    ref = ref.set_index("circuit")
     ct = pd.read_csv(R / "bl_res_circuits.csv")
     ct = ct[(ct.gn_limit_s == 30.0) & ct.circuit.isin(ref.index)]
     seven = ct[ct.strategy == "best7"].set_index("circuit")
@@ -153,7 +165,7 @@ def strategies(d: pd.DataFrame) -> pd.DataFrame:
             n = np.where(saving > 0, 0.0, np.inf)
         fin = n[np.isfinite(n)]
         share = saving / mf
-        rows.append(dict(label=LABEL, session="g1", strategy=name, circuits=int(ok.sum()), t_mf_sum=mf.sum(),
+        rows.append(dict(label=LABEL, session="g1", cut=cut, strategy=name, circuits=int(ok.sum()), t_mf_sum=mf.sum(),
                          time_sum=t.sum(), saving_share_sum=1 - t.sum() / mf.sum(), saving_share_median=share.median(),
                          faster_than_mf=int((share > RESOLVED).sum()), slower_than_mf=int((share < -RESOLVED).sum()),
                          planning_sum=pln.sum(), planning_median=pln.median(),
@@ -163,10 +175,12 @@ def strategies(d: pd.DataFrame) -> pd.DataFrame:
                          pays_within_10=int((fin <= 10).sum()), pays_within_30=int((fin <= 30).sum()),
                          never=int((~np.isfinite(n)).sum())))
     out = pd.DataFrame(rows)
+    if not with_reference_session:
+        return out
     old = pd.read_csv(R / "bl_res_strategies.csv")
     old = old[(old.group == "candidates, large steps") & (old.gn_limit_s == 30.0)
               & old.strategy.isin(["minfill", "best7", "best7_1s", "model7", "mf_fc1"])]
-    old = old.assign(label="reference session (the seven generators)", session="s1")
+    old = old.assign(label="reference session (the seven generators)", session="s1", cut="all")
     return pd.concat([out, old[[c for c in out.columns if c in old]]], ignore_index=True)
 
 
@@ -201,6 +215,17 @@ def memory(d: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def pilot() -> pd.DataFrame:
+    """The pilot's timings (session p1: 2 CPUs on a node with a load of 38) next to the full run's (g1)."""
+    t = pd.read_csv(R / "bl_gate_order_timings.csv")
+    t = t[t.status == "ok"]
+    a = t[t.session == "p1"].set_index(["circuit", "what", "mode"])
+    b = t[t.session == "g1"].set_index(["circuit", "what", "mode"])
+    j = a[["mean", "n", "node"]].join(b[["mean", "n", "node"]], lsuffix="_pilot", rsuffix="_full", how="left")
+    j["pilot_over_full"] = j.mean_pilot / j.mean_full
+    return j.reset_index().assign(label=LABEL)
+
+
 def main(a=None) -> int:
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 40)
@@ -216,6 +241,9 @@ def main(a=None) -> int:
     st = strategies(d)
     st.to_csv(R / "bl_res_gate_order_strategies.csv", index=False)
     print(st.round(3).to_string())
+    pi = pilot()
+    pi.to_csv(R / "bl_res_gate_order_pilot.csv", index=False)
+    print(pi.drop(columns="label").round(4).to_string())
     m = model(d)
     m.to_csv(R / "bl_res_gate_order_model.csv", index=False)
     print(m.drop(columns=["label", "example_top_terms"]).round(3).to_string())

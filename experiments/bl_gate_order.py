@@ -334,6 +334,74 @@ def run(a) -> None:
     print(f"{env['session']} shard {k}: {len(info['circuits'])} circuits in {info['seconds']} s", flush=True)
 
 
+# ---------------------------------------------------------------- profile (GPU)
+
+def profile(a) -> None:
+    """One run of the gate-order plan with a synchronisation after every step, per network and mode: the
+    measured seconds of each kind of step next to the model's (`results/bl_gate_order_profile.csv`). A kind is
+    the route, the term that dominates the prediction, and the number of axes of the largest operand."""
+    import cupy as xp
+
+    from qctn.bench import Dataset, from_ssa
+    from qctn.bench.provenance import device_state, node_name
+    from qctn.cost.steps import program_steps
+    from qctn.cost.terms import path
+    from qctn.execute import compile_plan
+    from qctn.execute.executor import prepare
+
+    if device_state().get("others"):
+        sys.exit("another process is on the GPU; not timing here")
+    ds = Dataset.load(a.dataset)
+    by_id = {p["id"]: p for p in ds.plans}
+    circ = pd.read_csv(R / "bl_circuits.csv").set_index("circuit", drop=False)
+    model = B.models()["a"]
+    pool = xp.get_default_memory_pool()
+    dev = xp.cuda.Device()
+    rows = []
+    for c in a.circuits.split(","):
+        _, _, tn, arrays = B.network_of(circ.loc[c].to_dict())
+        steps = from_ssa(list(tn.tensors), ds.steps_of(by_id[plan_id(c, GENERATOR, None)]))
+        for mode in MODES:
+            prog = compile_plan(tn, steps, hyper=(mode == "hyper"), arrays=arrays)
+            st = program_steps(prog, "cupy")
+            pred = model.predict_steps(st)
+            t = np.zeros(len(prog.ops))
+            for _ in range(2):  # the first pass warms the kernels and the pool
+                leaves = prepare(prog, arrays, xp, np.complex64)
+                slots = list(leaves) + [None] * len(prog.ops)
+                dev.synchronize()
+                for k, op in enumerate(prog.ops):
+                    t0 = time.perf_counter()
+                    if mode == "hyper":
+                        slots[op.c] = xp.einsum(op.eq, slots[op.a], slots[op.b])
+                    else:
+                        slots[op.c] = xp.tensordot(slots[op.a], slots[op.b], axes=op.axes)
+                    dev.synchronize()
+                    t[k] = time.perf_counter() - t0
+                    for x in (op.a, op.b):
+                        if x >= len(leaves):
+                            slots[x] = None
+                del slots, leaves
+            pool.free_all_blocks()
+            kinds: dict[tuple, list] = {}
+            for k, s_ in enumerate(st):
+                terms = {key: h + w for key, (h, w) in model.step_terms(s_).items()}
+                top = max(terms, key=terms.get)
+                axes = max(len(s_.a), len(s_.b), len(s_.c))
+                kinds.setdefault((path(s_, "cupy"), top, axes), []).append((t[k], pred.host[k] + pred.device[k]))
+            for (route, top, axes), v in kinds.items():
+                m = np.array(v)
+                rows.append(dict(label=LABEL, circuit=c, mode=mode, node=node_name(), route=route, top_term=top,
+                                 axes=axes, steps=len(v), measured_s=m[:, 0].sum(), predicted_s=m[:, 1].sum(),
+                                 measured_per_step_us=1e6 * m[:, 0].mean(), predicted_per_step_us=1e6 * m[:, 1].mean()))
+            print(f"{time.strftime('%H:%M:%S')} {c} {mode}: {t.sum():.3f} s with a synchronisation per step, "
+                  f"model {pred.seconds:.3f} s", flush=True)
+    df = pd.DataFrame(rows)
+    df["predicted_over_measured"] = df.predicted_s / df.measured_s
+    df.to_csv(a.out, index=False)
+    print(df.sort_values(["circuit", "mode", "measured_s"], ascending=[True, True, False]).round(4).to_string())
+
+
 # ---------------------------------------------------------------- collect
 
 def collect(a) -> None:
@@ -389,7 +457,7 @@ def collect(a) -> None:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=LABEL)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("plans", "run", "collect", "analyze"):
+    for name in ("plans", "run", "collect", "analyze", "profile"):
         p = sub.add_parser(name)
         p.add_argument("--dataset", default=str(DATASET))
     for name in ("plans", "run"):
@@ -416,12 +484,14 @@ def main(argv=None):
     p.add_argument("--dense-max-qubits", type=int, default=1000, help="the dense block only up to this many qubits")
     p.add_argument("--skip", default="", help="networks left out (timed in another session)")
     sub.choices["collect"].add_argument("--raw", nargs="+", required=True)
+    sub.choices["profile"].add_argument("--circuits", required=True)
+    sub.choices["profile"].add_argument("--out", default=str(R / "bl_gate_order_profile.csv"))
     a = ap.parse_args(argv)
     if a.cmd == "analyze":
         import bl_gate_order_analyze
 
         return bl_gate_order_analyze.main(a)
-    {"plans": plans, "run": run, "collect": collect}[a.cmd](a)
+    {"plans": plans, "run": run, "collect": collect, "profile": profile}[a.cmd](a)
 
 
 if __name__ == "__main__":
