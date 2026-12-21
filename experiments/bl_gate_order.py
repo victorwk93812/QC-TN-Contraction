@@ -219,7 +219,8 @@ def run_circuit(row: dict, g: dict, ds, by_id: dict, a, env: dict, counter: list
         block.append((plan_id(row["circuit"], "mf", None), "hyper", a.mf_cap))
     if g["best7_plan"] and g["best7_plan"] != g["mf_plan"]:
         block.append((plan_id(row["circuit"], g["best7_generator"], g["best7_limit"]), "hyper", a.cap))
-    block += [(plan_id(row["circuit"], GENERATOR, None), m, a.cap) for m in MODES]
+    block += [(plan_id(row["circuit"], GENERATOR, None), m, a.cap) for m in MODES
+              if m == "hyper" or g["qubits"] <= a.dense_max_qubits]
     rule = dict(PROTOCOL, warmup=1, rule="cap", min_repeats=a.min_repeats, max_repeats=a.max_repeats,
                 max_run_s=a.max_run, max_gb=a.max_gb, timer="cuda_event" if a.backend == "cupy" else "perf_counter")
     state = device_state() if a.backend == "cupy" else {}
@@ -282,7 +283,8 @@ def run(a) -> None:
     k = a.shard if a.shard is not None else int(os.environ.get("SLURM_ARRAY_TASK_ID", -1))
     mine = table[table.circuit.isin(a.circuits.split(","))] if a.circuits else \
         table[table["shard"] == k].sort_values("pred_block_s", ascending=False)
-    job = os.environ.get("SLURM_JOB_ID") or f"local{os.getpid()}"
+    mine = mine[~mine.circuit.isin(a.skip.split(","))]
+    job =os.environ.get("SLURM_JOB_ID") or f"local{os.getpid()}"
     env = dict(session=f"{a.session}-{job}", node=node_name(), versions=library_versions(a.backend),
                device=device(a.backend), slurm_job=os.environ.get("SLURM_JOB_ID"), device_state_start=state0)
     out = Path(a.out)
@@ -394,6 +396,8 @@ def main(argv=None):
     p.add_argument("--calibrate", action="store_true")
     p.add_argument("--allow-shared", action="store_true")
     p.add_argument("--deadline", type=float, default=None, help="no new network after this many seconds")
+    p.add_argument("--dense-max-qubits", type=int, default=1000, help="the dense block only up to this many qubits")
+    p.add_argument("--skip", default="", help="networks left out (timed in another session)")
     sub.choices["collect"].add_argument("--raw", nargs="+", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "analyze":
