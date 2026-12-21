@@ -310,6 +310,9 @@ def run(a) -> None:
     for g in mine.to_dict("records"):
         if (tdir / f"{g['circuit']}.jsonl").exists():
             continue
+        if a.deadline is not None and time.time() - t0 > a.deadline:
+            info.setdefault("not_started", []).append(g["circuit"])  # the budget: a rerun picks these up
+            continue
         info["circuits"].append(run_circuit(circ.loc[g["circuit"]].to_dict(), g, ds, by_id, a, env, counter, tdir, mods))
         task_file.write_text(json.dumps(info, indent=1))
     info.update(end=node_snapshot(env["node"]) if gpu else None, seconds=round(time.time() - t0, 1))
@@ -390,6 +393,7 @@ def main(argv=None):
     p.add_argument("--backend", default="cupy")
     p.add_argument("--calibrate", action="store_true")
     p.add_argument("--allow-shared", action="store_true")
+    p.add_argument("--deadline", type=float, default=None, help="no new network after this many seconds")
     sub.choices["collect"].add_argument("--raw", nargs="+", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "analyze":
