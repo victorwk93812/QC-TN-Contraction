@@ -405,6 +405,10 @@ plan records of the seven generators, 967 distinct plans, 1294 timing records), 
 
 ## S1. Result in short (reference set)
 
+Read S11 with this section: a plan that needs no generator, contracting in gate order, is faster than every
+plan of the seven on 25 of these 49 networks (those of up to 22 qubits), so the savings and break-even numbers
+below compare the seven generators with each other and with MinFill, not with the best plan available.
+
 - **Seven generators, 49 arithmetic-bound candidates** (47 RQC, 2 random; MinFill 1.1 to 7.7 s). The MinFill
   contractions take 118.9 s together, the fastest plans of the seven 63.6 s: 47% saved in the sum, 66% at the
   median network, nothing on 12 of the 49 (MinFill's plan is the fastest that fits). Planning all seven costs
@@ -852,3 +856,237 @@ network ran on another node than in `s1`. Loading and checking the datasets need
     from qctn.bench import Dataset
     for d in ("bench_large_v1", "bench_large_v1_ext_cotengra", "bench_large_v1_additions"):
         assert Dataset.load(f"results/{d}").validate() == []
+
+## S11. Extra baseline: the gate-order plan
+
+Not one of the paper's seven generators, and kept apart from them: "extra baseline: gate-order plan" in every
+table and record. Sections S1 to S10 stand as written; their numbers compare the seven generators' plans with
+each other and with MinFill's. This section adds one plan that needs no generator.
+
+**The plan** (`experiments/bl_gate_order.py`, `gate_order_steps`): contract the input vectors into one tensor,
+then every gate tensor in circuit order, then the output vectors. The running tensor is the state vector (2^n
+elements, with the gate's bond as one more axis between the two halves of a two-qubit gate). It follows from the
+circuit; writing its steps down takes 0.4 to 4.2 ms (median 0.9 ms) on the 91 networks here. Three workers on
+approximate contraction found by sizes and the cost model that this plan should beat every plan of the seven on
+the deep narrow random circuits; this section is the measurement.
+
+Data: `results/bench_large_v1_ext_gate_order/` (its own dataset: 91 networks, a `gate_order` plan record each,
+copies of MinFill's and the best-of-seven plan records, 253 timing records), `results/bl_gate_order_plans.csv`
+(sizes), `bl_gate_order_timings.csv`, `bl_res_gate_order*.csv`. Code: `bl_gate_order.py`,
+`bl_gate_order_analyze.py`; tests in `tests/test_bl.py` (same amplitude as MinFill's plan in both modes on RQC
+3x3 depth 12, QFT_6 and GHZ_5).
+
+**What was timed.** The 49 arithmetic-bound candidates of the reference set and the 42 frontier networks. Per
+network one block on one GPU, hyperindex mode: MinFill's plan (where it ran in the reference session), the
+fastest plan of the seven from the reference session (`best7`, Girvan-Newman limit 30 s; one timing where that
+plan is MinFill's), and the gate-order plan. Then, later in the same session on the same GPU, the gate-order
+plan in dense mode. Session `g1`: jobs 259761 to 259764, 21 December 2026, 21:08 to 21:48, on DGX103, DGX101
+(two tasks) and DGX104, 8 CPUs each, 2.53 GPU-hours, no block left out. Pilot `p1`: job 259739 on DGX110, three
+networks, 0.28 GPU-hours. 2.81 GPU-hours in all.
+
+Where this differs from the reference session's procedure, and which numbers it touches:
+
+- **Repeats.** MinFill's plan, timed in full in the reference session, got 30 s of measured time here instead
+  of 120 (at least 5 repeats): all 49 MinFill timings have 5 to 27 repeats. The other plans got 60 s instead
+  of 120, which changes nothing below 1.2 s a run: 6 of the best-of-seven timings and 11 of the gate-order
+  timings in each mode on the reference set have fewer than 50 repeats (columns `*_n` of
+  `bl_res_gate_order.csv`; at 27 and 28 qubits 5 or 6).
+- **Dense mode only up to 25 qubits**; the one dense number at 28 qubits is the pilot's.
+- **The hosts were loaded.** Every node had other users' jobs: load average 18 to 30 on 80 CPUs during `g1`
+  (8 CPUs granted, logged at the start, after every block and at the end), 38 during the pilot (2 CPUs). MinFill's
+  plans took 2.6% longer than in the reference session at the median, the best-of-seven plans 9.5% longer (up to
+  30%). The gate-order plan is the most host-bound of the three (thousands of small calls), so its times here
+  are, if anything, high. No quiet-node timing of it exists.
+- At the start of each `g1` task `nvidia-smi` showed 70 to 100% utilisation on the GPU with 0 to 3 MiB in use
+  and no process; the task's own check seconds later read 0%, a temperature of 48 to 56 C and the full clock
+  (1530 MHz). That is a card another job had just released: the utilisation figure is an average over the
+  last sample period. The first block of each task is not slower than the rest (MinFill against the reference
+  session: +1.9 to +4.5% in the first blocks, +2.6% at the median overall).
+
+**Check.** In every block the gate-order plan gives the amplitude of the other plans to within 8e-5 relative
+(complex64), in both modes.
+
+### The reference set, both ways
+
+`results/bl_res_gate_order_summary.csv`, `bl_res_gate_order_strategies.csv`; 49 networks, times of session
+`g1` (MinFill 122.3 s in the sum against 118.9 s in the reference session).
+
+| | contraction, sum s | saved against MinFill | planning, sum s | break-even of the set | of the median network | never pays |
+|---|---|---|---|---|---|---|
+| MinFill | 122.3 | | 17 | | | |
+| best of seven (as in S3, re-timed here) | 66.3 | 46% | 2859 | 51 | 45 | 12 |
+| **best of eight: the seven and gate order** | **31.4** | **74%** | 2860 | 31 | 32 | 0 |
+| MinFill and gate order, the faster of the two | 56.7 | 54% | 17.2 | under 0.01 | | 13 |
+| the same, picked by the cost model | 56.8 | 54% | 17.2 | under 0.01 | | 13 |
+| gate order alone, on the 39 networks where it fits (MinFill 105.7 s there) | 50.0 | 53% | 0.07 | | | 3 slower than MinFill |
+
+- **The gate-order plan is the fastest plan on 25 of the 49 networks**, one of the seven's on 22 (on 10 of
+  those the state vector doesn't fit), and 2 are ties within 2.7%. It is faster than MinFill's plan on 36 of
+  the 39 networks where it runs.
+- With it, the best plan per network takes 31.4 s in the sum instead of 66.3 s: the seven generators' best
+  plans leave half of the reachable time on the table on this set. With the gate-order plan in the faster of
+  its two modes the sum is 24.0 s.
+- Adding it to MinFill alone costs a millisecond of planning and saves 54% of the MinFill time in the sum,
+  more than the best of seven (46%) for 2859 s of planning. It pays from the first contraction on the 36
+  networks where it is faster. The cost model picks the right one of the two on 48 of 49 networks.
+- The seven's break-even improves when gate order is in the set (31 instead of 51) only because the savings
+  are larger; the planning seconds are the seven's.
+
+**By qubits** (reference set; gate order in hyperindex mode against the fastest of the seven in the same block):
+
+| qubits | networks | gate order fastest / seven fastest / tie | gate order time over best of seven: median (range) | over MinFill, median | MinFill, sum s | best of seven | best of eight | dense over hyperindex, median |
+|---|---|---|---|---|---|---|---|---|
+| 16 to 18 | 11 | 9 / 0 / 2 | 0.94 (0.48 to 1.00) | 0.46 | 26.7 | 14.3 | 11.5 | 0.55 |
+| 19 to 22 | 18 | 15 / 3 / 0 | 0.36 (0.17 to 1.41) | 0.24 | 56.0 | 42.4 | 12.7 | 0.73 |
+| 24, 25 | 9 | 1 / 8 / 0 | 6.7 (0.50 to 13.6) | 0.70 | 20.7 | 6.8 | 4.3 | 1.95 |
+| 27 | 1 | 0 / 1 / 0 | 49 | 5.1 | 2.3 | 0.24 | 0.24 | |
+| 30 to 100 | 10 | state vector doesn't fit | | | 16.6 | 2.7 | 2.7 | |
+
+- **The boundary is between 22 and 24 qubits.** Up to 22 qubits (29 networks: the deep grids 4x4, 2x9, 3x6,
+  4x5, 2x10, 3x7, 2x11, and the two random circuits) gate order is the fastest on 24, ties on 2 and loses on
+  3 (the two random circuits and RQC 2x11 depth 101, by 8 to 41%). On the 20 to 22 qubit grids it is 1.6 to 6
+  times faster than the best of seven (RQC 4x5 depth 258: 0.85 s against Tamaki's 3.37 s and MinFill's 7.63 s).
+  At 16 and 18 qubits it is level with the best of seven (0.94 at the median) and twice as fast as MinFill.
+- From 24 qubits up the seven win where they have a good plan: FlowCutter's or Jdrasil's plan is 3.7 to 14 times
+  faster than gate order on 8 of the 9 networks of 24 and 25 qubits and 49 times at 27. The exception is RQC
+  2x12 depth 133, where MinFill's own plan is the best of seven (4.93 s) and gate order takes 2.48 s.
+- These are the two regimes of S3 seen from the other side. The networks over 2000 tensors, where the seven
+  saved 30% at a break-even of 77, are the deep narrow grids: there the best of eight saves 69%, and the plan
+  that does it is free. On the networks of up to 2000 tensors the seven's saving stands (73% against 84% with
+  gate order added; gate order is the fastest on 5 of those 25).
+- Dense against hyperindex form of the gate-order plan: dense is faster up to 20 qubits (0.5 to 0.75 of the
+  hyperindex time on all 21 networks of 16 to 20 qubits) and slower from 21 qubits (1.25 to 1.4 times at 21, 2 times
+  at 22 to 25). Taking the faster mode per network, gate order beats the best of seven on 29 networks instead
+  of 25.
+
+### The frontier networks
+
+42 networks whose MinFill plan doesn't fit (S4). The state vector fits for 17 of them (20 to 28 qubits; not
+QFT_IQFT_28, whose SWAP bonds make the largest tensor 2^30), and all 17 ran:
+
+| | networks | which |
+|---|---|---|
+| gate order is the only plan that ran | 10 | RQC 3x7 depth 205, 2x11 depth 246 and 386, 4x6 depth 63 and 212, 3x8 depth 67 and 212, 3x9 depth 63, 4x7 depth 52, QFT_IQFT_25; 0.75 to 4.6 s up to 25 qubits, 14 and 32 s at 27 and 28 |
+| gate order faster than the best of seven | 3 | RQC 4x5 depth 294 and 480, 3x7 depth 327: 1.0 to 1.5 s against Tamaki's 3.8 to 9.2 s |
+| one of the seven faster | 4 | RQC 5x5 depth 44 and 54, 3x9 depth 52, 4x7 depth 42 (FlowCutter, 0.2 to 1.6 s against 2.1 to 26 s) |
+| only one of the seven ran (state vector doesn't fit) | 9 | QFT 31 to 38, QFT_qasm 35, 36, 38, RQC 6x6 depth 34, 7x7 depth 30 |
+| nothing ran | 16 | |
+
+So with gate order a plan runs on 26 of the 42 frontier networks instead of 16 (standard limits). Stage 1's count of networks
+behind the memory wall counted MinFill's plan; for every network of at most 27 qubits (and 28 without SWAPs)
+a plan that fits exists by construction.
+
+### Memory
+
+`results/bl_res_gate_order_memory.csv`. The count with copies of the gate-order plan is 5 x 2^n x 8 bytes
+(three state vectors live by the executor's count, two more as operand copies), in both modes, for every RQC
+network: 0.039 GB at 20 qubits, 0.625 GB at 24, 5.0 GB at 27, 10.0 GB at 28. It is larger where a gate's bond
+has dimension 4 (QFT_IQFT_25: 2.25 GB instead of 1.25). All 56 hyperindex and 52 dense gate-order plans that
+were attempted ran, the five at 27 and 28 qubits included (5 and 10 GB). By the rule, 29 qubits (20 GB) doesn't
+fit; it was not tried.
+
+### The cost model on the gate-order plan
+
+`results/bl_res_gate_order_model.csv`; predicted / measured - 1, median, separately from the other generators
+(S5):
+
+| mode | qubits | plans | stored calibration `v100_a` | range | the session's quick calibration |
+|---|---|---|---|---|---|
+| hyperindex | 16 to 18 | 11 | -24% | -26% to -14% | +1% |
+| hyperindex | 19 to 22 | 24 | -25% | -34% to -15% | -2% |
+| hyperindex | 24, 25 | 16 | -36% | -37% to -29% | -42% |
+| hyperindex | 27, 28 | 5 | -45% | -57% to -45% | -51% |
+| dense | 16 to 18 | 11 | -17% | -27% to -7% | +12% |
+| dense | 19 to 22 | 24 | -50% | -60% to -14% | -37% |
+| dense | 24, 25 | 16 | -60% | -62% to -60% | -62% |
+| dense | 28 | 1 | -61% | | -64% |
+
+- Up to 22 qubits in hyperindex form the plan is host-bound (1300 to 6100 calls of about 0.2 ms), and the whole
+  error is the hosts' speed in this session: the session's own calibration predicts it to 2%. The stored
+  calibration, made on a quiet node, is 24% low. That is also the size of what the load may have cost the
+  gate-order times here.
+- From 24 qubits in hyperindex form, and from 20 qubits in dense form, the model is 36 to 62% low with either
+  calibration. The time is in the per-element terms of steps that combine the state vector with a tensor of 4
+  or 8 elements (`copy:el`, `mul:el`, `bgemm:in_el` and `gemm:in_el`): the same kind of step as in Tamaki's
+  plans on the deep grids (S5, -36%), here also on arrays of 2^24 and 2^25 elements, which are inside the
+  calibration grid. The model's terms for CuPy's slow element-wise kernel (20 or more axes) are not among the
+  top terms of any of these plans, so the model doesn't expect it there; the step up in the dense form between
+  18 and 20 qubits and the factor of 2 to 2.6 are what that kernel would give. Which calls are slow was not
+  measured: a per-step profile is written (`bl_gate_order.py profile`) and was not run, since no GPU was free
+  within the hour.
+- The stated risk (about 8 s at 20 qubits from the slow kernel) did not occur: 0.85 s in hyperindex and 0.58 s
+  in dense form on RQC 4x5 depth 258.
+- For picking between MinFill's and the gate-order plan the model is good enough (48 of 49). For picking
+  between gate order and a fast plan of the seven at 24 qubits and more it would favour gate order by a factor
+  of up to 2.6; the measured ratios there are 4 to 49, so the pick would still be right on these networks.
+
+### The pilot against the full run
+
+`results/bl_res_gate_order_pilot.csv`. The two reference networks of the pilot (2 CPUs, load 38, DGX110)
+against the full run (8 CPUs, load 18 to 30, DGX101 and DGX103):
+
+| network | plan | pilot s | full run s | pilot / full |
+|---|---|---|---|---|
+| RQC 4x5 depth 258 (20 qubits) | MinFill | 7.613 | 7.629 | 1.00 |
+| | best of seven (Tamaki) | 3.370 | 3.368 | 1.00 |
+| | gate order, hyperindex | 0.883 | 0.852 | 1.04 |
+| | gate order, dense | 0.576 | 0.577 | 1.00 |
+| RQC 3x8 depth 52 (24 qubits) | MinFill | 1.427 | 1.447 | 0.99 |
+| | best of seven (FlowCutter) | 0.163 | 0.171 | 0.96 |
+| | gate order, hyperindex | 1.141 | 1.141 | 1.00 |
+| | gate order, dense | 2.211 | 2.207 | 1.00 |
+
+The two agree to 4%, which is within what two sessions on two nodes differ by (S2). Both ran on loaded hosts,
+so this says that 2 against 8 CPUs made no difference to a single-threaded timing loop, not what a quiet host
+would give. The 28-qubit network (RQC 4x7 depth 42: gate order 25.9 s in hyperindex and 34.2 s in dense form,
+FlowCutter 0.28 s) has the pilot's timing only.
+
+### What this means for S1 to S10
+
+- The measured numbers of S1 to S10 are correct as comparisons among the seven generators' plans and MinFill's.
+  What changes is what they are evidence for. On the 29 reference networks of up to 22 qubits, "plan selection
+  saves 24 to 46% and pays after 66 to 88 contractions" compares plans that are all slower than, or level
+  with, a plan that costs nothing to make. On those networks the informative statement is that every one of the
+  seven generators misses the contraction along the circuit; MinFill's plan is 1.4 to 9 times slower than it.
+- On the networks of 24 qubits and more (20 of the 49), the seven's numbers stand: gate order is slower than
+  the best of seven by 4 to 49 times, or doesn't fit. Those are the networks where the width of a good plan is
+  below the qubit count, which is what a planner is for.
+- MinFill plus FlowCutter at 1 s (S3: 23% saved, break-even 1.85) and MinFill plus gate order (54% saved, no
+  planning to speak of) help on different networks: FlowCutter's plan on the wider, shallower grids, gate
+  order on the deep narrow ones. The three together were not evaluated as one strategy: FlowCutter's 1 s plan
+  was timed in the reference session and gate order in this one, on other nodes.
+- The "memory wall" of stage 1 (1798 swept networks whose MinFill plan is over 13 GB) is a wall for MinFill's
+  plan. By the idea workers' recount, about 1490 of them have at most 28 qubits; here all 17 such frontier
+  networks ran.
+
+### Not established
+
+- Times on a quiet host. Every gate-order timing here is from nodes with a load of 18 to 38. Host-bound plans
+  of both kinds would be faster on a quiet node (the best-of-seven plans were 9.5% slower here than in the
+  reference session; the gate-order plan sits about a quarter above what the quiet-node calibration predicts),
+  so the ratio at 16 and 18 qubits, 0.94 here, is not settled to better than about 15%. The factors of 1.6 to
+  6 at 20 to 22 qubits and of 3.7 to 49 the other way from 24 qubits are far outside that.
+- The cause of the factor of 1.6 to 2.6 between prediction and measurement from 24 qubits (hyperindex) and 20
+  qubits (dense): not profiled.
+- The lazy variant (each qubit's input vector contracted when its first gate arrives, its output right after
+  its last gate), which keeps the running tensor smaller at the start and end, and any reordering of commuting
+  gates: not built. The plan timed here is the plainest one.
+- 29 qubits and SWAP-heavy circuits at 28 (QFT_IQFT_28): not attempted.
+- The other families: on GHZ, Grover, pricing call, QWalk and the near networks the gate-order plan was not
+  timed. The 60 candidates of S3 include 11 small-step networks that are not in this section.
+- The additions of S9 (other gate draws, more depths) were not re-timed with gate order; by qubit count, 22 of
+  the 40 added depths and 7 of the 12 networks with other draws are on grids of at most 22 qubits.
+- One gate draw (seed 42), one GPU model, one executor.
+
+### Reproduce (S11)
+
+    P="PYTHONPATH=src .venv/bin/python"
+    $P experiments/bl_gate_order.py plans --shards 4 --mf-cap 30
+    G="sbatch -p nchc,normal --exclude=DGX102 --gres=gpu:1 --cpus-per-task=8 scripts/slurm/bl_run.sbatch"
+    $G experiments/bl_gate_order.py run --shard <0..3> --out results/raw/bl/gate_order --session g1 --calibrate \
+        --cap 60 --mf-cap 30 --dense-max-qubits 25 --deadline 3000 --skip RQC_4_7_42            # 259761-259764
+    $P experiments/bl_gate_order.py collect --raw results/raw/bl/gate_order results/raw/bl/go_pilot
+    $P experiments/bl_gate_order.py analyze
+
+The pilot (job 259739) ran the same `run` command on three networks from a three-network copy of the plan
+table, with the default caps (120 s for every plan) and `--cpus-per-task=2`.
