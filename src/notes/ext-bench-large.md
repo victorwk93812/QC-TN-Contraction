@@ -894,9 +894,10 @@ Where this differs from the reference session's procedure, and which numbers it 
 - **Dense mode only up to 25 qubits**; the one dense number at 28 qubits is the pilot's.
 - **The hosts were loaded.** Every node had other users' jobs: load average 18 to 30 on 80 CPUs during `g1`
   (8 CPUs granted, logged at the start, after every block and at the end), 38 during the pilot (2 CPUs). MinFill's
-  plans took 2.6% longer than in the reference session at the median, the best-of-seven plans 9.5% longer (up to
-  30%). The gate-order plan is the most host-bound of the three (thousands of small calls), so its times here
-  are, if anything, high. No quiet-node timing of it exists.
+  plans took 2.6% longer than in the reference session at the median, the best-of-seven plans 10.9% longer
+  (37 reference networks where that plan is not MinFill's; up to 29%). The gate-order plan is the most
+  host-bound of the three (thousands of small calls), so its times here are, if anything, high. No quiet-node
+  timing of it exists.
 - At the start of each `g1` task `nvidia-smi` showed 70 to 100% utilisation on the GPU with 0 to 3 MiB in use
   and no process; the task's own check seconds later read 0%, a temperature of 48 to 56 C and the full clock
   (1530 MHz). That is a card another job had just released: the utilisation figure is an average over the
@@ -1062,7 +1063,7 @@ FlowCutter 0.28 s) has the pilot's timing only.
 ### Not established
 
 - Times on a quiet host. Every gate-order timing here is from nodes with a load of 18 to 38. Host-bound plans
-  of both kinds would be faster on a quiet node (the best-of-seven plans were 9.5% slower here than in the
+  of both kinds would be faster on a quiet node (the best-of-seven plans were about 11% slower here than in the
   reference session; the gate-order plan sits about a quarter above what the quiet-node calibration predicts),
   so the ratio at 16 and 18 qubits, 0.94 here, is not settled to better than about 15%. The factors of 1.6 to
   6 at 20 to 22 qubits and of 3.7 to 49 the other way from 24 qubits are far outside that.

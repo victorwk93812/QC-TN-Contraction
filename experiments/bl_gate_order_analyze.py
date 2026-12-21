@@ -33,7 +33,7 @@ R = B.RESULTS
 LABEL = "extra baseline: gate-order plan"
 RESOLVED = 0.027
 QUBIT_BINS = [0, 18, 22, 25, 28, 36, 1000]
-QUBIT_LABELS = ["16 to 18", "20 to 22", "24, 25", "27, 28", "30 to 36", "over 36"]
+QUBIT_LABELS = ["16 to 18", "19 to 22", "24, 25", "27, 28", "30 to 36", "over 36"]
 
 
 def per_network() -> pd.DataFrame:
