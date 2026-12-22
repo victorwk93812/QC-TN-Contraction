@@ -1,0 +1,65 @@
+circuit,kind,base,seed,rule,base_saving_share,base_t_mf,sweep_pred_s,sweep_peak_copy_gb,family,source,qubits,tensors,aliases,sample,role,gen_shard
+RQC_2_10_481[seed=2],seed,RQC_2_10_481,2,outcome with seed 42: none,0.0,3.1763,,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=481,final_h=False)[no final H][seed=2]",20,6010,,False,seed,0
+RQC_2_10_481[seed=1],seed,RQC_2_10_481,1,outcome with seed 42: none,0.0,3.1763,,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=481,final_h=False)[no final H][seed=1]",20,6010,,False,seed,1
+RQC_2_10_449,depth,RQC_2_10_449,42,"a: narrow grid, three more depths",,,4.3175,12.062,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=449,final_h=False)[no final H]",20,5614,,False,depth,2
+RQC_3_6_437,depth,RQC_3_6_437,42,"a: narrow grid, three more depths",,,2.4285,8.981,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=437,final_h=False)[no final H]",18,5407,,False,depth,3
+RQC_4_4_486,depth,RQC_4_4_486,42,"a: narrow grid, three more depths",,,1.2964,8.0,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=486,final_h=True)[final H]",16,5341,,False,depth,4
+RQC_4_4_477,depth,RQC_4_4_477,42,"a: narrow grid, three more depths",,,1.6345,3.751,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=477,final_h=True)[final H]",16,5246,,False,depth,5
+RQC_2_9_439,depth,RQC_2_9_439,42,"a: narrow grid, three more depths",,,2.4326,8.941,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=439,final_h=False)[no final H]",18,4927,,False,depth,6
+RQC_3_6_396,depth,RQC_3_6_396,42,"a: narrow grid, three more depths",,,4.866,11.398,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=396,final_h=False)[no final H]",18,4907,,False,depth,7
+RQC_2_9_417[seed=1],seed,RQC_2_9_417,1,outcome with seed 42: middle,0.6803,3.2647,,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=417,final_h=False)[no final H][seed=1]",18,4690,,False,seed,8
+RQC_2_9_417[seed=2],seed,RQC_2_9_417,2,outcome with seed 42: middle,0.6803,3.2647,,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=417,final_h=False)[no final H][seed=2]",18,4690,,False,seed,9
+RQC_2_8_470,depth,RQC_2_8_470,42,"b: grid not in the list, its slowest fitting network",,,0.9628,4.156,RQC,"QXZoo create_RQC(rows=2,cols=8,depth=470,final_h=False)[no final H]",16,4619,,False,depth,10
+RQC_2_9_401,depth,RQC_2_9_401,42,"a: narrow grid, three more depths",,,1.003,4.0,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=401,final_h=False)[no final H]",18,4512,,False,depth,11
+RQC_2_9_397,depth,RQC_2_9_397,42,"a: narrow grid, three more depths",,,1.5613,8.602,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=397,final_h=False)[no final H]",18,4452,,False,depth,12
+RQC_2_11_318[seed=2],seed,RQC_2_11_318,2,outcome with seed 42: none,0.0,7.6577,,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=318,final_h=False)[no final H][seed=2]",22,4422,,False,seed,13
+RQC_2_11_318[seed=1],seed,RQC_2_11_318,1,outcome with seed 42: none,0.0,7.6577,,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=318,final_h=False)[no final H][seed=1]",22,4422,,False,seed,14
+RQC_4_5_258[seed=1],seed,RQC_4_5_258,1,outcome with seed 42: middle,0.5501,7.4851,,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=258,final_h=False)[no final H][seed=1]",20,3668,,False,seed,15
+RQC_4_5_258[seed=2],seed,RQC_4_5_258,2,outcome with seed 42: middle,0.5501,7.4851,,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=258,final_h=False)[no final H][seed=2]",20,3668,,False,seed,0
+RQC_4_4_323,depth,RQC_4_4_323,42,"a: narrow grid, three more depths",,,1.0329,8.0,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=323,final_h=True)[final H]",16,3578,,False,depth,1
+RQC_2_9_303[seed=2],seed,RQC_2_9_303,2,outcome with seed 42: middle,0.3513,1.095,,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=303,final_h=False)[no final H][seed=2]",18,3414,,False,seed,2
+RQC_2_9_303[seed=1],seed,RQC_2_9_303,1,outcome with seed 42: middle,0.3513,1.095,,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=303,final_h=False)[no final H][seed=1]",18,3414,,False,seed,3
+RQC_2_10_271,depth,RQC_2_10_271,42,"a: narrow grid, three more depths",,,2.099,4.692,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=271,final_h=False)[no final H]",20,3401,,False,depth,4
+RQC_2_10_256,depth,RQC_2_10_256,42,"a: narrow grid, three more depths",,,1.0077,3.055,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=256,final_h=False)[no final H]",20,3223,,False,depth,5
+RQC_4_5_217,depth,RQC_4_5_217,42,"a: narrow grid, three more depths",,,4.5978,11.296,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=217,final_h=False)[no final H]",20,3092,,False,depth,6
+RQC_2_11_199,depth,RQC_2_11_199,42,"a: narrow grid, three more depths",,,4.9529,10.13,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=199,final_h=False)[no final H]",22,2789,,False,depth,7
+RQC_3_6_205,depth,RQC_3_6_205,42,"a: narrow grid, three more depths",,,1.2054,8.0,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=205,final_h=False)[no final H]",18,2565,,False,depth,8
+RQC_2_11_138,depth,RQC_2_11_138,42,"a: narrow grid, three more depths",,,1.2323,5.665,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=138,final_h=False)[no final H]",22,1966,,False,depth,9
+RQC_4_5_133[seed=2],seed,RQC_4_5_133,2,outcome with seed 42: none,0.0,1.0967,,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=133,final_h=False)[no final H][seed=2]",20,1908,,False,seed,10
+RQC_4_5_133[seed=1],seed,RQC_4_5_133,1,outcome with seed 42: none,0.0,1.0967,,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=133,final_h=False)[no final H][seed=1]",20,1908,,False,seed,11
+RQC_4_5_128,depth,RQC_4_5_128,42,"a: narrow grid, three more depths",,,2.3334,7.751,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=128,final_h=False)[no final H]",20,1846,,False,depth,12
+RQC_2_12_112,depth,RQC_2_12_112,42,"a: narrow grid, three more depths",,,1.3503,9.141,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=112,final_h=False)[no final H]",24,1746,,False,depth,13
+RQC_2_11_111,depth,RQC_2_11_111,42,"a: narrow grid, three more depths",,,2.8065,12.139,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=111,final_h=False)[no final H]",22,1579,,False,depth,14
+RQC_3_7_104,depth,RQC_3_7_104,42,"a: narrow grid, three more depths",,,1.3125,9.14,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=104,final_h=False)[no final H]",21,1568,,False,depth,15
+RQC_4_5_108[seed=1],seed,RQC_4_5_108,1,outcome with seed 42: none,0.0,2.0741,,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=108,final_h=False)[no final H][seed=1]",20,1560,,False,seed,0
+RQC_4_5_108[seed=2],seed,RQC_4_5_108,2,outcome with seed 42: none,0.0,2.0741,,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=108,final_h=False)[no final H][seed=2]",20,1560,,False,seed,1
+RQC_2_12_96,depth,RQC_2_12_96,42,"a: narrow grid, three more depths",,,1.2269,7.5,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=96,final_h=False)[no final H]",24,1506,,False,depth,2
+RQC_3_7_97,depth,RQC_3_7_97,42,"a: narrow grid, three more depths",,,2.2051,9.145,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=97,final_h=False)[no final H]",21,1463,,False,depth,3
+RQC_9_9_18,depth,RQC_9_9_18,42,"b: grid not in the list, its slowest fitting network",,,0.6343,5.0,RQC,"QXZoo create_RQC(rows=9,cols=9,depth=18,final_h=True)[final H]",81,1456,,False,depth,4
+RQC_4_5_98,depth,RQC_4_5_98,42,"a: narrow grid, three more depths",,,1.0236,8.0,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=98,final_h=False)[no final H]",20,1428,,False,depth,5
+RQC_7_11_20,depth,RQC_7_11_20,42,"b: grid not in the list, its slowest fitting network",,,0.6492,8.0,RQC,"QXZoo create_RQC(rows=7,cols=11,depth=20,final_h=False)[no final H]",77,1422,,False,depth,6
+RQC_8_10_18,depth,RQC_8_10_18,42,"b: grid not in the list, its slowest fitting network",,,0.9753,6.562,RQC,"QXZoo create_RQC(rows=8,cols=10,depth=18,final_h=False)[no final H]",80,1370,,False,depth,7
+RQC_5_11_27[seed=2],seed,RQC_5_11_27,2,outcome with seed 42: middle,0.6298,1.4208,,,RQC,"QXZoo create_RQC(rows=5,cols=11,depth=27,final_h=False)[no final H][seed=2]",55,1285,,False,seed,8
+RQC_5_11_27[seed=1],seed,RQC_5_11_27,1,outcome with seed 42: middle,0.6298,1.4208,,,RQC,"QXZoo create_RQC(rows=5,cols=11,depth=27,final_h=False)[no final H][seed=1]",55,1285,,False,seed,9
+RQC_2_12_81,depth,RQC_2_12_81,42,"a: narrow grid, three more depths",,,1.0941,7.125,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=81,final_h=False)[no final H]",24,1284,,False,depth,10
+RQC_6_12_19,depth,RQC_6_12_19,42,"b: grid not in the list, its slowest fitting network",,,0.7092,8.0,RQC,"QXZoo create_RQC(rows=6,cols=12,depth=19,final_h=False)[no final H]",72,1270,,False,depth,11
+RQC_3_7_82,depth,RQC_3_7_82,42,"a: narrow grid, three more depths",,,3.7274,10.5,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=82,final_h=False)[no final H]",21,1249,,False,depth,12
+RQC_8_8_19,depth,RQC_8_8_19,42,"b: grid not in the list, its slowest fitting network",,,0.7082,9.285,RQC,"QXZoo create_RQC(rows=8,cols=8,depth=19,final_h=True)[final H]",64,1194,,False,depth,13
+RQC_6_8_25,depth,RQC_6_8_25,42,"b: grid not in the list, its slowest fitting network",,,0.9529,12.129,RQC,"QXZoo create_RQC(rows=6,cols=8,depth=25,final_h=False)[no final H]",48,1047,,False,depth,14
+RQC_3_9_51[seed=1],seed,RQC_3_9_51,1,outcome with seed 42: large,0.9071,2.2114,,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=51,final_h=False)[no final H][seed=1]",27,1045,,False,seed,15
+RQC_3_9_51[seed=2],seed,RQC_3_9_51,2,outcome with seed 42: large,0.9071,2.2114,,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=51,final_h=False)[no final H][seed=2]",27,1045,,False,seed,0
+RQC_5_9_27,depth,RQC_5_9_27,42,"b: grid not in the list, its slowest fitting network",,,0.9685,4.539,RQC,"QXZoo create_RQC(rows=5,cols=9,depth=27,final_h=False)[no final H]",45,1041,,False,depth,1
+RQC_4_12_25,depth,RQC_4_12_25,42,"b: grid not in the list, its slowest fitting network",,,0.7974,8.0,RQC,"QXZoo create_RQC(rows=4,cols=12,depth=25,final_h=False)[no final H]",48,1029,,False,depth,2
+RQC_3_10_44,depth,RQC_3_10_44,42,"b: grid not in the list, its slowest fitting network",,,0.6666,5.016,RQC,"QXZoo create_RQC(rows=3,cols=10,depth=44,final_h=False)[no final H]",30,1025,,False,depth,3
+RQC_4_11_27,depth,RQC_4_11_27,42,"b: grid not in the list, its slowest fitting network",,,0.6223,8.0,RQC,"QXZoo create_RQC(rows=4,cols=11,depth=27,final_h=False)[no final H]",44,1003,,False,depth,4
+RQC_5_10_22[seed=2],seed,RQC_5_10_22,2,outcome with seed 42: large,0.874,1.118,,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=22,final_h=False)[no final H][seed=2]",50,980,,False,seed,5
+RQC_5_10_22[seed=1],seed,RQC_5_10_22,1,outcome with seed 42: large,0.874,1.118,,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=22,final_h=False)[no final H][seed=1]",50,980,,False,seed,6
+RQC_3_8_52[seed=1],seed,RQC_3_8_52,1,outcome with seed 42: large,0.8961,1.4109,,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=52,final_h=False)[no final H][seed=1]",24,944,,False,seed,7
+RQC_3_8_52[seed=2],seed,RQC_3_8_52,2,outcome with seed 42: large,0.8961,1.4109,,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=52,final_h=False)[no final H][seed=2]",24,944,,False,seed,8
+RQC_5_8_26,depth,RQC_5_8_26,42,"b: grid not in the list, its slowest fitting network",,,0.794,10.072,RQC,"QXZoo create_RQC(rows=5,cols=8,depth=26,final_h=False)[no final H]",40,900,,False,depth,9
+RQC_5_7_30,depth,RQC_5_7_30,42,"b: grid not in the list, its slowest fitting network",,,0.8124,8.0,RQC,"QXZoo create_RQC(rows=5,cols=7,depth=30,final_h=False)[no final H]",35,877,,False,depth,10
+RQC_4_8_33,depth,RQC_4_8_33,42,"b: grid not in the list, its slowest fitting network",,,0.7242,8.0,RQC,"QXZoo create_RQC(rows=4,cols=8,depth=33,final_h=False)[no final H]",32,860,,False,depth,11
+RQC_5_5_42[seed=1],seed,RQC_5_5_42,1,outcome with seed 42: large,0.9319,3.4867,,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=42,final_h=True)[final H][seed=1]",25,850,,False,seed,12
+RQC_5_5_42[seed=2],seed,RQC_5_5_42,2,outcome with seed 42: large,0.9319,3.4867,,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=42,final_h=True)[final H][seed=2]",25,850,,False,seed,13
+RQC_6_7_23,depth,RQC_6_7_23,42,"b: grid not in the list, its slowest fitting network",,,0.6309,4.0,RQC,"QXZoo create_RQC(rows=6,cols=7,depth=23,final_h=False)[no final H]",42,835,,False,depth,14
+RQC_4_7_30,depth,RQC_4_7_30,42,"b: grid not in the list, its slowest fitting network",,,0.7817,8.0,RQC,"QXZoo create_RQC(rows=4,cols=7,depth=30,final_h=False)[no final H]",28,676,,False,depth,15
