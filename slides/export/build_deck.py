@@ -2,7 +2,8 @@
 
     python export/build_deck.py
 
-Act files are concatenated in the order of ORDER; each holds a run of <section> slides.
+Act files are concatenated in the order of ORDER; each holds a run of <section> slides. Every deck of DECKS is
+written next to it from the same shell with its own <title>: deck/progress.html from deck/slides/progress.html.
 """
 import re
 from pathlib import Path
@@ -39,6 +40,10 @@ def attach_clips(html: str) -> str:
     return html
 
 
+# Further decks built from the same shell: output file → (slide files, <title>). The talk deck above is deck/index.html.
+DECKS = {"progress": (["progress"], "After the reproduction: progress report")}
+
+
 def main():
     shell = (DECK / "shell.html").read_text()
     parts = []
@@ -49,6 +54,14 @@ def main():
     html = shell.replace("<!-- SLIDES -->", attach_clips("\n".join(parts)))
     (DECK / "index.html").write_text(html)
     print(f"deck/index.html: {html.count('<section')} sections from {len(parts)} files")
+    for out, (names, title) in DECKS.items():
+        body = "\n".join(f"<!-- ===== {n} ===== -->\n" + (DECK / "slides" / f"{n}.html").read_text() for n in names)
+        html, n = re.subn(r"<title>.*?</title>", f"<title>{title}</title>", shell.replace("<!-- SLIDES -->", body), count=1)
+        if n != 1:
+            raise ValueError("deck/shell.html: no <title> to replace")
+        html = html.replace("deck/slides/*.html", f"deck/slides/{', '.join(names)}.html").replace("/deck/ -->", f"/deck/{out}.html -->")
+        (DECK / f"{out}.html").write_text(html)
+        print(f"deck/{out}.html: {html.count('<section')} sections from {len(names)} file{'s' if len(names) > 1 else ''}")
 
 
 if __name__ == "__main__":

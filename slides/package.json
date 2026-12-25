@@ -6,7 +6,8 @@
     "serve": "python3 tools/serve.py 8001",
     "vendor": "sh export/vendor.sh",
     "shots": "node export/shots.mjs",
-    "pdf": "decktape reveal --fragments --chrome-path /usr/bin/chromium --size 1600x900 --pause 400 --load-pause 3000 \"http://localhost:8001/deck/index.html?export\" export/out/deck.pdf"
+    "pdf": "decktape reveal --fragments --chrome-path /usr/bin/chromium --size 1600x900 --pause 400 --load-pause 3000 \"http://localhost:8001/deck/index.html?export\" export/out/deck.pdf",
+    "pdf:progress": "decktape reveal --chrome-path /usr/bin/chromium --size 1600x900 --pause 400 --load-pause 3000 \"http://localhost:8001/deck/progress.html?export\" export/out/progress.pdf"
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.0",

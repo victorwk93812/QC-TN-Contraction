@@ -983,3 +983,159 @@ def test_X19_gate_order_plan():                                # deck slides 76,
     assert m[("hyper", "24, 25")] == (16, "−36", "−42") and m[("dense", "24, 25")] == (16, "−60", "−62") and m[("dense", "27, 28")] == (1, "−61", "−64")
     assert d["model"]["low"] == {"min_txt": "36", "max_txt": "62"}
     assert d["memory"] == {"gb_27_txt": "5.0", "gb_28_txt": "10.0", "attempted": 108, "ran": 108}
+
+
+# ---- the progress deck (deck/progress.html): traces X20–X22 and the slides' own numbers ----
+
+def test_X20_behind_the_memory_limit():        # progress slides 8, 11, 12; backup B3
+    d = load("X20")
+    assert d["sweep"] == {"networks": 5101, "networks_txt": "5,101", "raw_rows_over": 1975, "limit_gb": 13}
+    assert d["memory"] == 1798 == load("X13")["sweep"]["memory"] and d["memory_txt"] == "1,798"     # the count of the talk deck
+    assert [(p["key"], p["n"], p["n_txt"], p["share_txt"]) for p in d["parts"]] == [
+        ("gate", 1486, "1,486", "83"), ("simplify", 30, "30", "2"), ("slice", 282, "282", "16")]
+    assert sum(p["n"] for p in d["parts"]) == d["memory"] and d["by_key"] == {p["key"]: p for p in d["parts"]}
+    assert all(abs(p["share"] - p["n"] / d["memory"]) < 1e-12 for p in d["parts"])
+    # the three groups are split by family and qubits: no random circuit has 29 qubits, so the two sides don't meet
+    g, s = d["by_key"]["gate"], d["by_key"]["slice"]
+    assert (g["qubits_min"], g["qubits_max"], s["qubits_min"], s["qubits_max"]) == (16, 28, 30, 144)
+    assert g["label"] == "random circuits of at most 28 qubits" and s["label"] == "random circuits of 30 qubits or more"
+    assert d["qft"] == {"QFT": 13, "QFT_IQFT": 11, "QFT_qasm": 6} and sum(d["qft"].values()) == d["by_key"]["simplify"]["n"]
+    assert [(r["qubits"], r["networks"]) for r in d["by_qubits"]] == [(16, 13), (18, 244), (20, 566), (21, 242), (22, 211), (24, 154), (25, 20), (27, 20), (28, 16)]
+    assert sum(r["networks"] for r in d["by_qubits"]) == g["n"]
+    # "fits" is a count by size: five state vectors at 28 qubits, the number the gate-order run measured
+    assert d["gate_fit"] == {"qubits": 28, "gb_txt": "10"} and float(load("X19")["memory"]["gb_28_txt"]) == 10.0 < d["sweep"]["limit_gb"]
+
+
+def test_X21_idea_round_is_hand_entered():     # progress slides 10, 11; backup B4
+    from traces import ideas
+    d = load("X21")
+    assert d["label"] == "counts and CPU checks, not timed on a GPU"
+    assert "hand-entered" in d["meta"]["source"] and "not in the repository" in d["meta"]["source"]
+    f = d["fidelity"]
+    assert (f["network"], f["qubits"], f["dim"], f["draws"]) == ("RQC 3x4, depth 32", 12, 4096, 8) and f["dim"] == 2 ** f["qubits"]
+    assert [(p["slices"], p["fraction_txt"], p["fidelity_txt"]) for p in f["points"]] == [
+        (64, "1/64", "0.015"), (256, "1/16", "0.061"), (1024, "1/4", "0.252"), (2048, "1/2", "0.499")]
+    assert [(p["slices"], p["fidelity"]) for p in f["points"]] == list(ideas.FIDELITY)
+    # the slide's message, "a fraction f of the work gives fidelity f": every point within 3% of its fraction
+    assert all(p["fraction"] == p["slices"] / f["dim"] and abs(p["fidelity"] / p["fraction"] - 1) < 0.03 for p in f["points"])
+    assert all(abs(g["predicted"] - g["rows"] / (g["rows"] + f["dim"])) < 5e-4 and abs(g["fidelity"] - g["predicted"]) < 0.003 for g in f["gaussian"])
+    p = d["projection"]
+    assert (p["cuts"], p["dim_min"], p["dim_max_txt"], p["r_over_dim_txt"], p["eta_pct"], p["rows_over_r"], p["slices_pct"]) == (9, 16, "65,536", "0.5 to 7", 10, 100, 99)
+    assert p["rows_over_r"] == round(1 / (p["eta_pct"] / 100) ** 2)                  # rows = R / eta^2
+    assert d["simplify"]["networks"] == load("X20")["by_key"]["simplify"]["n"] and d["simplify"]["families"] == load("X20")["qft"]
+    assert (d["simplify"]["max_cpu_s"], d["simplify"]["over_labels_too"]) == (3.2, 4)
+    h, lr = d["half_precision"], d["low_rank"]
+    assert (h["rqc_networks"], h["rqc_within"], h["error_lo"], h["error_hi"], h["error_worst"]) == (12, 11, "1.6e-4", "2.5e-3", "7.9e-3")
+    assert (lr["bond"], lr["bond_full"], lr["fidelity"], lr["numbers_over_state_vector"]) == (128, 256, 0.895, 8)
+    assert [(r["rank"], r["kind"]) for r in d["ranking"]] == [(1, "exact"), (2, "exact"), (3, "exact"), (4, "approximate"), (5, "exact"),
+                                                              (6, "approximate"), (7, "approximate")]
+    assert [r["idea"].split()[0] for r in d["ranking"]] == ["The", "Value-aware", "Slicing,", "A", "Exact", "Half-precision", "Low-rank"]
+    assert d["ranking_agreed"] == 3 and all(r["kind"] == "exact" for r in d["ranking"][:3])
+
+
+def test_X22_paper_circuits_own_plans():       # progress slides 4, 7, 12
+    d = load("X22")
+    assert d["circuits"] == 229 == load("X9")["best"][0]["circuits"]
+    assert (d["planning"]["median_txt"], d["planning"]["sum_txt"]) == ("32.1", "9,808") and abs(d["planning"]["median_s"] - 32.0991) < 1e-4
+    assert d["t_mf"] == {"median_s": 0.1037, "median_txt": "0.10", "median_ms_txt": "104", "sum_txt": "50.0"}
+    assert d["best"] == {"saving_pct_txt": "24.5", "break_even_txt": "799", "break_even_round_txt": "800", "sum_txt": "37.8"}
+    # our own plans, not the release's (32.9 s, 782): the same numbers as the talk deck's re-run
+    x12 = load("X12")["rerun"]
+    assert (d["best"]["break_even_txt"], d["best"]["saving_pct_txt"]) == (x12["nstar_txt"], x12["saving_txt"])
+    assert d["contractions_per_planning_txt"] == "309" and round(d["planning"]["median_s"] / d["t_mf"]["median_s"]) in (309, 310)
+    # break-even of the set from the sums: planning over the time saved per contraction of every circuit
+    assert abs(float(d["planning"]["sum_txt"].replace(",", "")) / (float(d["t_mf"]["sum_txt"]) - float(d["best"]["sum_txt"])) - 799) < 15
+
+
+def _progress_slides():
+    """id -> (the slide without its speaker notes, the notes) for deck/slides/progress.html, in order."""
+    html = (DATA.parent / "deck" / "slides" / "progress.html").read_text()
+    out = {}
+    for s in re.split(r"(?=<section\b)", html)[1:]:
+        body, _, notes = s.partition('<aside class="notes">')
+        out[re.search(r'<section[^>]*\bid="([^"]+)"', s).group(1)] = (body, notes.split("</aside>")[0].strip())
+    return out
+
+
+def _bound(trace_path):
+    fid, path = trace_path.split(":", 1)
+    v = load(fid)
+    for k in path.split("."):
+        v = v[int(k)] if isinstance(v, list) else v[k]
+    return v
+
+
+PROGRESS_SHOWN = {          # every value bound on a progress slide, as the slide shows it
+    "p01": {},
+    "p02": {"R7:host_txt": "85–98"},
+    "p03": {"X7:networks": 254, "X7:timings": 3741, "X4:calibration.seconds_txt": "146"},
+    "p04": {"X22:planning.median_txt": "32.1", "X22:t_mf.median_txt": "0.10", "X22:best.saving_pct_txt": "24.5", "X22:best.break_even_txt": "799"},
+    "p05": {"X5:panels.hyper.median_txt": "4.0", "X10:rows.3.within_txt": "97.2", "X10:ceiling.within_txt": "98.1"},
+    "p06": {"X12:kept_pct_txt": "79", "X12:overhead_pct_txt": "3", "X12:fc1.nstar_txt": "32", "X12:all7.nstar_txt": "835"},
+    "p07": {"X19:counts.networks": 49, "X19:counts.t_mf_min_txt": "1.1", "X19:counts.t_mf_max_txt": "7.7", "X19:by_strategy.best7.saved_txt": "46",
+            "X19:by_strategy.best7.breakeven_set_txt": "51", "X22:best.break_even_txt": "799", "X19:by_strategy.best7.never": 12, "X13:gn.limit_s": 30},
+    "p08": {"X19:planning.median_ms_txt": "1.0", "X19:example.best7_over_gate_txt": "4.0", "X19:example.mf_over_gate_txt": "9.0", "X20:gate_fit.qubits": 28},
+    "p09": {"X19:crossover.below": 22, "X19:crossover.above": 24, "X19:small.gate_fastest": 24, "X19:small.networks": 29,
+            "X19:large.seven_fastest": 19, "X19:large.networks": 20, "X19:by_strategy.mf_gate.saved_txt": "54", "X19:by_strategy.best7.saved_txt": "46"},
+    "p10": {"X21:label": "counts and CPU checks, not timed on a GPU", "X21:projection.eta_pct": 10, "X21:projection.rows_over_r": 100},
+    "p11": {"X21:label": "counts and CPU checks, not timed on a GPU", "X20:by_key.gate.share_txt": "83", "X19:frontier.gate_ran": 17, "X19:frontier.gate_only": 10},
+    "p12": {"X22:best.break_even_round_txt": "800", "X12:fc1.nstar_txt": "32", "X19:crossover.below": 22, "X20:by_key.slice.qubits_min": 30},
+    "pb1": {"X8:by_level.controls.median_txt": "0.51", "X8:by_level.controls.p95_txt": "2.7", "X8:by_level.sessions.median_txt": "3.5",
+            "X8:by_level.sessions.p95_txt": "8.7", "X8:resolution_txt": "2.7"},
+    "pb2": {**{f"X19:model.rows.{i}.{k}": v for i, row in enumerate([
+                ("hyperindex", "16 to 18", 11, "−24", "+1"), ("hyperindex", "19 to 22", 24, "−24", "−2"), ("hyperindex", "24, 25", 16, "−36", "−42"),
+                ("hyperindex", "27, 28", 5, "−45", "−51"), ("dense", "16 to 18", 11, "−17", "+12"), ("dense", "19 to 22", 24, "−50", "−37"),
+                ("dense", "24, 25", 16, "−60", "−62"), ("dense", "27, 28", 1, "−61", "−64")])
+               for k, v in zip(("mode_name", "qubits", "plans", "stored_txt", "session_txt"), row)},
+            "X19:crossover.below": 22, "X19:crossover.above": 24, "X19:model.low.min_txt": "36", "X19:model.low.max_txt": "62",
+            "X16:bias.by_key.mf.low_txt": "8.9", "X16:bias.by_key.tamaki.low_txt": "36.3"},
+    "pb3": {"X16:memory.edge_hi": 13, "X16:memory.edge_lo": 11, "X16:memory.minfill_ran": 136, "X16:memory.minfill_oom": 0, "X16:memory.below_ran": 429,
+            "X16:memory.below_oom": 0, "X16:memory.others_ran": 16, "X16:memory.others_oom": 8, "X19:memory.gb_28_txt": "10.0", "X19:memory.ran": 108,
+            "X20:sweep.limit_gb": 13, "X20:gate_fit.qubits": 28},
+}
+PROGRESS_BARS = {           # the bars of the two bar figures: (seconds, text) in the order drawn
+    "p04": [(32.0991, "32.1"), (0.1037, "0.10")],
+    "p07": [(2859, "2,859"), (122.3, "122.3"), (66.3, "66.3")],
+}
+
+
+def test_progress_deck_numbers_and_form():
+    """The progress deck: 12 slides and 4 backups; every shown number is a trace value with the text asserted here."""
+    slides = _progress_slides()
+    assert list(slides) == [f"p{i:02d}" for i in range(1, 13)] + ["pb1", "pb2", "pb3", "pb4"]
+    root = DATA.parent
+    js = "".join(f.read_text() for f in sorted((root / "deck" / "js" / "figs").glob("*.js")))
+    for sid, (body, notes) in slides.items():
+        shown = {b: _bound(b) for b in re.findall(r'data-bind="([^"]+)"', body)}
+        if sid == "pb4":                                   # the ranking table: the rows of X21, asserted in test_X21
+            rows = {f"X21:ranking.{i}.{k}": r[k] for i, r in enumerate(load("X21")["ranking"]) for k in ("rank", "idea", "kind", "status")}
+            assert shown == {**rows, "X21:label": load("X21")["label"], "X21:ranking_agreed": 3}
+        else:
+            assert shown == PROGRESS_SHOWN[sid], sid
+        assert notes or sid == "p01", sid                                            # what to say is in the notes
+        assert len(re.findall(r"<li\b", body.split('class="pg-lines"')[-1].split("</ul>")[0])) <= 3 or sid == "p12", sid
+        for fig, fid in re.findall(r'data-fig="([^"]+)"\s+data-trace="([^"]+)"', body):
+            assert f"Figs.{fig} = " in js and (DATA / f"{fid}.json").exists(), (sid, fig)
+        bars = re.search(r'data-bars="([^"]+)"', body)
+        if bars:
+            fid = re.search(r'data-trace="([^"]+)"', body).group(1)
+            got = []
+            for bar in bars.group(1).split(";"):
+                label, seconds, txt, _cls = [x.strip() for x in bar.split("|")]
+                assert all(_bound(f"{fid}:{p}") is not None for p in re.findall(r"\{([^}]+)\}", label))
+                got.append((_bound(f"{fid}:{seconds}"), _bound(f"{fid}:{txt}")))
+            assert [t for _, t in got] == [t for _, t in PROGRESS_BARS[sid]], sid
+            assert all(abs(a - b) <= 0.05 + 2e-4 * b for (a, _), (b, _) in zip(got, PROGRESS_BARS[sid])), sid
+    assert set(PROGRESS_BARS) == {s for s, (b, _) in slides.items() if "data-bars" in b}
+    # slides 10 and 11 and the ranking carry the label; the timed exception is on slide 11
+    assert all('data-bind="X21:label"' in slides[s][0] for s in ("p10", "p11", "pb4"))
+    assert "at the standard limits" in re.sub(r"\s+", " ", slides["p11"][0]) and "Tamaki" in slides["p11"][1]
+    # one session for slides 7 to 9: the gate-order session's numbers, the reference session only in the notes
+    x19 = load("X19")
+    assert x19["by_strategy"]["best7"]["saved_txt"] == "46" != x19["reference"]["saved_txt"] == "47"
+    assert "47" not in re.sub(r"<[^>]+>", "", slides["p07"][0] + slides["p09"][0]) and "47%" in slides["p07"][1]
+    assert "oracle" in slides["p04"][0]                                              # said where "best of seven" first appears
+    assert "Girvan–Newman is counted with a" in slides["p07"][0] and "our choice" in re.sub(r"\s+", " ", slides["p07"][0])
+    # the deck is built next to the talk deck, with its own title
+    decks = runpy.run_path(str(root / "export" / "build_deck.py"))["DECKS"]
+    assert list(decks) == ["progress"] and decks["progress"][0] == ["progress"]

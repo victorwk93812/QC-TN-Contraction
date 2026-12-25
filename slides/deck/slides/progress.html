@@ -1,0 +1,464 @@
+<!-- Progress deck: after the reproduction (its own deck, deck/progress.html; slides 1–12, backups 13–16).
+     A report of 15 to 20 minutes for a reader who knows the reproduction. One message per title, one figure, at most
+     three short lines; protocol, sources and caveats are in the speaker notes. Traces: R7, X4, X5, X7, X8, X10–X13, X16
+     (as in the talk deck), X19 (the gate-order plan), X20 (the memory limit's split), X21 (the idea round, hand-entered:
+     notes/idea-facts.md), X22 (the paper's circuits on our own plans). Renderers: js/figs/progress.js, and gateorder,
+     picks, byn and noiseladder of js/figs/beyond.js. -->
+
+<section class="title-slide pg" id="p01">
+  <div class="cols c-wide-left">
+    <div>
+      <h1>After the reproduction: when does choosing a contraction plan pay?</h1>
+      <div class="sub">Progress report: the whole process, predicted seconds, larger circuits, and a plan outside the seven</div>
+      <div class="byline">Victor Liu and Claude · December 2026</div>
+    </div>
+    <div style="margin-top: 140px">
+      <div data-fig="graph" data-trace="F03" data-key="tensor_graph" data-shape="square" data-r="22" class="fig-h420"></div>
+    </div>
+  </div>
+  <aside class="notes">
+    Fifteen to twenty minutes on what happened after the reproduction of arXiv 2608.05819 was closed. Twelve slides: where
+    we stood (2), what we built (3), three results on the paper's circuits (4 to 6), larger circuits and the gate-order plan
+    (7 to 9), two ideas from the idea round (10, 11), summary and questions (12). Backups: noise levels, the cost
+    function's limits, memory, the ranked idea list.
+  </aside>
+</section>
+
+<section class="pg" id="p02">
+  <h2>Where we stood: the code reproduces, and the timing labels appear to track the host</h2>
+  <div class="pg-body">
+    <div data-fig="pgphases" data-trace="R7"></div>
+    <div>
+      <ul class="pg-lines">
+        <li>The paper's main table reproduces from its release.</li>
+        <li>Its timing labels appear to follow bookkeeping on the host,
+          <span class="num" data-bind="R7:host_txt"></span>% of a run, not GPU work.</li>
+        <li class="is-key">Two questions: does choosing a plan pay, and can we predict seconds?</li>
+      </ul>
+      <div class="pg-def">Plan: the order in which a circuit's tensors are contracted. The paper ranks seven candidate
+        plans per circuit, one from each of seven generators.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    The figure: the authors' library call (QXTns contract_tn!), re-implemented step for step and timed phase by phase on
+    a V100, on the 17 QASM circuits (109 plans). Finding each step's indices and preparing the tensor data take 85 to 98%
+    of a run; the einsum, the only part that is GPU arithmetic, 2 to 15%. Strength of the claim (release-issues entry 3):
+    supported at moderate strength. Host-side timings rank plans like the labels with a mean within-circuit Spearman of
+    0.28 to 0.46 where a re-measurement with the labels' own noise would reach about 0.57; every GPU-work measure is at
+    −0.18 to −0.14. Not established: that the labels are exactly these times, since the authors' host, GPU and timing
+    code are not in the release. Consequence for us: the release's labels can't answer whether choosing a plan saves GPU
+    time, so we timed everything ourselves.
+  </aside>
+</section>
+
+<section class="pg" id="p03">
+  <h2>What we built: a benchmark, a cost function, and an account of the whole process</h2>
+  <div class="pg-cards">
+    <div class="pg-card">
+      <h3>Open benchmark</h3>
+      <p><span class="pg-num" data-bind="X7:networks"></span> networks, the seven generators' plans</p>
+      <p><span class="pg-num" data-bind="X7:timings" data-fmt="int"></span> timings on a V100, every repeat kept</p>
+    </div>
+    <div class="pg-then">→</div>
+    <div class="pg-card">
+      <h3>Cost function</h3>
+      <p>predicts a plan's seconds on this GPU, before running it</p>
+      <p>calibrated in <span class="pg-num" data-bind="X4:calibration.seconds_txt"></span> s</p>
+    </div>
+    <div class="pg-then">→</div>
+    <div class="pg-card">
+      <h3>Whole-process account</h3>
+      <p>planning time counts, not only the contraction</p>
+      <p>the baseline is plain MinFill, the fastest generator</p>
+    </div>
+  </div>
+  <div class="pg-formula">total time = planning + N × one contraction.
+    <b>Break-even</b>: the N from which choosing a plan beats running MinFill's plan N times.</div>
+  <aside class="notes">
+    Benchmark (src/notes/ext-benchmark.md, results/bench_v1): 254 networks of 14 families, our own plans from the seven
+    generators with their planning seconds, 3,741 timing records in complex64, 1 warm-up and 50 repeats with every
+    repeat's time kept, controls for noise. Cost function (ext-cost-model.md, qctn.cost): a pipeline model of host and
+    device time per step with 38 terms, calibrated on the GPU in 146 s; a quick calibration takes 26 s. Whole process
+    (ext-full-process.md): the paper compares contraction times only; we add the seconds the generators take and compare
+    with running MinFill alone. Break-even is defined for a set of circuits as the summed planning overhead over the
+    summed saving per contraction.
+  </aside>
+</section>
+
+<section class="pg" id="p04">
+  <h2>The paper's circuits: planning takes as long as hundreds of contractions</h2>
+  <div class="pg-body">
+    <div data-fig="pgbars" data-trace="X22" data-max="35" data-step="10"
+         data-bars="Planning: the seven generators, one after another|planning.median_s|planning.median_txt|plan; One contraction with MinFill's plan|t_mf.median_s|t_mf.median_txt|mf"></div>
+    <div>
+      <ul class="pg-lines">
+        <li>Planning with all seven: <span class="num" data-bind="X22:planning.median_txt"></span> s per circuit at the median.</li>
+        <li>One contraction: <span class="num" data-bind="X22:t_mf.median_txt"></span> s at the median.
+          The best of seven saves <span class="num" data-bind="X22:best.saving_pct_txt"></span>% over the set.</li>
+        <li class="is-key">Break-even: <span class="num" data-bind="X22:best.break_even_txt"></span> contractions.</li>
+      </ul>
+      <div class="pg-def">Best of seven: the fastest of the seven plans. It is an oracle: it needs all seven timed.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    Our own plans of the release's circuits, 229 circuits whose MinFill plan runs, hyperindex mode, V100. Medians over
+    the circuits: 32.1 s to run the seven generators one after another (FlowCutter, Jdrasil and Tamaki run to their 10 s
+    limit), 0.10 s for one contraction of MinFill's plan: planning is as long as about 309 contractions. The saving is
+    24.5% of the summed MinFill time (50.0 s for one pass over all circuits), so the set breaks even after 799 passes.
+    On the release's own plan files the same analysis gave 32.9 s and 782; the 799 is on plans we generated and timed
+    ourselves. With 1 s limits for the three anytime solvers: 335. Best of seven is the upper bound for any ranker.
+  </aside>
+</section>
+
+<section class="pg" id="p05">
+  <h2>Predicting seconds: the cost function's pick is as good as the timing noise allows</h2>
+  <div class="pg-body">
+    <div data-fig="picks" data-trace="X10" data-rows="flops|cv,paper_ndcg|cv,cm|cv,res_order|cv" data-regret="off" data-caption="short"></div>
+    <ul class="pg-lines">
+      <li>Predicted seconds: <span class="num" data-bind="X5:panels.hyper.median_txt"></span>% off at the median,
+        in the calibration's own session.</li>
+      <li>Its pick is within noise of the fastest plan on <span class="num" data-bind="X10:rows.3.within_txt"></span>% of
+        circuits; timing again gives <span class="num" data-bind="X10:ceiling.within_txt"></span>%.</li>
+      <li class="is-key">Learning on top adds nothing measurable.</li>
+    </ul>
+  </div>
+  <aside class="notes">
+    The figure: on how many of 250 circuits the plan a predictor picks is within the resolution (2.7%, the 95th
+    percentile of two timings of one plan in a block) of the fastest plan. The flop count: 50.4%. A ranker of the paper's
+    kind trained on our timings, circuits held out: 68.0%. The cost function, with no training on these timings: 97.2%.
+    The cost function plus a learned correction: 98.0%, and a second timing of the same plans would itself reach 98.1%.
+    The 4.0% median error is for hyperindex plans timed in the session of the calibration; on other nodes or days the
+    absolute seconds are 6 to 36% off while the ranking holds. A negative result for learning, stated as one: on this
+    GPU and these circuits a calibrated model leaves nothing measurable to learn. Not established: another GPU or
+    executor.
+  </aside>
+</section>
+
+<section class="pg" id="p06">
+  <h2>What to run instead: MinFill plus one fast generator</h2>
+  <div class="pg-body">
+    <div data-fig="byn" data-trace="X11" data-series="fc1,all7"></div>
+    <ul class="pg-lines">
+      <li>MinFill + FlowCutter for 1 s keeps <span class="num" data-bind="X12:kept_pct_txt"></span>% of the saving
+        for <span class="num" data-bind="X12:overhead_pct_txt"></span>% of the overhead.</li>
+      <li>For a single contraction, plain MinFill stays the fastest.</li>
+      <li class="is-key">Break-even: <span class="num" data-bind="X12:fc1.nstar_txt"></span> contractions instead of
+        <span class="num" data-bind="X12:all7.nstar_txt"></span>.</li>
+    </ul>
+  </div>
+  <aside class="notes">
+    The figure: total time (planning plus N contractions of every circuit) over the same with MinFill alone, 229
+    circuits; below the line at 1 the strategy has paid back. Both strategies pick with the cost function, which is why
+    all seven break even at 835 here and not at the oracle's 799 of slide 4. MinFill plus FlowCutter with a 1 s limit
+    saves 19.1% of the MinFill time against 24.2% for all seven (79% of it) and costs 1.06 s of planning per circuit at
+    the median against 32.1 s. Overhead: the seconds a strategy spends beyond MinFill's own planning, on planning and on
+    selecting (compiling the plans and evaluating the cost function), summed over the circuits: 302 s against 10,101 s,
+    3%. Running FlowCutter only where MinFill's plan is large (2^29 flops or more) brings the
+    break-even to 14. Not established: the same threshold on another GPU or mix of circuits.
+  </aside>
+</section>
+
+<section class="pg" id="p07">
+  <h2>Larger circuits: choosing among the seven pays after about fifty contractions</h2>
+  <div class="pg-body">
+    <div data-fig="pgbars" data-trace="X19" data-max="3000" data-step="1000"
+         data-bars="Planning: the seven generators, on all {counts.networks} networks|by_strategy.best7.planning_sum|by_strategy.best7.planning_sum_txt|plan; One contraction of each network, MinFill's plans|by_strategy.minfill.time_sum|by_strategy.minfill.time_sum_txt|mf; The same with the best of seven|by_strategy.best7.time_sum|by_strategy.best7.time_sum_txt|best7"></div>
+    <div>
+      <ul class="pg-lines">
+        <li><span class="num" data-bind="X19:counts.networks"></span> networks where one MinFill contraction takes
+          <span class="num" data-bind="X19:counts.t_mf_min_txt"></span> to <span class="num" data-bind="X19:counts.t_mf_max_txt"></span> s.</li>
+        <li>The best of seven saves <span class="num" data-bind="X19:by_strategy.best7.saved_txt"></span>% of the
+          contraction time.</li>
+        <li class="is-key">Break-even: <span class="num" data-bind="X19:by_strategy.best7.breakeven_set_txt"></span>
+          contractions, not <span class="num" data-bind="X22:best.break_even_txt"></span>.</li>
+      </ul>
+      <div class="pg-def">For the set as one job; per network it is all or nothing (no saving on
+        <span class="num" data-bind="X19:by_strategy.best7.never"></span>). Girvan–Newman is counted with a <span class="num" data-bind="X13:gn.limit_s"></span> s limit,
+        our choice.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    We swept 5,101 networks of the catalog's families and kept the 49 whose MinFill plan fits the card, takes a second
+    or more and spends it in large steps (47 random-circuit grids, 2 random circuits). Numbers on slides 7 to 9 are from
+    one session, g1, which timed MinFill's plan, the best of seven and the gate-order plan back to back: MinFill 122.3 s
+    for one pass, best of seven 66.3 s, planning 2,859 s. The reference session that timed all seven generators' plans
+    gave 118.9 s, 63.6 s and 47%; it is on the talk deck's slides. Girvan–Newman ran with a 300 s limit and is counted
+    as if stopped at 30 s; as run, the break-even is 129. Per network: on 12 of the 49 MinFill's plan is already the
+    best of the seven. MinFill plus FlowCutter at 1 s saves 23% here and breaks even within two contractions
+    (reference session).
+  </aside>
+</section>
+
+<section class="pg" id="p08">
+  <h2>A plan none of the seven finds: contract the circuit in gate order</h2>
+  <div class="pg-body">
+    <div data-fig="pgsweep" data-trace="X19"></div>
+    <div>
+      <ul class="pg-lines">
+        <li>Apply the gates one by one. The running tensor is the state vector.</li>
+        <li>The plan follows from the circuit: about
+          <span class="num" data-bind="X19:planning.median_ms_txt"></span> ms to write down.</li>
+        <li class="is-key">Here: <span class="num" data-bind="X19:example.best7_over_gate_txt"></span>× faster than the
+          best of seven, <span class="num" data-bind="X19:example.mf_over_gate_txt"></span>× faster than MinFill.</li>
+      </ul>
+      <div class="pg-def">State vector: the amplitudes of all 2<sup>n</sup> basis states of n qubits. Gate order
+        fits in memory up to <span class="num" data-bind="X20:gate_fit.qubits"></span> qubits on this card for random circuits.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    The plan: contract the input vectors into one tensor, then every gate tensor in circuit order, then the output
+    vectors. It needs no generator. It came out of the idea round (three AI workers, Claude sessions, predicted from sizes and the cost model
+    that it should beat every plan of the seven on deep narrow random circuits); this is the measurement. Example: RQC
+    4x5 at depth 258, 20 qubits: 0.85 s in gate order against 3.37 s for the best of seven (Tamaki's plan) and 7.63 s
+    for MinFill's. In every block the amplitude agrees with the other plans' to 8e-5 relative in complex64. Caveats:
+    timed on loaded hosts (load 18 to 30 on 80 CPUs), on one GPU model (V100) and one executor; nothing here says the
+    plan is optimal or never beaten. The plainest variant was timed; a lazy variant and reordering of commuting gates
+    were not built. "Fits up to 28 qubits" is for random circuits: five state vectors are 10 GB there. QFT_IQFT at 28
+    qubits doesn't fit (its SWAP bonds make the largest tensor 2^30), and 29 qubits was not tried.
+  </aside>
+</section>
+
+<section class="pg" id="p09">
+  <h2>Where a planner is needed: gate order is mostly fastest up to
+    <span data-bind="X19:crossover.below"></span> qubits, one of the seven from <span data-bind="X19:crossover.above"></span></h2>
+  <div class="pg-body">
+    <div data-fig="gateorder" data-trace="X19"></div>
+    <ul class="pg-lines">
+      <li>Up to <span class="num" data-bind="X19:crossover.below"></span> qubits gate order is the fastest plan on
+        <span class="num" data-bind="X19:small.gate_fastest"></span> of <span class="num" data-bind="X19:small.networks"></span> networks.</li>
+      <li>From <span class="num" data-bind="X19:crossover.above"></span> qubits one of the seven is, on
+        <span class="num" data-bind="X19:large.seven_fastest"></span> of <span class="num" data-bind="X19:large.networks"></span>.</li>
+      <li class="is-key">MinFill + gate order saves <span class="num" data-bind="X19:by_strategy.mf_gate.saved_txt"></span>%
+        for a millisecond of planning. Best of seven: <span class="num" data-bind="X19:by_strategy.best7.saved_txt"></span>%.</li>
+    </ul>
+  </div>
+  <aside class="notes">
+    One column per reference network, ordered by qubits; log axis. Gate order is the fastest plan on 25 of the 49, one
+    of the seven's on 22 (on 10 of those the state vector doesn't fit), 2 are ties within the 2.7% resolution. Up to 22
+    qubits: 24 of 29, 2 ties, 3 losses (the two random circuits and RQC 2x11 depth 101). From 24 qubits FlowCutter's or
+    Jdrasil's plan is 3.7 to 49 times faster than gate order; the exception is RQC 2x12 depth 133. Taking the faster of
+    MinFill's plan and gate order saves 54% of the MinFill time (56.7 of 122.3 s) against 46% for the best of seven with
+    2,859 s of planning; the best of all eight saves 74%. Same caveats as the last slide: loaded hosts, one GPU model,
+    one gate draw, one session; the ratio at 16 and 18 qubits (0.94) is not settled to better than about 15%, the
+    factors at 20 to 22 qubits and from 24 are far outside that. The additions (other gate draws, more depths) were not
+    re-timed with gate order.
+  </aside>
+</section>
+
+<section class="pg" id="p10">
+  <h2>Idea: approximate the contraction? It buys fidelity, not an amplitude</h2>
+  <div class="pg-body is-even">
+    <div data-fig="pgfidelity" data-trace="X21"></div>
+    <div>
+      <div class="pg-tag" data-bind="X21:label"></div>
+      <ul class="pg-lines">
+        <li>A random projection on a cut (Johnson–Lindenstrauss) is unbiased, but its error scales with the norms of
+          the two halves.</li>
+        <li>One amplitude of a random circuit to <span class="num" data-bind="X21:projection.eta_pct"></span>%:
+          about <span class="num" data-bind="X21:projection.rows_over_r"></span> × the bond dimension in rows.</li>
+        <li class="is-key">Summing a fraction f of the slices gives fidelity&nbsp;f.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    From the idea round on approximate contraction (three AI workers, Claude sessions, one angle each): CPU checks on
+    small networks and counts, with scripts that are not
+    in the repository (slides/notes/idea-facts.md lists each number's origin). Cut the network along bonds of joint
+    dimension D, the bond dimension; the value is the inner product of two halves a and b. A sketch with m random rows
+    is unbiased with rms error |a||b|/sqrt(m), so relative error eta needs R/eta^2 rows with R = |a|^2|b|^2/|Z|^2. On
+    nine random-circuit cuts (D from 16 to 65,536) R was 0.5 to 7 times D: 10% error needs about 100 D rows, more than
+    the bond the sketch was meant to shrink. An amplitude of a random circuit is a sum of D terms of similar size and
+    unrelated phase. What a fraction of the slices does give is fidelity: on RQC 3x4 depth 32 (12 qubits, D = 4,096) the
+    state built from 1/64, 1/16, 1/4 and 1/2 of the slices has fidelity 0.015, 0.062, 0.25 and 0.50. That is the trade
+    the supremacy simulations use. Where the lemma is useful: quantities of order one, such as expectation values.
+    Half-precision storage and low-rank compression: backup B4.
+  </aside>
+</section>
+
+<section class="pg" id="p11">
+  <h2>Idea: exact first. Most networks behind the memory limit need no approximation</h2>
+  <div class="pg-body">
+    <div data-fig="pgwall" data-trace="X20"></div>
+    <div>
+      <div class="pg-tag" data-bind="X21:label"></div>
+      <ul class="pg-lines">
+        <li><span class="num" data-bind="X20:by_key.gate.share_txt"></span>% are random circuits whose state vector
+          fits: no approximation, no slicing.</li>
+        <li>The QFT-type networks simplify to a number on a CPU.</li>
+        <li class="is-key">Timed so far: <span class="num" data-bind="X19:frontier.gate_ran"></span> such networks ran in
+          gate order; for <span class="num" data-bind="X19:frontier.gate_only"></span> no other plan ran at the standard
+          limits.</li>
+      </ul>
+      <div class="pg-def">Slicing: fix a few indices, contract once per value, add up. Exact; it costs time, not memory.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    The sweep's 5,101 networks: on 1,798 the count with copies of MinFill's plan is over 13 GB (16 GB card). Split by
+    family and qubit count: 1,486 random circuits of 16 to 28 qubits, where the gate-order plan needs five state
+    vectors, at most 10 GB at 28 qubits; this is a count by size, not 1,486 runs. 30 QFT-type networks (QFT 13,
+    QFT_IQFT 11, QFT from QASM 6): a value-aware simplification reduces each to zero tensors in at most 3.2 s on a CPU
+    (idea round, not in the repository). 282 random circuits of 30 to 144 qubits need slicing, which is not built. What
+    was timed on a GPU: of the 42 frontier networks whose MinFill plan doesn't fit, the state vector fits for 17 and all
+    17 ran in gate order; on 10 of them it is the only plan that ran at the standard limits (9 if Tamaki's plan at a 1 s
+    limit is counted, RQC 3x7 depth 205). With gate order a plan runs on 26 of the 42 instead of 16. So the "memory
+    wall" of the sweep is a wall for MinFill's plan.
+  </aside>
+</section>
+
+<section class="pg" id="p12">
+  <h2>Summary, options, and questions</h2>
+  <div class="pg-three">
+    <div>
+      <h3>Three findings</h3>
+      <ol>
+        <li>On the paper's circuits choosing among seven plans pays after about
+          <span class="num" data-bind="X22:best.break_even_round_txt"></span> contractions; MinFill plus one fast generator after
+          <span class="num" data-bind="X12:fc1.nstar_txt"></span>.</li>
+        <li>A calibrated cost function predicts seconds and picks at the noise floor. Learning adds nothing
+          measurable.</li>
+        <li>On larger circuits up to <span class="num" data-bind="X19:crossover.below"></span> qubits the fastest plan
+          is mostly one the seven don't produce: gate order.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Options, not decided</h3>
+      <ul>
+        <li>Gate order as an eighth choice next to the seven</li>
+        <li>Value-aware simplification before planning</li>
+        <li>Slicing, for <span class="num" data-bind="X20:by_key.slice.qubits_min"></span> qubits and more</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Questions</h3>
+      <ul>
+        <li>Is "when does planning pay, and which plan is missing" the right story to write up, rather than a better
+          ranker?</li>
+        <li>Which regime matters more to you: many contractions of mid-size circuits, or single contractions at <span class="num" data-bind="X20:by_key.slice.qubits_min"></span>
+          qubits and more?</li>
+        <li>Which baselines would you expect before we claim anything about gate order: a state-vector simulator, cotengra?</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    Findings in one breath: whether choosing a plan pays depends on how often the network is contracted and how large it
+    is; seconds can be predicted well enough that the pick is at the noise floor; and the largest gain on the larger
+    circuits came from a plan outside the paper's seven. Not established anywhere: optimality of any plan, another GPU
+    model, a quiet-host timing of gate order. The options are options: none is decided. The questions are drafts.
+  </aside>
+</section>
+
+<!-- backups -->
+<section class="pg" id="pb1">
+  <h2>B1. Noise: what difference between two plans is resolved</h2>
+  <div class="pg-body">
+    <div data-fig="noiseladder" data-trace="X8" data-caption="off"></div>
+    <ul class="pg-lines">
+      <li>The same plan timed twice in a block: <span class="num" data-bind="X8:by_level.controls.median_txt"></span>% apart
+        at the median, <span class="num" data-bind="X8:by_level.controls.p95_txt"></span>% at the 95th percentile.</li>
+      <li>Another session: <span class="num" data-bind="X8:by_level.sessions.median_txt"></span>% and
+        <span class="num" data-bind="X8:by_level.sessions.p95_txt"></span>% in absolute time.</li>
+      <li class="is-key">Differences under <span class="num" data-bind="X8:resolution_txt"></span>% are not resolved.</li>
+    </ul>
+  </div>
+  <aside class="notes">
+    Open benchmark, hyperindex mode. Each row: the difference between two 50-run means that should be equal; the bar
+    reaches the 95th percentile, the tick is the median. Relative to the block's MinFill time, sessions differ by 0.81% at the
+    median and 3.8% at the 95th percentile, which is why plans are compared within one session on one GPU.
+  </aside>
+</section>
+
+<section class="pg" id="pb2">
+  <h2>B2. The cost function's limits on the gate-order plan</h2>
+  <div class="pg-body is-even">
+    <table class="pg-tbl">
+      <tr><th>mode</th><th>qubits</th><th class="r">plans</th><th class="r">stored calibration</th><th class="r">the session's own</th></tr>
+      <tr><td data-bind="X19:model.rows.0.mode_name"></td><td class="nw" data-bind="X19:model.rows.0.qubits"></td><td class="r" data-bind="X19:model.rows.0.plans"></td><td class="r"><span data-bind="X19:model.rows.0.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.0.session_txt"></span>%</td></tr>
+      <tr><td data-bind="X19:model.rows.1.mode_name"></td><td class="nw" data-bind="X19:model.rows.1.qubits"></td><td class="r" data-bind="X19:model.rows.1.plans"></td><td class="r"><span data-bind="X19:model.rows.1.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.1.session_txt"></span>%</td></tr>
+      <tr><td data-bind="X19:model.rows.2.mode_name"></td><td class="nw" data-bind="X19:model.rows.2.qubits"></td><td class="r" data-bind="X19:model.rows.2.plans"></td><td class="r"><span data-bind="X19:model.rows.2.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.2.session_txt"></span>%</td></tr>
+      <tr><td data-bind="X19:model.rows.3.mode_name"></td><td class="nw" data-bind="X19:model.rows.3.qubits"></td><td class="r" data-bind="X19:model.rows.3.plans"></td><td class="r"><span data-bind="X19:model.rows.3.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.3.session_txt"></span>%</td></tr>
+      <tr><td data-bind="X19:model.rows.4.mode_name"></td><td class="nw" data-bind="X19:model.rows.4.qubits"></td><td class="r" data-bind="X19:model.rows.4.plans"></td><td class="r"><span data-bind="X19:model.rows.4.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.4.session_txt"></span>%</td></tr>
+      <tr><td data-bind="X19:model.rows.5.mode_name"></td><td class="nw" data-bind="X19:model.rows.5.qubits"></td><td class="r" data-bind="X19:model.rows.5.plans"></td><td class="r"><span data-bind="X19:model.rows.5.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.5.session_txt"></span>%</td></tr>
+      <tr><td data-bind="X19:model.rows.6.mode_name"></td><td class="nw" data-bind="X19:model.rows.6.qubits"></td><td class="r" data-bind="X19:model.rows.6.plans"></td><td class="r"><span data-bind="X19:model.rows.6.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.6.session_txt"></span>%</td></tr>
+      <tr><td data-bind="X19:model.rows.7.mode_name"></td><td class="nw" data-bind="X19:model.rows.7.qubits"></td><td class="r" data-bind="X19:model.rows.7.plans"></td><td class="r"><span data-bind="X19:model.rows.7.stored_txt"></span>%</td><td class="r"><span data-bind="X19:model.rows.7.session_txt"></span>%</td></tr>
+    </table>
+    <div>
+      <ul class="pg-lines">
+        <li>Predicted over measured seconds, minus one, at the median.</li>
+        <li>Up to <span class="num" data-bind="X19:crossover.below"></span> qubits in hyperindex mode the error is the
+          hosts' speed that day.</li>
+        <li class="is-key">Beyond, the prediction is <span class="num" data-bind="X19:model.low.min_txt"></span> to
+          <span class="num" data-bind="X19:model.low.max_txt"></span>% low. The cause is not profiled.</li>
+      </ul>
+      <div class="pg-def">Beyond: from <span class="num" data-bind="X19:crossover.above"></span> qubits in hyperindex
+        mode, from the <span data-bind="X19:model.rows.5.qubits"></span> qubit rows in dense mode; the last row is
+        one plan from a pilot run and is left out of the range. On the seven generators' large-step plans it is
+        <span class="num" data-bind="X16:bias.by_key.mf.low_txt"></span>% low on MinFill's and
+        <span class="num" data-bind="X16:bias.by_key.tamaki.low_txt"></span>% on Tamaki's.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    Stored calibration: made on a quiet node days earlier. The session's own: a quick calibration at the start of each
+    task. Up to 22 qubits the gate-order plan is thousands of small calls and host-bound, so the session's calibration
+    predicts it to 2%. From 24 qubits (hyperindex) and within the 19 to 22 rows in dense mode (from 20 qubits) the time
+    is in per-element terms of steps that combine the state vector with a small tensor, and the model is 36 to 62% low
+    with either calibration; the single dense plan at 28 qubits, from the pilot, is 61 and 64% low. A per-step profile
+    is written and was not run. For choosing between MinFill's plan and gate order the model is good enough: its pick
+    costs 0.1 s more than the perfect pick over the 49 networks.
+  </aside>
+</section>
+
+<section class="pg" id="pb3">
+  <h2>B3. Memory: which plans ran on the card</h2>
+  <div class="pg-body is-even">
+    <table class="pg-tbl">
+      <tr><th>plans, by the count with copies</th><th class="r">ran</th><th class="r">out of memory</th></tr>
+      <tr><td>MinFill's, up to <span data-bind="X16:memory.edge_hi"></span> GB</td>
+        <td class="r" data-bind="X16:memory.minfill_ran"></td><td class="r" data-bind="X16:memory.minfill_oom"></td></tr>
+      <tr><td>other generators', under <span data-bind="X16:memory.edge_lo"></span> GB</td>
+        <td class="r" data-bind="X16:memory.below_ran"></td><td class="r" data-bind="X16:memory.below_oom"></td></tr>
+      <tr><td>other generators', <span data-bind="X16:memory.edge_lo"></span> to <span data-bind="X16:memory.edge_hi"></span> GB</td>
+        <td class="r" data-bind="X16:memory.others_ran"></td><td class="r" data-bind="X16:memory.others_oom"></td></tr>
+      <tr><td>gate order, up to <span data-bind="X19:memory.gb_28_txt"></span> GB</td>
+        <td class="r" data-bind="X19:memory.ran"></td><td class="r">none</td></tr>
+    </table>
+    <ul class="pg-lines">
+      <li>The rule of the sweep: a plan fits if its count with copies is at most
+        <span class="num" data-bind="X20:sweep.limit_gb"></span> GB.</li>
+      <li>It held for MinFill's plans; other generators' plans near the limit can fail.</li>
+      <li class="is-key">Gate order holds five state vectors: <span class="num" data-bind="X19:memory.gb_28_txt"></span> GB
+        at <span class="num" data-bind="X20:gate_fit.qubits"></span> qubits.</li>
+    </ul>
+  </div>
+  <aside class="notes">
+    Count with copies: the executor's count of live tensors plus the operand copies CuPy's einsum makes. Reference
+    session and extension: of the 24 plans of other generators between 11 and 13 GB, 8 ran out of memory, 4 of them
+    plans of the cotengra extension. Gate order: all 108 attempted plans ran (56 hyperindex, 52 dense), the five at 27
+    and 28 qubits included. 29 qubits would need 20 GB and was not tried.
+  </aside>
+</section>
+
+<section class="pg" id="pb4">
+  <h2>B4. The idea round's ranking: exact things first</h2>
+  <div class="pg-tag" data-bind="X21:label"></div>
+  <table class="pg-tbl">
+    <tr><th class="r">rank</th><th>idea</th><th>kind</th><th>what exists</th></tr>
+    <tr><td class="r" data-bind="X21:ranking.0.rank"></td><td data-bind="X21:ranking.0.idea"></td><td data-bind="X21:ranking.0.kind"></td><td data-bind="X21:ranking.0.status"></td></tr>
+    <tr><td class="r" data-bind="X21:ranking.1.rank"></td><td data-bind="X21:ranking.1.idea"></td><td data-bind="X21:ranking.1.kind"></td><td data-bind="X21:ranking.1.status"></td></tr>
+    <tr><td class="r" data-bind="X21:ranking.2.rank"></td><td data-bind="X21:ranking.2.idea"></td><td data-bind="X21:ranking.2.kind"></td><td data-bind="X21:ranking.2.status"></td></tr>
+    <tr><td class="r" data-bind="X21:ranking.3.rank"></td><td data-bind="X21:ranking.3.idea"></td><td data-bind="X21:ranking.3.kind"></td><td data-bind="X21:ranking.3.status"></td></tr>
+    <tr><td class="r" data-bind="X21:ranking.4.rank"></td><td data-bind="X21:ranking.4.idea"></td><td data-bind="X21:ranking.4.kind"></td><td data-bind="X21:ranking.4.status"></td></tr>
+    <tr><td class="r" data-bind="X21:ranking.5.rank"></td><td data-bind="X21:ranking.5.idea"></td><td data-bind="X21:ranking.5.kind"></td><td data-bind="X21:ranking.5.status"></td></tr>
+    <tr><td class="r" data-bind="X21:ranking.6.rank"></td><td data-bind="X21:ranking.6.idea"></td><td data-bind="X21:ranking.6.kind"></td><td data-bind="X21:ranking.6.status"></td></tr>
+  </table>
+  <div class="pg-def" style="margin-top: 0.9em">Three AI workers (Claude) each ranked all ideas after reviewing the others'. Ranks 1 to
+    <span data-bind="X21:ranking_agreed"></span> are the same in all three; below that the order differs.</div>
+  <aside class="notes">
+    The three workers were AI workers, Claude sessions, each given one angle (random projections and sampling;
+    representation: simplification, precision, sparsity; deterministic low rank). Each wrote a proposal and reviewed
+    the other two. All three put the exact ideas first. Half precision:
+    relative amplitude error 1.6e-4 to 2.5e-3 on 11 of 12 random-circuit networks, 3% to over 100% on QNN and
+    pricing-call networks. Low rank: a matrix product state at half the full bond dimension on RQC 4x4 depth 24 has
+    fidelity 0.895, a 19 to 43% amplitude error, and holds 8 times more numbers than the state vector. The scripts
+    behind these numbers are not in the repository; see slides/notes/idea-facts.md.
+  </aside>
+</section>

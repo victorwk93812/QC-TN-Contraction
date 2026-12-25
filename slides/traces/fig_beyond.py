@@ -14,6 +14,11 @@ Five results, all read from the repository's committed result files, never from 
                                                      notes src/notes/ext-bench-large.md
   X19      extra baseline: the gate-order plan       results/bl_res_gate_order*.csv, bl_gate_order_sessions.csv
            (not one of the seven generators)         (experiments/bl_gate_order*.py), the same notes, S11
+For the progress deck (deck/progress.html) only:
+  X20      behind the memory limit: three groups     results/bl_sweep.csv, the same notes
+  X21      the idea round on approximate contraction traces/ideas.py: entered by hand, the one exception to
+                                                     "never typed" (notes/idea-facts.md)
+  X22      the paper's circuits on our own plans     results/bench_limits_best.csv, bench_table.csv
 Every text is formatted from the unrounded value. Where a trace derives a number that the notes don't state in
 the same form, its docstring gives the definition. Registered into figures.BUILDERS.
 """
@@ -1090,4 +1095,110 @@ def X19():
     })
 
 
-BUILDERS = {f.__name__: f for f in [X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15, X16, X17, X18, X19]}
+# ---- the progress deck (deck/slides/progress.html): the memory limit's split, the idea round, the paper's circuits ----
+LC_LIMIT_GB = 13.0                     # the sweep's memory rule: the count with copies of MinFill's plan, on a 16 GB card
+GO_FIT_QUBITS = 28                     # the gate-order plan's count with copies is 5 state vectors: 10 GB at 28 qubits
+WALL_QFT = ["QFT", "QFT_IQFT", "QFT_qasm"]
+
+
+def _distinct_networks(rows):
+    """One row per network, as experiments/bl_sizes.py distinct_networks does: in a generated series two names can give
+    the same circuit (the same series, gate count and tensor count); the smaller parameter is kept."""
+    size = lambda r: float(m.group(1)) if (m := re.search(r"(\d+)$", r["circuit"])) else math.inf
+    seen, keep = set(), []
+    for r in sorted(rows, key=lambda r: (r["series"], size(r), r["circuit"])):
+        key = (r["series"], r["gates"], r["tensors"])
+        dup, _ = key in seen, seen.add(key)
+        if not (dup and r["gates"] != "" and not r["series"].startswith("qasm:")):
+            keep.append(r)
+    return keep
+
+
+def X20():
+    """The networks whose MinFill plan is over the memory limit, by the cheapest exact way to open them.
+
+    results/bl_sweep.csv, one row per distinct network of the catalog's families (the filter behind bl_families.csv and
+    X13: `sweep.networks` and `memory` must equal X13's 5,101 and 1,798; the raw file has more rows over the limit,
+    `raw_rows_over`, because it lists duplicates and series outside the catalog). `memory`: the count with copies of
+    MinFill's plan is over LC_LIMIT_GB and the plan compiled. The split is by family and qubit count only:
+    `gate`: random circuits (family RQC) of at most GO_FIT_QUBITS qubits, where the gate-order plan's count with
+    copies (five state vectors, X19 `memory`) is at most 10 GB: a count by size, not that many runs;
+    `simplify`: the QFT-type networks (WALL_QFT); `slice`: random circuits of more qubits. `by_qubits`: the `gate`
+    part by qubit count."""
+    raw = _rows("bl_sweep.csv")
+    over = lambda r: bool(r["peak_copy_gb"]) and float(r["peak_copy_gb"]) > LC_LIMIT_GB
+    cat = [r for r in _distinct_networks(raw) if r["catalog_family"] == "True" and (not r["error"] or "labels" in r["error"])]
+    mem = [r for r in cat if not r["error"] and over(r)]
+    q = lambda r: int(float(r["qubits"]))
+    rqc = [r for r in mem if r["family"] == "RQC"]
+    gate, slic = [r for r in rqc if q(r) <= GO_FIT_QUBITS], [r for r in rqc if q(r) > GO_FIT_QUBITS]
+    qft = [r for r in mem if r["family"] in WALL_QFT]
+    if len(gate) + len(slic) + len(qft) != len(mem):
+        raise ValueError("a network over the memory limit is neither a random circuit nor QFT-type")
+    parts = [("gate", f"random circuits of at most {GO_FIT_QUBITS} qubits", "contract in gate order: the state vector fits", gate),
+             ("simplify", "QFT-type networks", "simplify first: they reduce to a number", qft),
+             ("slice", f"random circuits of {min(q(r) for r in slic)} qubits or more", "need slicing", slic)]
+    parts = [{"key": k, "label": label, "way": way, "n": len(d), "n_txt": f"{len(d):,}", "share": len(d) / len(mem),
+              "share_txt": _pct(len(d) / len(mem), 0), "qubits_min": min(q(r) for r in d), "qubits_max": max(q(r) for r in d)}
+             for k, label, way, d in parts]
+    go_mem = {(r["mode"], r["qubits"]): r for r in _rows("bl_res_gate_order_memory.csv")}
+    return _fig().write_doc("X20", "chart", {"title": "Behind the memory limit: which exact way opens which networks",
+                                             "source": "results/bl_sweep.csv, bl_res_gate_order_memory.csv; src/notes/ext-bench-large.md (sections 1, 2 and S11)"}, {
+        "sweep": {"networks": len(cat), "networks_txt": f"{len(cat):,}", "raw_rows_over": sum(over(r) for r in raw), "limit_gb": int(LC_LIMIT_GB)},
+        "memory": len(mem), "memory_txt": f"{len(mem):,}",
+        "parts": parts, "by_key": {p["key"]: p for p in parts},
+        "qft": dict(Counter(r["family"] for r in qft)),
+        "by_qubits": [{"qubits": k, "networks": n} for k, n in sorted(Counter(q(r) for r in gate).items())],
+        "gate_fit": {"qubits": GO_FIT_QUBITS, "gb_txt": f"{float(go_mem[('hyper', str(GO_FIT_QUBITS))]['five_state_vectors_gb']):.0f}"},
+    })
+
+
+def X21():
+    """The idea round on approximate contraction: hand-entered numbers (traces/ideas.py, notes/idea-facts.md).
+
+    CPU checks on small networks and counts from the size tables, none timed on a GPU; the scripts are not in the
+    repository. `fidelity`: the measured fidelity of the state built from a fraction of the slices, next to the fraction
+    (its prediction). `rows_txt`: rows for the quoted relative error as a multiple of R, 1 / eta^2."""
+    from . import ideas
+    p, net = ideas.PROJECTION, ideas.FIDELITY_NETWORK
+    frac = lambda m: f"1/{net['dim'] // m}"
+    return _fig().write_doc("X21", "chart", {"title": "Idea round: what a random projection gives, and the exact alternatives",
+                                             "source": "traces/ideas.py (hand-entered; notes/idea-facts.md). The scripts of the idea round's AI workers are not in the repository."}, {
+        "label": "counts and CPU checks, not timed on a GPU",
+        "projection": {**p, "dim_max_txt": f"{p['dim_max']:,}", "r_over_dim_txt": f"{p['r_over_dim_min']:g} to {p['r_over_dim_max']:g}"},
+        "fidelity": {"network": net["name"], "qubits": net["qubits"], "dim": net["dim"], "dim_txt": f"{net['dim']:,}", "draws": net["draws"],
+                     "points": [{"slices": m, "fraction": m / net["dim"], "fraction_txt": frac(m), "fidelity": f, "fidelity_txt": f"{f:.3f}"}
+                                for m, f in ideas.FIDELITY],
+                     "gaussian": [{"rows": m, "fidelity": f, "predicted": round(m / (m + net["dim"]), 4)} for m, f in ideas.FIDELITY_GAUSSIAN]},
+        "simplify": ideas.SIMPLIFY, "half_precision": ideas.HALF_PRECISION, "low_rank": ideas.LOW_RANK,
+        "ranking": [{"rank": i + 1, "idea": idea, "kind": kind, "status": status} for i, (idea, kind, status) in enumerate(ideas.RANKING)],
+        "ranking_agreed": ideas.RANKING_AGREED,
+    })
+
+
+def X22():
+    """The paper's circuits on our own plans (the open benchmark): what planning costs against one contraction.
+
+    `planning`: the seven generators one after another, median over the circuits (bench_limits_best.csv, 10 s limits).
+    `t_mf`: the MinFill plan's contraction time per circuit (bench_table.csv, hyperindex mode, the plans that ran):
+    median and sum. `best`: best of seven against MinFill with the timings in hand (the same row of
+    bench_limits_best.csv): share of the MinFill time saved and break-even contractions of the set.
+    `contractions_per_planning_txt`: planning.median_s / t_mf.median_s, a ratio of two medians."""
+    b = _one([r for r in _rows("bench_limits_best.csv") if float(r["anytime_limit"]) == 10.0])
+    t = [float(r["mean"]) for r in _rows("bench_table.csv") if r["mode"] == "hyper" and r["generator"] == "mf" and r["timing_status"] == "ok"]
+    planning, med = float(b["planning_all_s_median"]), statistics.median(t)
+    if len(t) != int(b["circuits"]):
+        raise ValueError("bench_table.csv and bench_limits_best.csv disagree on the circuits with a MinFill time")
+    return _fig().write_doc("X22", "chart", {"title": "The paper's circuits, our own plans: planning against one contraction",
+                                             "source": "results/bench_limits_best.csv, bench_table.csv; src/notes/ext-benchmark.md"}, {
+        "circuits": len(t),
+        "planning": {"median_s": planning, "median_txt": f"{planning:.1f}", "sum_txt": f"{float(b['planning_all_s_sum']):,.0f}"},
+        "t_mf": {"median_s": round(med, 4), "median_txt": f"{med:.2f}", "median_ms_txt": f"{1e3 * med:.0f}", "sum_txt": f"{sum(t):.1f}"},
+        "best": {"saving_pct_txt": f"{float(b['saving_pct']):.1f}", "break_even_txt": f"{float(b['break_even_repeats']):,.0f}",
+                 "break_even_round_txt": f"{round(float(b['break_even_repeats']), -2):,.0f}",       # for "about 800"
+                 "sum_txt": f"{float(b['sum_t_best']):.1f}"},
+        "contractions_per_planning_txt": f"{planning / med:,.0f}",
+    })
+
+
+BUILDERS = {f.__name__: f for f in [X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15, X16, X17, X18, X19, X20, X21, X22]}

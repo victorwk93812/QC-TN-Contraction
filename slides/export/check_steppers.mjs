@@ -7,7 +7,8 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
-await page.goto(`http://localhost:${process.env.PORT || 8001}/deck/index.html`, { waitUntil: "networkidle" });
+const deck = process.argv[2] || "index";                           // node export/check_steppers.mjs [progress]
+await page.goto(`http://localhost:${process.env.PORT || 8001}/deck/${deck}.html`, { waitUntil: "networkidle" });
 await page.waitForFunction(() => document.body.dataset.deckReady === "1");
 
 const state = () => page.evaluate(() => {

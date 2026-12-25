@@ -109,6 +109,33 @@ npm run pdf                                     # → export/out/deck.pdf, one p
 
 `?export` in the URL swaps each Manim clip for its poster frame, so clip pages show the clip's end state.
 
+## Progress deck (a second, short deck)
+
+`deck/slides/progress.html` is a separate report of 15 to 20 minutes on the work after the reproduction: 12 slides
+and 4 backups, one message, one figure and at most three lines per slide, everything else in the speaker notes. It
+uses the talk deck's shell, theme and traces, and the talk deck does not include it. `export/build_deck.py` writes
+both decks; the scripts below take the deck's name and default to the talk deck.
+
+```sh
+.venv/bin/python export/build_deck.py           # also writes deck/progress.html (generated, not tracked)
+python3 tools/serve.py &                        # open http://localhost:8001/deck/progress.html   (S = speaker notes)
+node export/shots.mjs progress --last           # PNG per slide → export/out/shots-progress/; --min-text prints the
+                                                #   smallest text of each slide in screen pixels
+node export/check_steppers.mjs progress         # passes with no states: the deck has no steppers
+npm run pdf:progress                            # → export/out/progress.pdf, one page per slide in its final state
+.venv/bin/python export/notes.py progress       # → export/out/notes-progress.md
+.venv/bin/python export/lint_numbers.py progress
+```
+
+| Path | What |
+|---|---|
+| `deck/slides/progress.html` | the slides, ids `p01`–`p12` and `pb1`–`pb4` |
+| `deck/js/figs/progress.js` | its own figures (`pgbars`, `pgphases`, `pgsweep`, `pgfidelity`, `pgwall`); `gateorder`, `picks`, `byn` and `noiseladder` are the talk deck's, from `beyond.js`, some with `data-` options |
+| `traces/fig_beyond.py` | X19 (the gate-order plan, `../results/bl_res_gate_order*.csv`), X20 (the networks behind the memory limit, `../results/bl_sweep.csv`), X22 (the paper's circuits on our own plans) |
+| `traces/ideas.py`, `notes/idea-facts.md` | X21: numbers of the idea round on approximate contraction (three AI workers, Claude sessions), entered by hand. Their scripts are not in the repository; the notes file gives each number's origin, whether it was measured or counted, and its caveat |
+
+`test_figures.py` asserts every value the progress slides show (`PROGRESS_SHOWN`) and the form of the deck.
+
 ## Deferred
 
 Postponed by decision on 2026-11-04; nothing here blocks the talk.
