@@ -500,14 +500,16 @@
 \begin{frame}{Where choosing a plan pays: it depends on how often the network is contracted, and how large it is}
     \begin{center}
     \small
-    % Left column: results/fp_picks.csv, rr_select_summary.csv (all7 | cm planning_median_s 32.1; mf+fc@1 | cm 0.191, 31.7; gate@100 13.95),
+    % Left column, our own plans throughout: results/bench_table.csv (MinFill plans that ran, hyperindex, 229 circuits: median of mean 0.1037 s;
+    % the 0.114 s of the earlier frames is from the release's plan files, fp_picks.csv, next to their 32.9 s of planning),
+    % rr_select_summary.csv (all7 | cm planning_median_s 32.1; mf+fc@1 | cm 0.191, 31.7; gate@100 13.95),
     % rr_vs_full_process.csv (all7 | oracle 0.245, 799; all7@1s | oracle 335). Right column: results/bl_res_strategies.csv
     % (best7, best7_1s, mf_fc1_model; gn_limit_s 30.0), bl_res_circuits.csv. Last row: results/bl_res_gate_order_strategies.csv
     % (session g1, cut all, mf_gate: saving_share_sum 0.54, never 13), another session than the rows above (s1); gate order was
     % not timed on the release's circuits. With the timings in hand the pair of MinFill and FlowCutter pays within the first contraction on 13 networks.
     \begin{tabular}{L{4.9cm} C{2.9cm} C{3.1cm}}
         as one job, against plain MinFill & the release's circuits & larger circuits (the reference set) \\ \hline
-        one contraction of the MinFill plan & 0.114 s at the median & 1.1 to 7.7 s \\
+        one contraction of the MinFill plan & 0.10 s at the median & 1.1 to 7.7 s \\
         planning with all seven generators, median & 32.1 s & 64.4 s \\
         the best plan of the paper's seven generators saves & 24.5\% & 47\% (nothing on 12 of 49 networks) \\
         \dots\ and breaks even after & 799 contractions (335 at 1 s limits) & 51 (29 at 1 s limits) \\

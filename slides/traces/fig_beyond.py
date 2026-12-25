@@ -638,7 +638,9 @@ def X12():
     flops threshold chosen on training circuits for N = SELECTOR_N (rr_select_summary.csv; the threshold's exponent
     per held-out fold is in rr_select_picks.csv.gz: the most frequent one, and the range). `rerun`: the
     full-process analysis on the benchmark's own plans next to the earlier one on the release's plans
-    (rr_vs_full_process.csv; best of seven, and best of seven with the anytime solvers at 1 s)."""
+    (rr_vs_full_process.csv; best of seven, and best of seven with the anytime solvers at 1 s). `t_mf`: one
+    contraction of the MinFill plan on the benchmark's own plans, median over the same circuits (bench_table.csv,
+    hyperindex mode, the plans that ran). It is not X1's 0.114 s, which is from the release's plan files."""
     flo = {(r["flops_bin"], r["strategy"]): r for r in _rows("rr_select_by_flops.csv")}
     bins = []
     for label in [b for b, s in flo if s == "minfill"]:
@@ -658,9 +660,13 @@ def X12():
     strat = lambda r: {"saving_txt": _pct(r["saving_total"]), "nstar_txt": _nstar_txt(float(r["nstar_total"])),
                        "planning_median_txt": f"{float(r['planning_median_s']):.{2 if float(r['planning_median_s']) < 10 else 1}f}",
                        "slower_pct_txt": _pct(r["slower_than_mf"])}
+    t_mf = [float(r["mean"]) for r in _rows("bench_table.csv") if r["mode"] == "hyper" and r["generator"] == "mf" and r["timing_status"] == "ok"]
+    if len(t_mf) != int(o["circuits"]):
+        raise ValueError("bench_table.csv and rr_vs_full_process.csv disagree on the circuits with a MinFill time")
     return _fig().write_doc("X12", "chart", {"title": "One fast extra generator, gated by size",
-                                             "source": "results/rr_select_by_flops.csv, rr_select_summary.csv, rr_select_picks.csv.gz, rr_vs_full_process.csv; src/notes/ext-residual-ranker.md"}, {
+                                             "source": "results/rr_select_by_flops.csv, rr_select_summary.csv, rr_select_picks.csv.gz, rr_vs_full_process.csv, bench_table.csv; src/notes/ext-residual-ranker.md"}, {
         "bins": bins, "circuits": int(fc1["circuits"]),
+        "t_mf": {"median_s": round(statistics.median(t_mf), 4), "median_txt": f"{statistics.median(t_mf):.2f}"},
         "fc1": strat(fc1), "all7": strat(all7),
         "kept_pct_txt": _pct(float(fc1["saving_total"]) / float(all7["saving_total"]), 0),
         "overhead_pct_txt": _pct(float(fc1["overhead_sum_s"]) / float(all7["overhead_sum_s"]), 0),

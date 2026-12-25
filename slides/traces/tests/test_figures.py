@@ -906,6 +906,13 @@ def test_size_dependence_on_the_last_slide():                  # deck slide 78
     x12, x13, x9 = load("X12"), load("X13"), load("X9")
     assert (x12["rerun"]["nstar_txt"], x12["rerun"]["nstar_1s_txt"], x12["fc1"]["nstar_txt"], x12["gate"]["nstar_txt"]) == ("799", "335", "32", "14")
     assert x12["rerun"]["nstar_1s_txt"] == x9["best"][1]["break_even_txt"]
+    # the left column is on our own plans throughout: its MinFill contraction is their median (0.1037 s), not the 0.114 s of
+    # the release's plan files (X1, deck slides 60 and 73, next to 32.9 s of planning)
+    assert x12["t_mf"] == {"median_s": 0.1037, "median_txt": "0.10"} and x12["rerun"]["circuits"] == 229 and load("X1")["t_mf"]["median_txt"] == "0.114"
+    bx8 = (DATA.parent / "deck" / "slides" / "beyond.html").read_text().split('<section id="bx8">')[1]
+    assert 'data-bind="X12:t_mf.median_txt"' in bx8 and "X1:" not in bx8.split('<aside class="notes">')[0]
+    if (DATA / "X22.json").exists():                                 # the progress deck's trace of the same median
+        assert load("X22")["t_mf"]["median_txt"] == x12["t_mf"]["median_txt"] and load("X22")["circuits"] == x12["rerun"]["circuits"]
     b = x13["by_strategy"]
     assert (b["best7"]["breakeven_set_txt"], b["best7_1s"]["breakeven_set_txt"], b["mf_fc1_model"]["breakeven_set_txt"], b["mf_fc1_model"]["within_1"]) == ("51", "29", "3.1", 9)
     # larger circuits break even sooner by more than a factor of ten, for the seven and for the pair

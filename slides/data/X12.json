@@ -4,7 +4,7 @@
  "kind": "chart",
  "meta": {
   "title": "One fast extra generator, gated by size",
-  "source": "results/rr_select_by_flops.csv, rr_select_summary.csv, rr_select_picks.csv.gz, rr_vs_full_process.csv; src/notes/ext-residual-ranker.md"
+  "source": "results/rr_select_by_flops.csv, rr_select_summary.csv, rr_select_picks.csv.gz, rr_vs_full_process.csv, bench_table.csv; src/notes/ext-residual-ranker.md"
  },
  "nodes": {},
  "edges": [],
@@ -91,6 +91,10 @@
   }
  ],
  "circuits": 229,
+ "t_mf": {
+  "median_s": 0.1037,
+  "median_txt": "0.10"
+ },
  "fc1": {
   "saving_txt": "19.1",
   "nstar_txt": "32",

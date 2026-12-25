@@ -807,7 +807,7 @@
   <h2>Where choosing a plan pays: it depends on how often the network is contracted, and how large it is</h2>
   <table class="tbl" style="font-size: 0.56em; width: 100%">
     <tr><th>as one job, against plain MinFill</th><th class="r">the release's circuits</th><th class="r">larger circuits (the reference set)</th></tr>
-    <tr><td>one contraction of the MinFill plan</td><td class="r"><span data-bind="X1:t_mf.median_txt"></span> s at the median</td>
+    <tr><td>one contraction of the MinFill plan</td><td class="r"><span data-bind="X12:t_mf.median_txt"></span> s at the median</td>
       <td class="r"><span data-bind="X13:reference.t_mf_min_txt"></span> to <span data-bind="X13:reference.t_mf_max_txt"></span> s</td></tr>
     <tr><td>planning with all seven generators, median</td><td class="r"><span data-bind="X12:all7.planning_median_txt"></span> s</td>
       <td class="r"><span data-bind="X13:by_strategy.best7.planning_median_txt"></span> s</td></tr>
@@ -836,8 +836,10 @@
     <li class="fragment"><b>Review, then the authors</b> <span class="rp-badge is-planned">open</span>. Unchanged from the reproduction: the list of differences is reviewed first.</li>
   </ul>
   <aside class="notes">
-    The section's last slide: the two sizes side by side. Left column: the open benchmark's 229 circuits (data/X12.json, X1.json: best of seven
-    with the timings in hand, deck slide 69; MinFill + FlowCutter at 1 s picked by the cost function, deck slide 72). Right column: the 49
+    The section's last slide: the two sizes side by side. Left column: the open benchmark's 229 circuits, our own plans throughout (data/X12.json: best of seven
+    with the timings in hand, deck slide 69; MinFill + FlowCutter at 1 s picked by the cost function, deck slide 72). Its first row, 0.10 s
+    (0.1037 s), is the median MinFill contraction of those plans (results/bench_table.csv); the 0.114 s of deck slides 60 and 73 is the
+    median on the release's plan files, next to their 32.9 s of planning. Right column: the 49
     networks of the reference set (data/X13.json), Girvan–Newman counted at 30 s (our choice; as it ran, 129).
     Both columns are sums over a set, carried by the networks with large savings; per network the saving is close to all or nothing.
     The right column's row on MinFill plus FlowCutter counts compiling both plans; with the timings in hand the pair breaks even after 1.85
