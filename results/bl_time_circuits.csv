@@ -1,0 +1,118 @@
+circuit,aliases,family,source,tensors,sample,pred_mf_s,gen_shard,role,s2
+GHZ_10000,,GHZ,QXTools create_ghz_circuit(n=10000),39999,False,4.363,0,candidate,False
+pricingcall_nativegates_ibm_qiskit_opt3_27,,Pricing call,pricingcall_nativegates_ibm_qiskit_opt3_27.qasm(),34507,False,5.485,1,candidate,True
+GHZ_7500,,GHZ,QXTools create_ghz_circuit(n=7500),29999,False,3.272,2,candidate,False
+GROVER_13,,Grover,grover-v-chain_nativegates_ibm_qiskit_opt3_13.qasm + replace_qasm_registers_grover(),29499,False,3.308,3,candidate,False
+pricingcall_nativegates_ibm_qiskit_opt3_25,,Pricing call,pricingcall_nativegates_ibm_qiskit_opt3_25.qasm(),22971,False,2.714,4,candidate,False
+GHZ_4000,,GHZ,QXTools create_ghz_circuit(n=4000),15999,False,1.745,5,candidate,False
+pricingcall_nativegates_ibm_qiskit_opt3_23,,Pricing call,pricingcall_nativegates_ibm_qiskit_opt3_23.qasm(),13873,False,1.691,6,candidate,False
+QWALK_8,,QWalk,qwalk-noancilla_nativegates_ibm_qiskit_opt3_8.qasm(),13125,False,1.445,7,candidate,False
+GROVER_11,,Grover,grover-v-chain_nativegates_ibm_qiskit_opt3_11.qasm + replace_qasm_registers_grover(),10262,False,1.135,8,candidate,False
+GHZ_2500,,GHZ,QXTools create_ghz_circuit(n=2500),9999,False,1.09,9,candidate,False
+RQC_4_5_480,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=480,final_h=False)[no final H]",6774,False,122.921,10,frontier,False
+RQC_3_6_497,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=497,final_h=False)[no final H]",6138,False,4.976,11,candidate,False
+RQC_2_10_481,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=481,final_h=False)[no final H]",6010,False,2.865,12,candidate,False
+RQC_4_4_498,,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=498,final_h=True)[final H]",5482,False,1.48,13,candidate,False
+RQC_2_9_481,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=481,final_h=False)[no final H]",5402,False,1.422,14,candidate,True
+RQC_2_11_386,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=386,final_h=False)[no final H]",5376,False,283.217,15,frontier,False
+RQC_2_10_414,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=414,final_h=False)[no final H]",5169,False,4.834,0,candidate,False
+RQC_4_4_464,,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=464,final_h=True)[final H]",5106,False,1.024,1,candidate,True
+RQC_2_9_454,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=454,final_h=False)[no final H]",5091,False,1.89,2,candidate,False
+RQC_4_4_454,,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=454,final_h=True)[final H]",4993,False,1.917,3,candidate,False
+RQC_3_7_327,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=327,final_h=False)[no final H]",4802,False,131.345,4,frontier,False
+RQC_2_9_417,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=417,final_h=False)[no final H]",4690,False,2.859,5,candidate,False
+RQC_3_6_374,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=374,final_h=False)[no final H]",4635,False,3.087,6,candidate,False
+RQC_3_6_362,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=362,final_h=False)[no final H]",4490,False,1.915,7,candidate,False
+RQC_2_11_318,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=318,final_h=False)[no final H]",4422,False,6.597,8,candidate,False
+RQC_4_4_382,,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=382,final_h=True)[final H]",4210,False,1.27,9,candidate,False
+RQC_4_5_294,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=294,final_h=False)[no final H]",4164,False,43.422,10,frontier,False
+RQC_4_6_212,,RQC,"QXZoo create_RQC(rows=4,cols=6,depth=212,final_h=False)[no final H]",3697,False,,11,frontier,False
+RQC_4_5_259,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=259,final_h=False)[no final H]",3678,False,3.232,12,candidate,False
+RQC_4_5_258,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=258,final_h=False)[no final H]",3668,False,6.735,13,candidate,True
+RQC_3_8_212,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=212,final_h=False)[no final H]",3624,False,368.983,14,frontier,False
+RQC_2_10_288,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=288,final_h=False)[no final H]",3619,False,1.703,15,candidate,False
+QNN_26,,QNN,qnn_indep_qiskit_26.qasm(),3456,False,0.954,0,near,True
+QFT_qasm_40,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_40.qasm(),3443,False,8.993,1,frontier,False
+RQC_2_11_246,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=246,final_h=False)[no final H]",3432,False,39.432,2,frontier,False
+RQC_2_9_303,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=303,final_h=False)[no final H]",3414,False,1.002,3,candidate,True
+RQC_3_7_228,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=228,final_h=False)[no final H]",3364,False,2.632,4,candidate,True
+RANDOM_20,,Random,random_nativegates_ibm_qiskit_opt3_20.qasm(),3353,False,1.013,5,candidate,False
+QFT_qasm_39,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_39.qasm(),3331,False,5.139,6,frontier,False
+QFT_qasm_38,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_38.qasm(),3225,False,4.518,7,frontier,False
+QNN_25,,QNN,qnn_indep_qiskit_25.qasm(),3198,False,0.494,8,near,False
+QFT_qasm_37,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_37.qasm(),3113,False,1.934,9,frontier,False
+RQC_3_7_205,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=205,final_h=False)[no final H]",3029,False,29.312,10,frontier,False
+QFT_qasm_36,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_36.qasm(),3007,False,7.219,11,frontier,False
+RQC_2_10_233,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=233,final_h=False)[no final H]",2941,False,1.006,12,candidate,False
+QFT_qasm_35,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_35.qasm(),2895,False,1.329,13,frontier,True
+RANDOM_19,,Random,random_nativegates_ibm_qiskit_opt3_19.qasm(),2889,False,1.104,14,candidate,False
+QFT_qasm_34,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_34.qasm(),2789,False,0.699,15,near,False
+RQC_10_10_30,,RQC,"QXZoo create_RQC(rows=10,cols=10,depth=30,final_h=True)[final H]",2761,False,,0,frontier,False
+QFT_qasm_33,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_33.qasm(),2677,False,0.503,1,near,False
+portfolioqaoa_nativegates_ibm_qiskit_opt3_17,,Portfolio QAOA,portfolioqaoa_nativegates_ibm_qiskit_opt3_17.qasm(),2377,False,0.277,2,near,False
+RQC_2_11_168,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=168,final_h=False)[no final H]",2371,False,3.722,3,candidate,True
+RQC_10_10_23,,RQC,"QXZoo create_RQC(rows=10,cols=10,depth=23,final_h=True)[final H]",2192,False,,4,frontier,False
+RQC_3_6_174,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=174,final_h=False)[no final H]",2185,False,1.189,5,candidate,False
+RQC_3_7_144,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=144,final_h=False)[no final H]",2148,False,4.236,6,candidate,False
+RQC_2_12_133,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=133,final_h=False)[no final H]",2045,False,4.209,7,candidate,False
+QFT_43,,QFT,QXTools create_qft_circuit(n=43),1981,False,99825.199,8,frontier,False
+RQC_4_5_133,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=133,final_h=False)[no final H]",1908,False,1.012,9,candidate,False
+RQC_2_11_134,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=134,final_h=False)[no final H]",1892,False,2.232,10,candidate,False
+QFT_IQFT_37,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=37),1858,False,24504.856,11,frontier,False
+QFT_41,,QFT,QXTools create_qft_circuit(n=41),1807,False,,12,frontier,False
+RQC_5_10_43,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=43,final_h=False)[no final H]",1780,False,,13,frontier,False
+RQC_10_10_17,,RQC,"QXZoo create_RQC(rows=10,cols=10,depth=17,final_h=True)[final H]",1728,False,2.094,14,candidate,False
+QFT_IQFT_35,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=35),1671,False,,15,frontier,False
+RQC_8_12_18,,RQC,"QXZoo create_RQC(rows=8,cols=12,depth=18,final_h=False)[no final H]",1654,False,2.065,0,candidate,False
+RQC_7_7_37,,RQC,"QXZoo create_RQC(rows=7,cols=7,depth=37,final_h=True)[final H]",1566,False,,1,frontier,False
+QFT_38,,QFT,QXTools create_qft_circuit(n=38),1562,False,3363.721,2,frontier,False
+RQC_4_5_108,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=108,final_h=False)[no final H]",1560,False,1.927,3,candidate,False
+RQC_3_7_99,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=99,final_h=False)[no final H]",1494,False,1.867,4,candidate,False
+RQC_2_11_101,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=101,final_h=False)[no final H]",1432,False,1.196,5,candidate,True
+QFT_36,,QFT,QXTools create_qft_circuit(n=36),1408,False,131.436,6,frontier,False
+RQC_2_12_89,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=89,final_h=False)[no final H]",1404,False,1.014,7,candidate,False
+QFT_IQFT_32,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=32),1392,False,968.56,8,frontier,False
+RQC_5_10_33,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=33,final_h=False)[no final H]",1390,False,,9,frontier,False
+RQC_2_12_86,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=86,final_h=False)[no final H]",1345,False,1.616,10,candidate,False
+RQC_3_7_88,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=88,final_h=False)[no final H]",1336,False,1.038,11,candidate,True
+RQC_7_7_30,,RQC,"QXZoo create_RQC(rows=7,cols=7,depth=30,final_h=True)[final H]",1308,False,,12,frontier,True
+RQC_5_11_27,,RQC,"QXZoo create_RQC(rows=5,cols=11,depth=27,final_h=False)[no final H]",1285,False,1.324,13,candidate,False
+RQC_3_9_63,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=63,final_h=False)[no final H]",1275,False,,14,frontier,False
+QFT_34,,QFT,QXTools create_qft_circuit(n=34),1262,False,37.245,15,frontier,False
+RQC_3_12_44,,RQC,"QXZoo create_RQC(rows=3,cols=12,depth=44,final_h=False)[no final H]",1240,False,1.173,0,candidate,False
+RQC_6_6_41,,RQC,"QXZoo create_RQC(rows=6,cols=6,depth=41,final_h=True)[final H]",1237,False,,1,frontier,False
+QFT_IQFT_30,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=30),1229,False,11170.465,2,frontier,False
+RQC_3_8_67,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=67,final_h=False)[no final H]",1196,False,12.557,3,frontier,False
+RQC_3_12_42,,RQC,"QXZoo create_RQC(rows=3,cols=12,depth=42,final_h=False)[no final H]",1192,False,1.849,4,candidate,False
+RQC_3_11_46,,RQC,"QXZoo create_RQC(rows=3,cols=11,depth=46,final_h=False)[no final H]",1177,False,1.433,5,candidate,False
+RQC_7_9_20,,RQC,"QXZoo create_RQC(rows=7,cols=9,depth=20,final_h=False)[no final H]",1153,False,1.157,6,candidate,False
+RQC_4_6_63,,RQC,"QXZoo create_RQC(rows=4,cols=6,depth=63,final_h=False)[no final H]",1138,False,349.952,7,frontier,False
+RQC_4_7_52,,RQC,"QXZoo create_RQC(rows=4,cols=7,depth=52,final_h=False)[no final H]",1121,False,,8,frontier,False
+RQC_2_12_70,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=70,final_h=False)[no final H]",1105,False,1.738,9,candidate,True
+QFT_IQFT_28,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=28),1078,False,1556.048,10,frontier,False
+RQC_5_5_54,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=54,final_h=True)[final H]",1066,False,145.354,11,frontier,True
+RQC_3_9_52,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=52,final_h=False)[no final H]",1063,False,41.724,12,frontier,False
+RQC_6_6_34,,RQC,"QXZoo create_RQC(rows=6,cols=6,depth=34,final_h=True)[final H]",1058,False,365.88,13,frontier,False
+QFT_31,,QFT,QXTools create_qft_circuit(n=31),1057,False,1.44,14,frontier,True
+dj_nativegates_ibm_qiskit_opt3_130,,Deutsch-Jozsa,dj_nativegates_ibm_qiskit_opt3_130.qasm(),1048,False,0.109,15,near,False
+RQC_3_9_51,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=51,final_h=False)[no final H]",1045,False,1.921,0,candidate,True
+RQC_5_10_22,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=22,final_h=False)[no final H]",980,False,1.036,1,candidate,False
+RQC_3_8_52,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=52,final_h=False)[no final H]",944,False,1.305,2,candidate,False
+QFT_29,,QFT,QXTools create_qft_circuit(n=29),931,False,0.942,3,near,False
+RQC_4_7_42,,RQC,"QXZoo create_RQC(rows=4,cols=7,depth=42,final_h=False)[no final H]",930,False,322.447,4,frontier,False
+RQC_4_9_31,,RQC,"QXZoo create_RQC(rows=4,cols=9,depth=31,final_h=False)[no final H]",910,False,1.075,5,candidate,False
+RQC_4_6_48,,RQC,"QXZoo create_RQC(rows=4,cols=6,depth=48,final_h=False)[no final H]",888,False,2.591,6,candidate,False
+RQC_5_5_44,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=44,final_h=True)[final H]",886,False,82.024,7,frontier,False
+QFT_IQFT_25,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=25),880,False,3.383,8,frontier,False
+QFT_28,,QFT,QXTools create_qft_circuit(n=28),872,False,0.639,9,near,False
+portfolioqaoa_nativegates_ibm_qiskit_opt3_10,,Portfolio QAOA,portfolioqaoa_nativegates_ibm_qiskit_opt3_10.qasm(),872,False,0.1,10,near,False
+RQC_5_5_42,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=42,final_h=True)[final H]",850,False,3.084,11,candidate,False
+RQC_3_8_43,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=43,final_h=False)[no final H]",794,False,1.251,12,candidate,False
+dj_indep_qiskit_130,,Deutsch-Jozsa,dj_indep_qiskit_130.qasm(),777,False,0.089,13,near,False
+QFT_IQFT_23,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=23),753,False,0.315,14,near,True
+RQC_5_6_29,,RQC,"QXZoo create_RQC(rows=5,cols=6,depth=29,final_h=False)[no final H]",726,False,1.6,15,candidate,False
+RQC_5_5_34,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=34,final_h=True)[final H]",706,False,1.357,0,candidate,False
+QFT_IQFT_21,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=21),634,False,0.363,1,near,False
+groundstate_large_indep_qiskit_14_14,,Ground state,groundstate_large_indep_qiskit_14.qasm(),434,False,0.057,2,near,False
+VQE_16,,VQE,vqe_nativegates_ibm_qiskit_opt3_16.qasm(),283,False,0.032,3,near,False
+VQE_15,,VQE,vqe_nativegates_ibm_qiskit_opt3_15.qasm(),259,False,0.029,4,near,True

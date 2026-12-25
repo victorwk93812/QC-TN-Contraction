@@ -112,3 +112,78 @@
   <div class="fragment math-anchor">\[ \text{cost} \;\sim\; \chi^{\,\text{(rank or size across the cut)}} \]</div>
   <aside class="notes">The thread connecting the earlier parts of the study: in kernels, MPS/MPO bonds and contraction orders, the quantity that decides cost is what has to cross a cut.</aside>
 </section>
+
+<!-- Backup slides B7–B8 — beyond the paper, larger circuits: other gate draws, and the extension (cotengra search).
+     Numbers: data/X17.json, X18.json (traces/fig_beyond.py); src/notes/ext-bench-large.md, sections S9 and S7. -->
+
+<section id="b7">
+  <div class="act-label">Backup · larger circuits · gate draws</div>
+  <h2>B7. Other gate draws: the same generator gives the fastest plan in every draw</h2>
+  <div class="cols c-wide-left" style="gap: 28px">
+    <div data-fig="draws" data-trace="X17"></div>
+    <div>
+      <ul class="rp-facts">
+        <li><b>What was done.</b> <span data-bind="X17:networks"></span> networks of the reference set, built again with two other draws of the random gates
+          (the reference draw is seed <span data-bind="X17:seeds.0"></span>), planned and timed in the same way. Kept apart from the reference numbers.</li>
+        <li><b>What holds.</b> On all <span data-bind="X17:same_best"></span> of the <span data-bind="X17:compared"></span> networks with a MinFill time in more than one draw,
+          the same generator gives the fastest plan in every draw. The saving stays within ten points on <span data-bind="X17:holds"></span>;
+          the others are <span data-bind="X17:moved" data-fmt="list"></span>.</li>
+        <li><b>What doesn't.</b> The MinFill time moves with the draw, by up to a factor of <span data-bind="X17:spread_max_txt"></span>, and on
+          <span data-bind="X17:over_memory"></span> networks another draw puts MinFill's plan over the card's memory. The list of what fits belongs to the draw.</li>
+        <li><b>As one job,</b> the <span data-bind="X17:set.best7.circuits"></span> networks of the other draws: best of seven <span data-bind="X17:set.best7.saved_sum_txt"></span>% saved,
+          break-even <span data-bind="X17:set.best7.breakeven_set_txt"></span> (<span data-bind="X17:set.best7_1s.breakeven_set_txt"></span> at 1 s limits);
+          MinFill plus FlowCutter at 1 s <span data-bind="X17:set.mf_fc1.breakeven_set_txt"></span>.</li>
+      </ul>
+      <div class="fragment math-anchor" style="font-size: 0.52em">
+        <b>Not established:</b> whether the outcome of a grid and depth holds across gate draws on more than these <span data-bind="X17:networks"></span> networks.
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    data/X17.json from results/bl_res_seeds.csv and bl_res_add_strategies.csv (group "added: other gate draws"); src/notes/ext-bench-large.md, S9.
+    The twelve were chosen by a rule fixed before they were planned: four reference networks with no faster plan, four in the middle, four with
+    a large saving. Girvan–Newman counted at 30 s. One network (4x5 depth 133) has a MinFill plan that fits only in the reference draw; in the
+    other two Jdrasil's plan runs. The MinFill time moves by up to 20% on most networks and by a factor of 1.56 on one (3x9 depth 51).
+    Break-even per network stays within a factor of about two across draws.
+  </aside>
+</section>
+
+<section id="b8">
+  <div class="act-label">Backup · extension: cotengra search</div>
+  <h2>B8. Extension: cotengra search, given the planning time of the seven</h2>
+  <table class="tbl" style="font-size: 0.56em; width: 100%">
+    <tr><th>objective of the search, on the <span data-bind="X18:networks"></span> reference networks</th><th class="r">plan passes the memory rule</th><th class="r">ran</th>
+      <th class="r">faster / slower than the best of seven</th><th class="r">sum where it ran: search / best of seven</th><th class="r">planning, median</th><th class="r">trials, median</th></tr>
+    <tr><td data-bind="X18:objectives.0.label"></td><td class="r" data-bind="X18:objectives.0.fit"></td><td class="r" data-bind="X18:objectives.0.ran"></td>
+      <td class="r"><span data-bind="X18:objectives.0.faster"></span> / <span data-bind="X18:objectives.0.slower"></span></td>
+      <td class="r"><span data-bind="X18:objectives.0.sum_txt"></span> s / <span data-bind="X18:objectives.0.best7_sum_txt"></span> s</td>
+      <td class="r"><span data-bind="X18:objectives.0.planning_median_txt"></span> s</td><td class="r" data-bind="X18:objectives.0.trials_median"></td></tr>
+    <tr><td data-bind="X18:objectives.1.label"></td><td class="r" data-bind="X18:objectives.1.fit"></td><td class="r" data-bind="X18:objectives.1.ran"></td>
+      <td class="r"><span data-bind="X18:objectives.1.faster"></span> / <span data-bind="X18:objectives.1.slower"></span></td>
+      <td class="r"><span data-bind="X18:objectives.1.sum_txt"></span> s / <span data-bind="X18:objectives.1.best7_sum_txt"></span> s</td>
+      <td class="r"><span data-bind="X18:objectives.1.planning_median_txt"></span> s</td><td class="r" data-bind="X18:objectives.1.trials_median"></td></tr>
+  </table>
+  <ul class="rp-list" style="font-size: 0.6em; margin-top: 0.8em">
+    <li><b>Not one of the paper's seven generators.</b> Everything on this slide is the extension, and labelled "<span data-bind="X18:label"></span>" in the result tables.
+      cotengra's hyper-optimiser with its defaults, two searches per network, each given the time the seven took to plan that network
+      (<span data-bind="X18:best7_planning_median_txt"></span> s at the median).</li>
+    <li class="fragment"><b>Where its plan runs it is often faster</b> than the best of seven. On <span data-bind="X18:neither"></span> of the <span data-bind="X18:networks"></span> networks
+      neither search gives a plan that runs; the seven always have MinFill's.</li>
+    <li class="fragment"><b>Where MinFill's plan doesn't fit</b> (<span data-bind="X18:frontier.networks"></span> networks), its plans ran on
+      <span data-bind="X18:frontier.only"></span> where no plan of the seven did.</li>
+  </ul>
+  <div class="fragment math-anchor" style="font-size: 0.6em">
+    <b>Caveat.</b> The time was equal in the request, not in the outcome: a search made <span data-bind="X18:trials_median_all" data-fmt="list"></span> trials at the median
+    and ran over its budget. With so few trials this is a weak test, of the search and of its objective; it isn't a comparison of planners.
+  </div>
+  <aside class="notes">
+    data/X18.json from results/bl_res_cotengra_summary.csv and bl_res_cotengra.csv; src/notes/ext-bench-large.md, S7.
+    cotengra 0.8.3, methods greedy and labels (KaHyPar is not installed), subtree reconfiguration on, one process, on the network in hyperindex
+    form. Trials take 5 to 20 s here (pure Python), so a search made 1 to 10 trials and took 73 s against a budget of 64 s at the median.
+    The second objective scores a trial by the seconds this project's cost model predicts for its tree, with a penalty when it doesn't pass the
+    13 GB rule; inside a trial cotengra still minimises flops. On the 22 networks where both ran, it is faster on 11 and slower on 2.
+    The cost model is 21 to 35% low on these plans' large steps, so that objective searched with a biased price.
+    "Faster / slower": by more than the resolution, 2.7%. The two searches together cost 8046 s of planning on the 49 networks, the seven 2859 s.
+    With KaHyPar or cotengra's compiled back end the outcome would differ.
+  </aside>
+</section>

@@ -1,0 +1,427 @@
+{
+ "schema": 1,
+ "id": "X13",
+ "kind": "chart",
+ "meta": {
+  "title": "Larger circuits: the range and the reference set",
+  "source": "results/bl_families.csv, bl_res_circuits.csv, bl_res_strategies.csv, bl_sessions.csv; src/notes/ext-bench-large.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "steps": [
+  {
+   "key": "swept",
+   "label": "networks swept, in the catalog's families",
+   "n": 5101,
+   "n_txt": "5,101"
+  },
+  {
+   "key": "fits",
+   "label": "MinFill's plan fits the card",
+   "n": 2915,
+   "n_txt": "2,915"
+  },
+  {
+   "key": "fits_1s",
+   "label": "\u2026 and takes a second or more",
+   "n": 373,
+   "n_txt": "373"
+  },
+  {
+   "key": "arithmetic",
+   "label": "\u2026 most of it in large steps",
+   "n": 328,
+   "n_txt": "328"
+  },
+  {
+   "key": "reference",
+   "label": "the reference set, timed with the seven generators' plans",
+   "n": 49,
+   "n_txt": "49"
+  }
+ ],
+ "by_step": {
+  "swept": {
+   "key": "swept",
+   "label": "networks swept, in the catalog's families",
+   "n": 5101,
+   "n_txt": "5,101"
+  },
+  "fits": {
+   "key": "fits",
+   "label": "MinFill's plan fits the card",
+   "n": 2915,
+   "n_txt": "2,915"
+  },
+  "fits_1s": {
+   "key": "fits_1s",
+   "label": "\u2026 and takes a second or more",
+   "n": 373,
+   "n_txt": "373"
+  },
+  "arithmetic": {
+   "key": "arithmetic",
+   "label": "\u2026 most of it in large steps",
+   "n": 328,
+   "n_txt": "328"
+  },
+  "reference": {
+   "key": "reference",
+   "label": "the reference set, timed with the seven generators' plans",
+   "n": 49,
+   "n_txt": "49"
+  }
+ },
+ "sweep": {
+  "families": 14,
+  "memory": 1798,
+  "memory_txt": "1,798",
+  "labels": 388
+ },
+ "reference": {
+  "circuits": 49,
+  "families": {
+   "Random": 2,
+   "RQC": 47
+  },
+  "grids": 21,
+  "t_mf_min_txt": "1.1",
+  "t_mf_max_txt": "7.7",
+  "t_mf_sum_txt": "118.9",
+  "no_saving": 12,
+  "quartiles": {
+   "q25_txt": "4",
+   "median_txt": "66",
+   "q75_txt": "87"
+  },
+  "fastest_by": [
+   {
+    "key": "fc",
+    "name": "FlowCutter",
+    "networks": 13
+   },
+   {
+    "key": "mf",
+    "name": "MinFill",
+    "networks": 12
+   },
+   {
+    "key": "jdrasil",
+    "name": "Jdrasil",
+    "networks": 9
+   },
+   {
+    "key": "tamaki",
+    "name": "Tamaki",
+    "networks": 9
+   },
+   {
+    "key": "minfillbg_mrs",
+    "name": "MinFill-BG (MRS)",
+    "networks": 5
+   },
+   {
+    "key": "gn",
+    "name": "Girvan\u2013Newman",
+    "networks": 1
+   }
+  ]
+ },
+ "strategies": [
+  {
+   "key": "best7",
+   "label": "best of seven, 10 s limits",
+   "oracle": true,
+   "circuits": 49,
+   "time_sum": 63.59652961304178,
+   "time_sum_txt": "63.6",
+   "time_sum_txt2": "63.60",
+   "saved_sum_txt": "47",
+   "saved_median_txt": "66",
+   "faster": 37,
+   "planning_sum_txt": "2,859",
+   "planning_median_txt": "64.4",
+   "breakeven_set": 51.40568328951755,
+   "breakeven_set_txt": "51",
+   "breakeven_median_txt": "45",
+   "within_1": 0,
+   "within_10": 0,
+   "within_30": 14,
+   "within_100": 29,
+   "never": 12,
+   "failed_picks": 0
+  },
+  {
+   "key": "best7_1s",
+   "label": "best of seven, 1 s limits",
+   "oracle": true,
+   "circuits": 49,
+   "time_sum": 66.82773150972612,
+   "time_sum_txt": "66.8",
+   "time_sum_txt2": "66.83",
+   "saved_sum_txt": "44",
+   "saved_median_txt": "55",
+   "faster": 37,
+   "planning_sum_txt": "1,527",
+   "planning_median_txt": "37.7",
+   "breakeven_set": 29.01117403723641,
+   "breakeven_set_txt": "29",
+   "breakeven_median_txt": "40",
+   "within_1": 0,
+   "within_10": 12,
+   "within_30": 24,
+   "within_100": 33,
+   "never": 12,
+   "failed_picks": 0
+  },
+  {
+   "key": "model7",
+   "label": "all seven, the cost function's pick",
+   "oracle": false,
+   "circuits": 49,
+   "time_sum": 63.61260010256178,
+   "time_sum_txt": "63.6",
+   "time_sum_txt2": "63.61",
+   "saved_sum_txt": "46",
+   "saved_median_txt": "66",
+   "faster": 37,
+   "planning_sum_txt": "2,859",
+   "planning_median_txt": "64.4",
+   "breakeven_set": 53.14607119272416,
+   "breakeven_set_txt": "53",
+   "breakeven_median_txt": "47",
+   "within_1": 0,
+   "within_10": 0,
+   "within_30": 13,
+   "within_100": 29,
+   "never": 12,
+   "failed_picks": 1
+  },
+  {
+   "key": "flops7",
+   "label": "all seven, fewest flops",
+   "oracle": false,
+   "circuits": 49,
+   "time_sum": 71.27338826970237,
+   "time_sum_txt": "71.3",
+   "time_sum_txt2": "71.27",
+   "saved_sum_txt": "40",
+   "saved_median_txt": "66",
+   "faster": 36,
+   "planning_sum_txt": "2,859",
+   "planning_median_txt": "64.4",
+   "breakeven_set": 61.69666164893834,
+   "breakeven_set_txt": "62",
+   "breakeven_median_txt": "50",
+   "within_1": 0,
+   "within_10": 0,
+   "within_30": 13,
+   "within_100": 29,
+   "never": 13,
+   "failed_picks": 1
+  },
+  {
+   "key": "mf_fc1",
+   "label": "MinFill + FlowCutter at 1 s",
+   "oracle": true,
+   "circuits": 49,
+   "time_sum": 91.44697149962575,
+   "time_sum_txt": "91.4",
+   "time_sum_txt2": "91.45",
+   "saved_sum_txt": "23",
+   "saved_median_txt": "0",
+   "faster": 19,
+   "planning_sum_txt": "68",
+   "planning_median_txt": "1.26",
+   "breakeven_set": 1.852427699597196,
+   "breakeven_set_txt": "1.85",
+   "breakeven_median_txt": "never",
+   "within_1": 13,
+   "within_10": 18,
+   "within_30": 19,
+   "within_100": 19,
+   "never": 30,
+   "failed_picks": 0
+  },
+  {
+   "key": "mf_fc1_model",
+   "label": "the same two, the cost function's pick",
+   "oracle": false,
+   "circuits": 49,
+   "time_sum": 91.44697149962575,
+   "time_sum_txt": "91.4",
+   "time_sum_txt2": "91.45",
+   "saved_sum_txt": "23",
+   "saved_median_txt": "0",
+   "faster": 19,
+   "planning_sum_txt": "68",
+   "planning_median_txt": "1.26",
+   "breakeven_set": 3.0912798560067807,
+   "breakeven_set_txt": "3.1",
+   "breakeven_median_txt": "never",
+   "within_1": 9,
+   "within_10": 18,
+   "within_30": 18,
+   "within_100": 19,
+   "never": 30,
+   "failed_picks": 0
+  }
+ ],
+ "by_strategy": {
+  "best7": {
+   "key": "best7",
+   "label": "best of seven, 10 s limits",
+   "oracle": true,
+   "circuits": 49,
+   "time_sum": 63.59652961304178,
+   "time_sum_txt": "63.6",
+   "time_sum_txt2": "63.60",
+   "saved_sum_txt": "47",
+   "saved_median_txt": "66",
+   "faster": 37,
+   "planning_sum_txt": "2,859",
+   "planning_median_txt": "64.4",
+   "breakeven_set": 51.40568328951755,
+   "breakeven_set_txt": "51",
+   "breakeven_median_txt": "45",
+   "within_1": 0,
+   "within_10": 0,
+   "within_30": 14,
+   "within_100": 29,
+   "never": 12,
+   "failed_picks": 0
+  },
+  "best7_1s": {
+   "key": "best7_1s",
+   "label": "best of seven, 1 s limits",
+   "oracle": true,
+   "circuits": 49,
+   "time_sum": 66.82773150972612,
+   "time_sum_txt": "66.8",
+   "time_sum_txt2": "66.83",
+   "saved_sum_txt": "44",
+   "saved_median_txt": "55",
+   "faster": 37,
+   "planning_sum_txt": "1,527",
+   "planning_median_txt": "37.7",
+   "breakeven_set": 29.01117403723641,
+   "breakeven_set_txt": "29",
+   "breakeven_median_txt": "40",
+   "within_1": 0,
+   "within_10": 12,
+   "within_30": 24,
+   "within_100": 33,
+   "never": 12,
+   "failed_picks": 0
+  },
+  "model7": {
+   "key": "model7",
+   "label": "all seven, the cost function's pick",
+   "oracle": false,
+   "circuits": 49,
+   "time_sum": 63.61260010256178,
+   "time_sum_txt": "63.6",
+   "time_sum_txt2": "63.61",
+   "saved_sum_txt": "46",
+   "saved_median_txt": "66",
+   "faster": 37,
+   "planning_sum_txt": "2,859",
+   "planning_median_txt": "64.4",
+   "breakeven_set": 53.14607119272416,
+   "breakeven_set_txt": "53",
+   "breakeven_median_txt": "47",
+   "within_1": 0,
+   "within_10": 0,
+   "within_30": 13,
+   "within_100": 29,
+   "never": 12,
+   "failed_picks": 1
+  },
+  "flops7": {
+   "key": "flops7",
+   "label": "all seven, fewest flops",
+   "oracle": false,
+   "circuits": 49,
+   "time_sum": 71.27338826970237,
+   "time_sum_txt": "71.3",
+   "time_sum_txt2": "71.27",
+   "saved_sum_txt": "40",
+   "saved_median_txt": "66",
+   "faster": 36,
+   "planning_sum_txt": "2,859",
+   "planning_median_txt": "64.4",
+   "breakeven_set": 61.69666164893834,
+   "breakeven_set_txt": "62",
+   "breakeven_median_txt": "50",
+   "within_1": 0,
+   "within_10": 0,
+   "within_30": 13,
+   "within_100": 29,
+   "never": 13,
+   "failed_picks": 1
+  },
+  "mf_fc1": {
+   "key": "mf_fc1",
+   "label": "MinFill + FlowCutter at 1 s",
+   "oracle": true,
+   "circuits": 49,
+   "time_sum": 91.44697149962575,
+   "time_sum_txt": "91.4",
+   "time_sum_txt2": "91.45",
+   "saved_sum_txt": "23",
+   "saved_median_txt": "0",
+   "faster": 19,
+   "planning_sum_txt": "68",
+   "planning_median_txt": "1.26",
+   "breakeven_set": 1.852427699597196,
+   "breakeven_set_txt": "1.85",
+   "breakeven_median_txt": "never",
+   "within_1": 13,
+   "within_10": 18,
+   "within_30": 19,
+   "within_100": 19,
+   "never": 30,
+   "failed_picks": 0
+  },
+  "mf_fc1_model": {
+   "key": "mf_fc1_model",
+   "label": "the same two, the cost function's pick",
+   "oracle": false,
+   "circuits": 49,
+   "time_sum": 91.44697149962575,
+   "time_sum_txt": "91.4",
+   "time_sum_txt2": "91.45",
+   "saved_sum_txt": "23",
+   "saved_median_txt": "0",
+   "faster": 19,
+   "planning_sum_txt": "68",
+   "planning_median_txt": "1.26",
+   "breakeven_set": 3.0912798560067807,
+   "breakeven_set_txt": "3.1",
+   "breakeven_median_txt": "never",
+   "within_1": 9,
+   "within_10": 18,
+   "within_30": 18,
+   "within_100": 19,
+   "never": 30,
+   "failed_picks": 0
+  }
+ },
+ "gn": {
+  "limit_s": 30,
+  "as_run_s": 300,
+  "best7_breakeven_txt": "129",
+  "best7_1s_breakeven_txt": "111",
+  "planning_sum_txt": "7,153"
+ },
+ "session": {
+  "tasks": 8,
+  "gpu_hours_txt": "9.7",
+  "device": "V100-SXM2-16GB",
+  "nodes": [
+   "DGX106",
+   "DGX109",
+   "DGX110"
+  ]
+ }
+}

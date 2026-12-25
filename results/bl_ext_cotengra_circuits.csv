@@ -1,0 +1,99 @@
+circuit,aliases,family,source,tensors,sample,pred_mf_s,gen_shard,role,budget_s
+RQC_4_5_480,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=480,final_h=False)[no final H]",6774,False,122.921,0,frontier,78.2
+RQC_4_4_454,,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=454,final_h=True)[final H]",4993,False,1.917,1,candidate,77.4
+RQC_2_10_414,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=414,final_h=False)[no final H]",5169,False,4.834,2,candidate,76.9
+RQC_3_6_497,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=497,final_h=False)[no final H]",6138,False,4.976,3,candidate,76.8
+RQC_3_6_362,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=362,final_h=False)[no final H]",4490,False,1.915,4,candidate,76.6
+RQC_2_9_417,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=417,final_h=False)[no final H]",4690,False,2.859,5,candidate,76.6
+RQC_2_9_454,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=454,final_h=False)[no final H]",5091,False,1.89,6,candidate,76.4
+RQC_3_7_327,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=327,final_h=False)[no final H]",4802,False,131.345,7,frontier,76.4
+RQC_2_11_318,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=318,final_h=False)[no final H]",4422,False,6.597,8,candidate,76.2
+RQC_4_4_498,,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=498,final_h=True)[final H]",5482,False,1.48,9,candidate,75.9
+RQC_2_10_481,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=481,final_h=False)[no final H]",6010,False,2.865,10,candidate,75.6
+RQC_4_6_212,,RQC,"QXZoo create_RQC(rows=4,cols=6,depth=212,final_h=False)[no final H]",3697,False,,11,frontier,75.3
+RQC_2_9_481,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=481,final_h=False)[no final H]",5402,False,1.422,12,candidate,75.2
+RQC_3_8_212,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=212,final_h=False)[no final H]",3624,False,368.983,13,frontier,75.0
+RQC_4_5_259,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=259,final_h=False)[no final H]",3678,False,3.232,14,candidate,74.9
+RQC_2_11_386,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=386,final_h=False)[no final H]",5376,False,283.217,15,frontier,74.8
+RQC_3_6_374,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=374,final_h=False)[no final H]",4635,False,3.087,0,candidate,74.7
+RQC_2_10_288,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=288,final_h=False)[no final H]",3619,False,1.703,1,candidate,74.6
+RQC_4_4_382,,RQC,"QXZoo create_RQC(rows=4,cols=4,depth=382,final_h=True)[final H]",4210,False,1.27,2,candidate,74.0
+RQC_4_5_294,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=294,final_h=False)[no final H]",4164,False,43.422,3,frontier,73.9
+RQC_4_5_258,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=258,final_h=False)[no final H]",3668,False,6.735,4,candidate,73.7
+QFT_qasm_36,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_36.qasm(),3007,False,7.219,5,frontier,73.3
+RQC_3_7_228,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=228,final_h=False)[no final H]",3364,False,2.632,6,candidate,72.9
+RQC_2_11_246,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=246,final_h=False)[no final H]",3432,False,39.432,7,frontier,72.8
+RQC_2_9_303,,RQC,"QXZoo create_RQC(rows=2,cols=9,depth=303,final_h=False)[no final H]",3414,False,1.002,8,candidate,72.6
+QFT_43,,QFT,QXTools create_qft_circuit(n=43),1981,False,99825.199,9,frontier,72.4
+RQC_3_7_205,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=205,final_h=False)[no final H]",3029,False,29.312,10,frontier,72.4
+QFT_qasm_40,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_40.qasm(),3443,False,8.993,11,frontier,72.3
+QNN_26,,QNN,qnn_indep_qiskit_26.qasm(),3456,False,0.954,12,near,72.2
+QFT_qasm_39,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_39.qasm(),3331,False,5.139,13,frontier,72.1
+RQC_2_10_233,,RQC,"QXZoo create_RQC(rows=2,cols=10,depth=233,final_h=False)[no final H]",2941,False,1.006,14,candidate,72.0
+QFT_IQFT_37,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=37),1858,False,24504.856,15,frontier,72.0
+QFT_qasm_38,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_38.qasm(),3225,False,4.518,0,frontier,72.0
+RANDOM_20,,Random,random_nativegates_ibm_qiskit_opt3_20.qasm(),3353,False,1.013,1,candidate,72.0
+QFT_qasm_37,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_37.qasm(),3113,False,1.934,2,frontier,71.8
+QFT_qasm_35,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_35.qasm(),2895,False,1.329,3,frontier,71.8
+QFT_qasm_34,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_34.qasm(),2789,False,0.699,4,near,71.6
+QFT_qasm_33,,QFT_qasm,qft_nativegates_ibm_qiskit_opt3_33.qasm(),2677,False,0.503,5,near,71.4
+RQC_10_10_30,,RQC,"QXZoo create_RQC(rows=10,cols=10,depth=30,final_h=True)[final H]",2761,False,,6,frontier,68.7
+RANDOM_19,,Random,random_nativegates_ibm_qiskit_opt3_19.qasm(),2889,False,1.104,7,candidate,68.4
+QFT_41,,QFT,QXTools create_qft_circuit(n=41),1807,False,,8,frontier,67.0
+RQC_3_6_174,,RQC,"QXZoo create_RQC(rows=3,cols=6,depth=174,final_h=False)[no final H]",2185,False,1.189,9,candidate,67.0
+RQC_3_7_144,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=144,final_h=False)[no final H]",2148,False,4.236,10,candidate,66.8
+RQC_2_11_168,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=168,final_h=False)[no final H]",2371,False,3.722,11,candidate,65.8
+QFT_IQFT_35,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=35),1671,False,,12,frontier,65.0
+RQC_4_5_133,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=133,final_h=False)[no final H]",1908,False,1.012,13,candidate,64.8
+RQC_2_12_133,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=133,final_h=False)[no final H]",2045,False,4.209,14,candidate,64.4
+RQC_10_10_23,,RQC,"QXZoo create_RQC(rows=10,cols=10,depth=23,final_h=True)[final H]",2192,False,,15,frontier,64.3
+RQC_5_10_43,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=43,final_h=False)[no final H]",1780,False,,0,frontier,64.0
+RQC_2_11_134,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=134,final_h=False)[no final H]",1892,False,2.232,1,candidate,63.8
+QFT_38,,QFT,QXTools create_qft_circuit(n=38),1562,False,3363.721,2,frontier,58.2
+RQC_4_5_108,,RQC,"QXZoo create_RQC(rows=4,cols=5,depth=108,final_h=False)[no final H]",1560,False,1.927,3,candidate,57.2
+QFT_IQFT_32,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=32),1392,False,968.56,4,frontier,56.3
+RQC_7_7_37,,RQC,"QXZoo create_RQC(rows=7,cols=7,depth=37,final_h=True)[final H]",1566,False,,5,frontier,55.2
+RQC_8_12_18,,RQC,"QXZoo create_RQC(rows=8,cols=12,depth=18,final_h=False)[no final H]",1654,False,2.065,6,candidate,54.1
+RQC_3_7_99,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=99,final_h=False)[no final H]",1494,False,1.867,7,candidate,52.5
+RQC_2_11_101,,RQC,"QXZoo create_RQC(rows=2,cols=11,depth=101,final_h=False)[no final H]",1432,False,1.196,8,candidate,52.5
+QFT_36,,QFT,QXTools create_qft_circuit(n=36),1408,False,131.436,9,frontier,51.8
+RQC_10_10_17,,RQC,"QXZoo create_RQC(rows=10,cols=10,depth=17,final_h=True)[final H]",1728,False,2.094,10,candidate,50.1
+RQC_2_12_89,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=89,final_h=False)[no final H]",1404,False,1.014,11,candidate,48.4
+QFT_IQFT_30,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=30),1229,False,11170.465,12,frontier,48.0
+RQC_5_10_33,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=33,final_h=False)[no final H]",1390,False,,13,frontier,47.0
+RQC_2_12_86,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=86,final_h=False)[no final H]",1345,False,1.616,14,candidate,46.6
+RQC_3_7_88,,RQC,"QXZoo create_RQC(rows=3,cols=7,depth=88,final_h=False)[no final H]",1336,False,1.038,15,candidate,46.5
+RQC_6_6_41,,RQC,"QXZoo create_RQC(rows=6,cols=6,depth=41,final_h=True)[final H]",1237,False,,0,frontier,45.7
+QFT_34,,QFT,QXTools create_qft_circuit(n=34),1262,False,37.245,1,frontier,45.7
+RQC_3_9_63,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=63,final_h=False)[no final H]",1275,False,,2,frontier,45.7
+RQC_7_7_30,,RQC,"QXZoo create_RQC(rows=7,cols=7,depth=30,final_h=True)[final H]",1308,False,,3,frontier,43.8
+RQC_4_7_52,,RQC,"QXZoo create_RQC(rows=4,cols=7,depth=52,final_h=False)[no final H]",1121,False,,4,frontier,43.2
+RQC_3_12_44,,RQC,"QXZoo create_RQC(rows=3,cols=12,depth=44,final_h=False)[no final H]",1240,False,1.173,5,candidate,42.3
+QFT_IQFT_28,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=28),1078,False,1556.048,6,frontier,42.2
+RQC_3_11_46,,RQC,"QXZoo create_RQC(rows=3,cols=11,depth=46,final_h=False)[no final H]",1177,False,1.433,7,candidate,42.1
+RQC_3_12_42,,RQC,"QXZoo create_RQC(rows=3,cols=12,depth=42,final_h=False)[no final H]",1192,False,1.849,8,candidate,41.7
+RQC_3_8_67,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=67,final_h=False)[no final H]",1196,False,12.557,9,frontier,41.6
+RQC_5_5_54,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=54,final_h=True)[final H]",1066,False,145.354,10,frontier,40.7
+RQC_5_11_27,,RQC,"QXZoo create_RQC(rows=5,cols=11,depth=27,final_h=False)[no final H]",1285,False,1.324,11,candidate,40.6
+QFT_31,,QFT,QXTools create_qft_circuit(n=31),1057,False,1.44,12,frontier,40.4
+RQC_4_6_63,,RQC,"QXZoo create_RQC(rows=4,cols=6,depth=63,final_h=False)[no final H]",1138,False,349.952,13,frontier,40.2
+RQC_6_6_34,,RQC,"QXZoo create_RQC(rows=6,cols=6,depth=34,final_h=True)[final H]",1058,False,365.88,14,frontier,40.2
+RQC_3_9_51,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=51,final_h=False)[no final H]",1045,False,1.921,15,candidate,39.2
+RQC_2_12_70,,RQC,"QXZoo create_RQC(rows=2,cols=12,depth=70,final_h=False)[no final H]",1105,False,1.738,0,candidate,39.1
+RQC_4_7_42,,RQC,"QXZoo create_RQC(rows=4,cols=7,depth=42,final_h=False)[no final H]",930,False,322.447,1,frontier,38.4
+RQC_3_9_52,,RQC,"QXZoo create_RQC(rows=3,cols=9,depth=52,final_h=False)[no final H]",1063,False,41.724,2,frontier,38.3
+RQC_3_8_52,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=52,final_h=False)[no final H]",944,False,1.305,3,candidate,37.5
+RQC_7_9_20,,RQC,"QXZoo create_RQC(rows=7,cols=9,depth=20,final_h=False)[no final H]",1153,False,1.157,4,candidate,37.5
+QFT_29,,QFT,QXTools create_qft_circuit(n=29),931,False,0.942,5,near,37.4
+QFT_IQFT_25,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=25),880,False,3.383,6,frontier,37.3
+RQC_4_6_48,,RQC,"QXZoo create_RQC(rows=4,cols=6,depth=48,final_h=False)[no final H]",888,False,2.591,7,candidate,37.0
+QFT_28,,QFT,QXTools create_qft_circuit(n=28),872,False,0.639,8,near,36.9
+RQC_5_5_44,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=44,final_h=True)[final H]",886,False,82.024,9,frontier,36.5
+RQC_5_5_42,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=42,final_h=True)[final H]",850,False,3.084,10,candidate,35.6
+RQC_4_9_31,,RQC,"QXZoo create_RQC(rows=4,cols=9,depth=31,final_h=False)[no final H]",910,False,1.075,11,candidate,35.4
+RQC_5_10_22,,RQC,"QXZoo create_RQC(rows=5,cols=10,depth=22,final_h=False)[no final H]",980,False,1.036,12,candidate,35.1
+QFT_IQFT_23,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=23),753,False,0.315,13,near,34.9
+RQC_5_5_34,,RQC,"QXZoo create_RQC(rows=5,cols=5,depth=34,final_h=True)[final H]",706,False,1.357,14,candidate,34.9
+RQC_3_8_43,,RQC,"QXZoo create_RQC(rows=3,cols=8,depth=43,final_h=False)[no final H]",794,False,1.251,15,candidate,33.9
+RQC_5_6_29,,RQC,"QXZoo create_RQC(rows=5,cols=6,depth=29,final_h=False)[no final H]",726,False,1.6,0,candidate,33.9
+QFT_IQFT_21,,QFT_IQFT,QXZoo apply_qft!(1:ceil(n/2)) + apply_iqft!(1:n)(n=21),634,False,0.363,1,near,33.1

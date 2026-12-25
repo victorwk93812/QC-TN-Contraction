@@ -1,0 +1,134 @@
+{
+ "schema": 1,
+ "id": "X12",
+ "kind": "chart",
+ "meta": {
+  "title": "One fast extra generator, gated by size",
+  "source": "results/rr_select_by_flops.csv, rr_select_summary.csv, rr_select_picks.csv.gz, rr_vs_full_process.csv, bench_table.csv; src/notes/ext-residual-ranker.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "bins": [
+  {
+   "bin": "<2^30",
+   "lo": null,
+   "hi": 30,
+   "circuits": 145,
+   "fc1": {
+    "saving": 0.0149583,
+    "saving_txt": "1.5",
+    "nstar_txt": "600"
+   },
+   "all7": {
+    "saving": 0.0528408,
+    "saving_txt": "5.3",
+    "nstar_txt": "5,737"
+   }
+  },
+  {
+   "bin": "2^30-33",
+   "lo": 30,
+   "hi": 33,
+   "circuits": 27,
+   "fc1": {
+    "saving": 0.170945,
+    "saving_txt": "17.1",
+    "nstar_txt": "45"
+   },
+   "all7": {
+    "saving": 0.32171,
+    "saving_txt": "32.2",
+    "nstar_txt": "760"
+   }
+  },
+  {
+   "bin": "2^33-36",
+   "lo": 33,
+   "hi": 36,
+   "circuits": 33,
+   "fc1": {
+    "saving": 0.162337,
+    "saving_txt": "16.2",
+    "nstar_txt": "27"
+   },
+   "all7": {
+    "saving": 0.179113,
+    "saving_txt": "17.9",
+    "nstar_txt": "696"
+   }
+  },
+  {
+   "bin": "2^36-39",
+   "lo": 36,
+   "hi": 39,
+   "circuits": 21,
+   "fc1": {
+    "saving": 0.386529,
+    "saving_txt": "38.7",
+    "nstar_txt": "7.9"
+   },
+   "all7": {
+    "saving": 0.475937,
+    "saving_txt": "47.6",
+    "nstar_txt": "263"
+   }
+  },
+  {
+   "bin": ">2^39",
+   "lo": 39,
+   "hi": null,
+   "circuits": 3,
+   "fc1": {
+    "saving": 0.8773,
+    "saving_txt": "87.7",
+    "nstar_txt": "1.4"
+   },
+   "all7": {
+    "saving": 0.880061,
+    "saving_txt": "88.0",
+    "nstar_txt": "43"
+   }
+  }
+ ],
+ "circuits": 229,
+ "t_mf": {
+  "median_s": 0.1037,
+  "median_txt": "0.10"
+ },
+ "fc1": {
+  "saving_txt": "19.1",
+  "nstar_txt": "32",
+  "planning_median_txt": "1.06",
+  "slower_pct_txt": "3.9"
+ },
+ "all7": {
+  "saving_txt": "24.2",
+  "nstar_txt": "835",
+  "planning_median_txt": "32.1",
+  "slower_pct_txt": "0.9"
+ },
+ "kept_pct_txt": "79",
+ "overhead_pct_txt": "3",
+ "gate": {
+  "n": 100,
+  "nstar_txt": "14",
+  "saving_txt": "18.5",
+  "threshold_log2": 29,
+  "threshold_range": [
+   29,
+   30
+  ],
+  "run_pct_txt": "39"
+ },
+ "select_s_txt": "0.24",
+ "rerun": {
+  "saving_txt": "24.5",
+  "saving_before_txt": "21.8",
+  "nstar_txt": "799",
+  "nstar_before_txt": "782",
+  "nstar_1s_txt": "335",
+  "nstar_1s_assumed_txt": "262",
+  "circuits": 229,
+  "circuits_before": 224
+ }
+}

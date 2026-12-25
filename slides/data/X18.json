@@ -1,0 +1,74 @@
+{
+ "schema": 1,
+ "id": "X18",
+ "kind": "chart",
+ "meta": {
+  "title": "Extension: cotengra search",
+  "source": "results/bl_res_cotengra_summary.csv, bl_res_cotengra.csv; src/notes/ext-bench-large.md"
+ },
+ "nodes": {},
+ "edges": [],
+ "label": "extension: cotengra search",
+ "networks": 49,
+ "objectives": [
+  {
+   "key": "flops",
+   "label": "cotengra's own objective (flops)",
+   "fit": 30,
+   "ran": 28,
+   "faster": 14,
+   "slower": 9,
+   "trials_median": 6,
+   "planning_median_txt": "71.9",
+   "sum_txt": "12.1",
+   "best7_sum_txt": "17.8"
+  },
+  {
+   "key": "seconds",
+   "label": "seconds predicted by this project's cost function",
+   "fit": 30,
+   "ran": 29,
+   "faster": 17,
+   "slower": 7,
+   "trials_median": 5,
+   "planning_median_txt": "72.3",
+   "sum_txt": "15.9",
+   "best7_sum_txt": "24.4"
+  }
+ ],
+ "by_key": {
+  "flops": {
+   "key": "flops",
+   "label": "cotengra's own objective (flops)",
+   "fit": 30,
+   "ran": 28,
+   "faster": 14,
+   "slower": 9,
+   "trials_median": 6,
+   "planning_median_txt": "71.9",
+   "sum_txt": "12.1",
+   "best7_sum_txt": "17.8"
+  },
+  "seconds": {
+   "key": "seconds",
+   "label": "seconds predicted by this project's cost function",
+   "fit": 30,
+   "ran": 29,
+   "faster": 17,
+   "slower": 7,
+   "trials_median": 5,
+   "planning_median_txt": "72.3",
+   "sum_txt": "15.9",
+   "best7_sum_txt": "24.4"
+  }
+ },
+ "neither": 14,
+ "best7_planning_median_txt": "64.4",
+ "trials_median_all": [
+  5
+ ],
+ "frontier": {
+  "networks": 42,
+  "only": 7
+ }
+}
