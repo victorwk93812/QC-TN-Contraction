@@ -681,6 +681,7 @@ LC_GROUP = "candidates, large steps"   # the reference set: the 49 arithmetic-bo
 LC_GN = "30.0"                         # Girvan–Newman counted with a 30 s limit: our choice, not the paper's
 LC_GN_AS_RUN = "300.0"                 # ... and as it ran (up to 300 s): the variant every table carries
 LC_SPLIT = 2000                        # tensors: the notes' split between the shallow wide grids and the deep narrow ones
+LC_QUBITS = 22                         # qubits: up to here the gate-order plan, outside the seven, is mostly the fastest (notes S11)
 LC_LARGE = 0.3                         # "large steps": over 30% of a plan's predicted time lies beyond the calibration grid
 LC_ORDER = ["mf", "minfill_mrs", "minfillbg_mrs", "gn", "fc", "jdrasil", "tamaki"]
 LC_SEEDS = ["42", "1", "2"]            # gate draws of bl_res_seeds.csv; 42 is the reference set's
@@ -812,22 +813,28 @@ def X15():
     """Saving against the MinFill time, one point per network: the reference set and the 40 networks of other depths added
     after it (bl_res_add_circuits.csv, group 'added: more depths'), for the best of seven and for MinFill + FlowCutter at
     1 s. `wide`: at most LC_SPLIT tensors (the notes' split: the shallow, wide grids; above it the deep circuits on 16 to 24
-    qubits). `by_size`: the reference set's two halves as one job each, summed from the per-network rows with the
-    definitions of bl_res_strategies.csv (`_lc_set`). `added` and `combined` are rows of bl_res_add_strategies.csv and
+    qubits). `small`: at most LC_QUBITS qubits, the boundary of the gate-order result (notes S11: up to 22 qubits a plan
+    outside the seven is mostly the fastest; no reference network has 23). `by_size` and `by_qubits`: the reference set's
+    two halves as one job each, summed from the per-network rows with the definitions of bl_res_strategies.csv
+    (`_lc_set`); every saving and break-even in them is among the seven generators' plans, in the reference session.
+    `added` and `combined` are rows of bl_res_add_strategies.csv and
     bl_res_combined.csv; the networks with other gate draws (X17) repeat reference networks and are in neither the points
     nor `combined`."""
     ref = _lc_circuits("bl_res_circuits.csv", LC_GROUP)
     add = _lc_circuits("bl_res_add_circuits.csv", "added: more depths")
+    qubits = {r["circuit"]: int(r["qubits"]) for name in ("bl_res_plans.csv", "bl_res_add_plans.csv") for r in _rows(name)}
     points = []
     for name, per in (("reference", ref), ("added", add)):
         for c, d in per.items():
             b = d["best7"]
             points.append({"circuit": c, "set": name, "tensors": int(b["tensors"]), "wide": int(b["tensors"]) <= LC_SPLIT,
+                           "qubits": qubits[c], "small": qubits[c] <= LC_QUBITS,
                            "t_mf": round(float(b["t_mf"]), 4), "best7": round(float(b["saving_share"]), 4),
                            "mf_fc1": round(float(d["mf_fc1"]["saving_share"]), 4)})
     wide = [c for c, d in ref.items() if int(d["best7"]["tensors"]) <= LC_SPLIT]
     deep = [c for c in ref if c not in wide]
-    qubits = {r["circuit"]: int(r["qubits"]) for r in _rows("bl_res_plans.csv")}
+    small = [c for c in ref if qubits[c] <= LC_QUBITS]
+    large = [c for c in ref if c not in small]
     size = lambda names: {"circuits": len(names), "qubits_txt": f"{min(qubits[c] for c in names)} to {max(qubits[c] for c in names)}",
                           **{k: _lc_set(ref, names, k) for k in ("best7", "best7_1s", "mf_fc1")}}
     pick = lambda tab: {k: _lc_strategy(tab[k]) for k in ("best7", "best7_1s", "model7", "mf_fc1")}
@@ -838,6 +845,9 @@ def X15():
         "panels": [{"key": "best7", "label": "best of seven"}, {"key": "mf_fc1", "label": "MinFill + FlowCutter at 1 s"}],
         "sets": {"reference": len(ref), "added": len(add)}, "axis": {"t_max": 8},
         "by_size": {"wide": size(wide), "deep": size(deep)},
+        "by_qubits": {"small": size(small), "large": size(large)},
+        "qubit_split": {"below": LC_QUBITS, "above": min(qubits[c] for c in large),
+                        "added_small": sum(qubits[c] <= LC_QUBITS for c in add)},
         "added": pick(_lc_table("bl_res_add_strategies.csv", "added: more depths")),
         "combined": {**pick(comb), "circuits": int(comb["best7"]["circuits"]), "t_mf_sum_txt": f"{float(comb['best7']['t_mf_sum']):.1f}",
                      "gn_as_run_breakeven_txt": _n_txt(float(_lc_table("bl_res_combined.csv", "combined", LC_GN_AS_RUN)["best7"]["breakeven_set"]))},

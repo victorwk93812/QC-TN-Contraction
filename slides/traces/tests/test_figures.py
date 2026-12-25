@@ -113,18 +113,18 @@ ACT_FILES = {"I": ["act1"], "II": ["act2"], "III": ["act3"], "DD1": ["dd1"], "DD
              "IV": ["act4"], "R": ["repro", "beyond"], "V": ["act5"]}
 
 
-def test_F00_arc():                            # deck slides 8, 78
+def test_F00_arc():                            # deck slides 8, 79
     d = load("F00")
-    assert [a["slides"] for a in d["acts"]] == [8, 8, 6, 6, 9, 4, 3, 6, 27, 3]
+    assert [a["slides"] for a in d["acts"]] == [8, 8, 6, 6, 9, 4, 3, 6, 28, 3]
     # the ranges printed in the arc are the deck's own numbers; box R is the reproduction and the "beyond the paper" sections
     deck = _deck_ranges()
     assert {a["id"]: (a["first"], a["last"]) for a in d["acts"]} == {k: (deck[f[0]][0], deck[f[-1]][1]) for k, f in ACT_FILES.items()}
-    assert deck["repro"] == (51, 59) and deck["beyond"] == (60, 77) and deck["act5"] == (78, 80) and deck["backup"] == (81, 88)
-    assert d["total_slides"] == 80 == deck["act5"][1]                # every slide before the backups is in one box
+    assert deck["repro"] == (51, 59) and deck["beyond"] == (60, 78) and deck["act5"] == (79, 81) and deck["backup"] == (82, 89)
+    assert d["total_slides"] == 81 == deck["act5"][1]                # every slide before the backups is in one box
     # minutes: the acts and deep dives as in the proposal; box R has none yet and shows its slide range alone
     by = {a["id"]: a for a in d["acts"]}
-    assert d["total_minutes"] == 62 and by["R"]["minutes"] is None and by["R"]["meta"] == "slides 51–77"
-    assert by["V"]["meta"] == "slides 78–80 · 4 min" and by["R"]["label"] == "REPRODUCTION" and by["DD2"]["label"] == "DEEP DIVE 2"
+    assert d["total_minutes"] == 62 and by["R"]["minutes"] is None and by["R"]["meta"] == "slides 51–78"
+    assert by["V"]["meta"] == "slides 79–81 · 4 min" and by["R"]["label"] == "REPRODUCTION" and by["DD2"]["label"] == "DEEP DIVE 2"
     assert [a["group"] for a in d["acts"]] == [1, 2, 3, 4, 4, 4, 4, 5, 6, 7]
 
 
@@ -139,7 +139,7 @@ def test_slide_numbers_in_comments_and_readme():
     assert f"reproduction section follows (deck slides {a}–{b})" in (root / "deck" / "slides" / "act4.html").read_text()
     assert f"reproduction section (deck slides {a}–{b}): traces R1–R8" in (root / "README.md").read_text()
     a, b = _deck_ranges()["beyond"]
-    assert f'"beyond the paper" section (deck slides {a}–{b}): traces X1–X18' in (root / "README.md").read_text()
+    assert f'"beyond the paper" section (deck slides {a}–{b}): traces X1–X19' in (root / "README.md").read_text()
 
 
 def test_carving_width_dp_matches_enumeration():
@@ -536,7 +536,7 @@ def test_R8_identical_plans():                  # deck slide 58
     assert [e["label_txt"] for e in ex] == ["1.00", "0.60", "0.83"] and [e["qxtns_s_txt"] for e in ex] == ["9.76", "9.85", "9.87"]
 
 
-# ---- beyond the paper (deck slides 60–77, backups B7, B8): src/notes/ext-full-process.md, ext-cost-model.md, ext-benchmark.md, ext-residual-ranker.md, ext-bench-large.md ----
+# ---- beyond the paper (deck slides 60–78, backups B7, B8): src/notes/ext-full-process.md, ext-cost-model.md, ext-benchmark.md, ext-residual-ranker.md, ext-bench-large.md ----
 
 def test_X1_whole_process_costs():              # deck slides 60, 61
     d = load("X1")
@@ -763,9 +763,9 @@ def test_X12_recipe_by_size():                  # deck slide 72
     assert d["rerun"]["nstar_before_txt"] == load("X2")["by_key"]["oracle"]["nstar_txt"] and d["rerun"]["saving_before_txt"] == load("X1")["oracle"]["total_pct_txt"]
 
 
-# ---- larger circuits (deck slides 73–77, backups B7 and B8): src/notes/ext-bench-large.md ----
+# ---- larger circuits (deck slides 73–78, backups B7 and B8): src/notes/ext-bench-large.md ----
 
-def test_X13_larger_circuits_range_and_reference_set():       # deck slides 73, 74, 77
+def test_X13_larger_circuits_range_and_reference_set():       # deck slides 73, 74, 78
     d = load("X13")
     assert [(s["key"], s["n"]) for s in d["steps"]] == [("swept", 5101), ("fits", 2915), ("fits_1s", 373), ("arithmetic", 328), ("reference", 49)]
     assert d["by_step"]["swept"]["n_txt"] == "5,101" and d["sweep"] == {"families": 14, "memory": 1798, "memory_txt": "1,798", "labels": 388}
@@ -823,10 +823,22 @@ def test_X15_saving_by_network_size():                         # deck slide 75
     assert [cell(w, k) for k in ("best7", "best7_1s", "mf_fc1")] == [("74", "34"), ("68", "14.2"), ("62", "0.92")]
     assert [cell(deep, k) for k in ("best7", "best7_1s", "mf_fc1")] == [("30", "77"), ("29", "49"), ("0.1", "349")]
     assert (w["mf_fc1"]["within_1"], w["mf_fc1"]["within_10"], w["mf_fc1"]["never"], deep["mf_fc1"]["within_10"], deep["mf_fc1"]["never"]) == (13, 18, 7, 0, 23)
-    # the two halves add up to the reference set's row (deck slide 74)
+    # the split the slide shows: by qubits, at the boundary of the gate-order result (X19); no reference network has 23 qubits
+    sm, lg, x19 = d["by_qubits"]["small"], d["by_qubits"]["large"], load("X19")
+    assert d["qubit_split"] == {"below": 22, "above": 24, "added_small": 22} == {**x19["crossover"], "added_small": 22}
+    assert all(p["small"] == (p["qubits"] <= 22) for p in pts) and not any(p["qubits"] == 23 for p in pts if p["set"] == "reference")
+    assert (sm["circuits"], lg["circuits"], sm["qubits_txt"], lg["qubits_txt"]) == (29, 20, "16 to 22", "24 to 100")
+    assert (sm["circuits"], lg["circuits"]) == (x19["small"]["networks"], x19["large"]["networks"])
+    assert [cell(lg, k) for k in ("best7", "best7_1s", "mf_fc1")] == [("77", "28"), ("73", "10.3"), ("68", "0.77")]
+    assert [cell(sm, k) for k in ("best7", "best7_1s", "mf_fc1")] == [("32", "79"), ("30", "51"), ("1", "29")]
+    assert (lg["mf_fc1"]["within_1"], lg["mf_fc1"]["within_10"], lg["mf_fc1"]["never"], sm["mf_fc1"]["within_10"], sm["mf_fc1"]["never"]) == (13, 17, 3, 1, 27)
+    assert (sm["best7"]["never"], lg["best7"]["never"], sm["best7"]["t_mf_sum_txt"], lg["best7"]["t_mf_sum_txt"]) == (11, 1, "80.1", "38.7")
+    # the two halves add up to the reference set's row (deck slide 74), in either split
     x13 = load("X13")
-    assert w["mf_fc1"]["never"] + deep["mf_fc1"]["never"] == x13["by_strategy"]["mf_fc1"]["never"]
+    assert w["mf_fc1"]["never"] + deep["mf_fc1"]["never"] == x13["by_strategy"]["mf_fc1"]["never"] == sm["mf_fc1"]["never"] + lg["mf_fc1"]["never"]
+    assert sm["best7"]["never"] + lg["best7"]["never"] == x13["reference"]["no_saving"]
     assert abs(float(w["best7"]["t_mf_sum_txt"]) + float(deep["best7"]["t_mf_sum_txt"]) - float(x13["reference"]["t_mf_sum_txt"])) < 0.11
+    assert abs(float(sm["best7"]["t_mf_sum_txt"]) + float(lg["best7"]["t_mf_sum_txt"]) - float(x13["reference"]["t_mf_sum_txt"])) < 0.11
     # the additions, kept apart, and both together
     a, c = d["added"], d["combined"]
     assert (a["best7"]["circuits"], a["best7"]["saved_sum_txt"], a["best7"]["breakeven_set_txt"], a["best7_1s"]["breakeven_set_txt"]) == (40, "35", "89", "40")
@@ -836,7 +848,7 @@ def test_X15_saving_by_network_size():                         # deck slide 75
     assert c["gn_as_run_breakeven_txt"] == "154" and c["best7"]["never"] == 23
 
 
-def test_X16_cost_model_on_larger_circuits():                  # deck slide 76
+def test_X16_cost_model_on_larger_circuits():                  # deck slide 77
     d = load("X16")
     assert d["plans"] == 366 == len(d["points"]) and d["classes"] == {"small": 216, "large": 128, "tamaki": 22}
     assert all(d["axis"]["lo"] < m < d["axis"]["hi"] and d["axis"]["lo"] < p < d["axis"]["hi"] for m, p, _ in d["points"])
@@ -885,11 +897,11 @@ def test_X18_extension_cotengra_search():                      # backup B8
     assert (o["flops"]["sum_txt"], o["flops"]["best7_sum_txt"], o["seconds"]["sum_txt"], o["seconds"]["best7_sum_txt"]) == ("12.1", "17.8", "15.9", "24.4")
     assert (o["flops"]["planning_median_txt"], o["seconds"]["planning_median_txt"], d["best7_planning_median_txt"]) == ("71.9", "72.3", "64.4")
     assert d["neither"] == 14 and d["trials_median_all"] == [5] and d["frontier"] == {"networks": 42, "only": 7}
-    # the search was given the seven's planning time: the same median as on deck slide 77
+    # the search was given the seven's planning time: the same median as on deck slide 78
     assert d["best7_planning_median_txt"] == load("X13")["by_strategy"]["best7"]["planning_median_txt"]
 
 
-def test_size_dependence_on_the_last_slide():                  # deck slide 77
+def test_size_dependence_on_the_last_slide():                  # deck slide 78
     """The two columns of the section's last slide are the numbers of the slides they summarise."""
     x12, x13, x9 = load("X12"), load("X13"), load("X9")
     assert (x12["rerun"]["nstar_txt"], x12["rerun"]["nstar_1s_txt"], x12["fc1"]["nstar_txt"], x12["gate"]["nstar_txt"]) == ("799", "335", "32", "14")
@@ -900,7 +912,32 @@ def test_size_dependence_on_the_last_slide():                  # deck slide 77
     assert float(x12["rerun"]["nstar_txt"]) / b["best7"]["breakeven_set"] > 10 and float(x12["fc1"]["nstar_txt"]) / b["mf_fc1_model"]["breakeven_set"] > 10
 
 
-def test_X19_gate_order_plan():                                # the gate-order slides of both decks
+def test_larger_circuit_slides_say_among_the_seven():          # deck slides 74–76, 78, 79, 8
+    """After the gate-order result: the savings of lc2, lc3 and bx8 are among the seven generators' plans, lc3 is split by
+    qubits, the gate-order slide follows lc3 and says that it is another session, and the roadmap title is the earlier one."""
+    slides = DATA.parent / "deck" / "slides"
+    flat = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s))
+    html = (slides / "beyond.html").read_text()
+    ids = re.findall(r'<section id="(\w+)"', html)
+    assert ids[ids.index("lc1"):] == ["lc1", "lc2", "lc3", "lcg", "lc4", "bx8"]
+    sec = {i: flat(s) for i, s in zip(ids, re.split(r'<section id="\w+"', html)[1:])}
+    title = {i: flat(re.search(r"<h2>(.*?)</h2>", s, re.S).group(1)) for i, s in zip(ids, re.split(r'<section id="\w+"', html)[1:])}
+    assert title["lc2"].startswith("Among the paper's seven generators") and "no plan of the seven that fits" in sec["lc2"]
+    assert title["lc3"].startswith("Among the seven generators") and "pays at once" not in title["lc3"] and "by qubits" in sec["lc3"]
+    assert "X15:by_qubits.large.best7.saved_txt" in html and "X15:by_size" not in html             # the split by tensors is in the notes only
+    assert "no generator returns" in title["lcg"] and "Another session than the tables around it" in sec["lcg"] and "Not established" in sec["lcg"]
+    assert "the paper's seven generators" in sec["bx8"] and "in another session" in sec["bx8"] and "What gate order changes" in sec["bx8"]
+    # the numbers these slides bind: gate order in session g1, the tables around it in the reference session s1
+    x19, x13 = load("X19"), load("X13")
+    assert (x19["small"]["gate_fastest"], x19["small"]["networks"], x19["large"]["seven_fastest"], x19["large"]["networks"]) == (24, 29, 19, 20)
+    assert (x19["by_strategy"]["mf_gate"]["saved_txt"], x19["by_strategy"]["best7"]["saved_txt"], x19["by_strategy"]["best7_gate"]["saved_txt"]) == ("54", "46", "74")
+    assert (x19["reference"]["saved_txt"], x19["reference"]["t_mf_sum_txt"]) == (x13["by_strategy"]["best7"]["saved_sum_txt"], x13["reference"]["t_mf_sum_txt"]) == ("47", "118.9")
+    act5, act1 = flat((slides / "act5.html").read_text()), (slides / "act1.html").read_text()
+    assert "the pool can miss the best plan" in act5 and "PROPOSED WORDING" not in act5 + act1
+    assert "<h2>Roadmap: from a cost problem to a learned ranker</h2>" in act1
+
+
+def test_X19_gate_order_plan():                                # deck slides 76, 78, 79; the progress deck
     d = load("X19")
     assert d["label"] == "extra baseline: gate-order plan"                      # kept apart from the seven generators in every table
     nets = d["networks"]

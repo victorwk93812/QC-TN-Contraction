@@ -14,6 +14,8 @@
    "set": "reference",
    "tensors": 2889,
    "wide": false,
+   "qubits": 19,
+   "small": true,
    "t_mf": 1.1735,
    "best7": 0.665,
    "mf_fc1": 0.0
@@ -23,6 +25,8 @@
    "set": "reference",
    "tensors": 3353,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 1.0677,
    "best7": 0.476,
    "mf_fc1": 0.0
@@ -32,6 +36,8 @@
    "set": "reference",
    "tensors": 1728,
    "wide": true,
+   "qubits": 100,
+   "small": false,
    "t_mf": 2.3831,
    "best7": 0.8707,
    "mf_fc1": 0.8764
@@ -41,6 +47,8 @@
    "set": "reference",
    "tensors": 2941,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 1.1458,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -50,6 +58,8 @@
    "set": "reference",
    "tensors": 3619,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 1.9342,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -59,6 +69,8 @@
    "set": "reference",
    "tensors": 5169,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 5.4831,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -68,6 +80,8 @@
    "set": "reference",
    "tensors": 6010,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 3.1763,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -77,6 +91,8 @@
    "set": "reference",
    "tensors": 1432,
    "wide": true,
+   "qubits": 22,
+   "small": true,
    "t_mf": 1.3398,
    "best7": 0.7349,
    "mf_fc1": 0.7352
@@ -86,6 +102,8 @@
    "set": "reference",
    "tensors": 1892,
    "wide": true,
+   "qubits": 22,
+   "small": true,
    "t_mf": 2.5444,
    "best7": 0.6655,
    "mf_fc1": 0.0
@@ -95,6 +113,8 @@
    "set": "reference",
    "tensors": 2371,
    "wide": false,
+   "qubits": 22,
+   "small": true,
    "t_mf": 4.3257,
    "best7": 0.7191,
    "mf_fc1": 0.0
@@ -104,6 +124,8 @@
    "set": "reference",
    "tensors": 4422,
    "wide": false,
+   "qubits": 22,
+   "small": true,
    "t_mf": 7.6577,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -113,6 +135,8 @@
    "set": "reference",
    "tensors": 2045,
    "wide": false,
+   "qubits": 24,
+   "small": false,
    "t_mf": 4.8335,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -122,6 +146,8 @@
    "set": "reference",
    "tensors": 1105,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.8912,
    "best7": 0.9169,
    "mf_fc1": 0.9125
@@ -131,6 +157,8 @@
    "set": "reference",
    "tensors": 1345,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.7509,
    "best7": 0.8131,
    "mf_fc1": 0.0
@@ -140,6 +168,8 @@
    "set": "reference",
    "tensors": 1404,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.142,
    "best7": 0.7212,
    "mf_fc1": 0.7212
@@ -149,6 +179,8 @@
    "set": "reference",
    "tensors": 3414,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 1.095,
    "best7": 0.3513,
    "mf_fc1": 0.0
@@ -158,6 +190,8 @@
    "set": "reference",
    "tensors": 4690,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 3.2647,
    "best7": 0.6803,
    "mf_fc1": 0.0
@@ -167,6 +201,8 @@
    "set": "reference",
    "tensors": 5091,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 2.0744,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -176,6 +212,8 @@
    "set": "reference",
    "tensors": 5402,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 1.5471,
    "best7": 0.301,
    "mf_fc1": 0.0
@@ -185,6 +223,8 @@
    "set": "reference",
    "tensors": 1177,
    "wide": true,
+   "qubits": 33,
+   "small": false,
    "t_mf": 1.5357,
    "best7": 0.8085,
    "mf_fc1": 0.8085
@@ -194,6 +234,8 @@
    "set": "reference",
    "tensors": 1192,
    "wide": true,
+   "qubits": 36,
+   "small": false,
    "t_mf": 2.0457,
    "best7": 0.9012,
    "mf_fc1": 0.5193
@@ -203,6 +245,8 @@
    "set": "reference",
    "tensors": 1240,
    "wide": true,
+   "qubits": 36,
+   "small": false,
    "t_mf": 1.2512,
    "best7": 0.8116,
    "mf_fc1": 0.6943
@@ -212,6 +256,8 @@
    "set": "reference",
    "tensors": 2185,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 1.3072,
    "best7": 0.4613,
    "mf_fc1": 0.0
@@ -221,6 +267,8 @@
    "set": "reference",
    "tensors": 4490,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 2.08,
    "best7": 0.0352,
    "mf_fc1": 0.0352
@@ -230,6 +278,8 @@
    "set": "reference",
    "tensors": 4635,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 3.3966,
    "best7": 0.6594,
    "mf_fc1": 0.0
@@ -239,6 +289,8 @@
    "set": "reference",
    "tensors": 6138,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 5.3001,
    "best7": 0.7111,
    "mf_fc1": 0.0
@@ -248,6 +300,8 @@
    "set": "reference",
    "tensors": 2148,
    "wide": false,
+   "qubits": 21,
+   "small": true,
    "t_mf": 4.6766,
    "best7": 0.4545,
    "mf_fc1": 0.0
@@ -257,6 +311,8 @@
    "set": "reference",
    "tensors": 3364,
    "wide": false,
+   "qubits": 21,
+   "small": true,
    "t_mf": 2.9444,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -266,6 +322,8 @@
    "set": "reference",
    "tensors": 1336,
    "wide": true,
+   "qubits": 21,
+   "small": true,
    "t_mf": 1.1258,
    "best7": 0.137,
    "mf_fc1": 0.0
@@ -275,6 +333,8 @@
    "set": "reference",
    "tensors": 1494,
    "wide": true,
+   "qubits": 21,
+   "small": true,
    "t_mf": 2.0641,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -284,6 +344,8 @@
    "set": "reference",
    "tensors": 794,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.3671,
    "best7": 0.9203,
    "mf_fc1": 0.9174
@@ -293,6 +355,8 @@
    "set": "reference",
    "tensors": 944,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.4109,
    "best7": 0.8961,
    "mf_fc1": 0.8942
@@ -302,6 +366,8 @@
    "set": "reference",
    "tensors": 1045,
    "wide": true,
+   "qubits": 27,
+   "small": false,
    "t_mf": 2.2114,
    "best7": 0.9071,
    "mf_fc1": 0.9071
@@ -311,6 +377,8 @@
    "set": "reference",
    "tensors": 4210,
    "wide": false,
+   "qubits": 16,
+   "small": true,
    "t_mf": 1.3905,
    "best7": 0.4257,
    "mf_fc1": 0.0
@@ -320,6 +388,8 @@
    "set": "reference",
    "tensors": 4993,
    "wide": false,
+   "qubits": 16,
+   "small": true,
    "t_mf": 2.1709,
    "best7": 0.558,
    "mf_fc1": 0.0
@@ -329,6 +399,8 @@
    "set": "reference",
    "tensors": 5482,
    "wide": false,
+   "qubits": 16,
+   "small": true,
    "t_mf": 1.6111,
    "best7": 0.3318,
    "mf_fc1": 0.0
@@ -338,6 +410,8 @@
    "set": "reference",
    "tensors": 1560,
    "wide": true,
+   "qubits": 20,
+   "small": true,
    "t_mf": 2.0741,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -347,6 +421,8 @@
    "set": "reference",
    "tensors": 1908,
    "wide": true,
+   "qubits": 20,
+   "small": true,
    "t_mf": 1.0967,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -356,6 +432,8 @@
    "set": "reference",
    "tensors": 3668,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 7.4851,
    "best7": 0.5501,
    "mf_fc1": 0.0
@@ -365,6 +443,8 @@
    "set": "reference",
    "tensors": 3678,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 3.5882,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -374,6 +454,8 @@
    "set": "reference",
    "tensors": 888,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 2.9092,
    "best7": 0.9108,
    "mf_fc1": 0.9108
@@ -383,6 +465,8 @@
    "set": "reference",
    "tensors": 910,
    "wide": true,
+   "qubits": 36,
+   "small": false,
    "t_mf": 1.1296,
    "best7": 0.8804,
    "mf_fc1": 0.817
@@ -392,6 +476,8 @@
    "set": "reference",
    "tensors": 980,
    "wide": true,
+   "qubits": 50,
+   "small": false,
    "t_mf": 1.118,
    "best7": 0.874,
    "mf_fc1": 0.8656
@@ -401,6 +487,8 @@
    "set": "reference",
    "tensors": 1285,
    "wide": true,
+   "qubits": 55,
+   "small": false,
    "t_mf": 1.4208,
    "best7": 0.6298,
    "mf_fc1": 0.0
@@ -410,6 +498,8 @@
    "set": "reference",
    "tensors": 706,
    "wide": true,
+   "qubits": 25,
+   "small": false,
    "t_mf": 1.5229,
    "best7": 0.935,
    "mf_fc1": 0.935
@@ -419,6 +509,8 @@
    "set": "reference",
    "tensors": 850,
    "wide": true,
+   "qubits": 25,
+   "small": false,
    "t_mf": 3.4867,
    "best7": 0.9319,
    "mf_fc1": 0.9319
@@ -428,6 +520,8 @@
    "set": "reference",
    "tensors": 726,
    "wide": true,
+   "qubits": 30,
+   "small": false,
    "t_mf": 1.7185,
    "best7": 0.9388,
    "mf_fc1": 0.9388
@@ -437,6 +531,8 @@
    "set": "reference",
    "tensors": 1153,
    "wide": true,
+   "qubits": 63,
+   "small": false,
    "t_mf": 1.2489,
    "best7": 0.8747,
    "mf_fc1": 0.8697
@@ -446,6 +542,8 @@
    "set": "reference",
    "tensors": 1654,
    "wide": true,
+   "qubits": 96,
+   "small": false,
    "t_mf": 2.3711,
    "best7": 0.9041,
    "mf_fc1": 0.9019
@@ -455,6 +553,8 @@
    "set": "added",
    "tensors": 3223,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 1.1744,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -464,6 +564,8 @@
    "set": "added",
    "tensors": 3401,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 2.2958,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -473,6 +575,8 @@
    "set": "added",
    "tensors": 5614,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 4.8732,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -482,6 +586,8 @@
    "set": "added",
    "tensors": 1579,
    "wide": true,
+   "qubits": 22,
+   "small": true,
    "t_mf": 3.1445,
    "best7": 0.8388,
    "mf_fc1": 0.0
@@ -491,6 +597,8 @@
    "set": "added",
    "tensors": 1966,
    "wide": true,
+   "qubits": 22,
+   "small": true,
    "t_mf": 1.4662,
    "best7": 0.3779,
    "mf_fc1": 0.0
@@ -500,6 +608,8 @@
    "set": "added",
    "tensors": 2789,
    "wide": false,
+   "qubits": 22,
+   "small": true,
    "t_mf": 5.6162,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -509,6 +619,8 @@
    "set": "added",
    "tensors": 1746,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.5099,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -518,6 +630,8 @@
    "set": "added",
    "tensors": 1284,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.2433,
    "best7": 0.8104,
    "mf_fc1": 0.6098
@@ -527,6 +641,8 @@
    "set": "added",
    "tensors": 1506,
    "wide": true,
+   "qubits": 24,
+   "small": false,
    "t_mf": 1.4257,
    "best7": 0.6759,
    "mf_fc1": 0.0
@@ -536,6 +652,8 @@
    "set": "added",
    "tensors": 4619,
    "wide": false,
+   "qubits": 16,
+   "small": true,
    "t_mf": 1.1256,
    "best7": 0.3489,
    "mf_fc1": 0.2333
@@ -545,6 +663,8 @@
    "set": "added",
    "tensors": 4452,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 1.7386,
    "best7": 0.4441,
    "mf_fc1": 0.0
@@ -554,6 +674,8 @@
    "set": "added",
    "tensors": 4512,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 1.1384,
    "best7": 0.1603,
    "mf_fc1": 0.0
@@ -563,6 +685,8 @@
    "set": "added",
    "tensors": 4927,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 2.7326,
    "best7": 0.1575,
    "mf_fc1": 0.0
@@ -572,6 +696,8 @@
    "set": "added",
    "tensors": 1025,
    "wide": true,
+   "qubits": 30,
+   "small": false,
    "t_mf": 0.7054,
    "best7": 0.7805,
    "mf_fc1": 0.7805
@@ -581,6 +707,8 @@
    "set": "added",
    "tensors": 2565,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 1.3335,
    "best7": 0.2683,
    "mf_fc1": 0.0
@@ -590,6 +718,8 @@
    "set": "added",
    "tensors": 4907,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 5.4091,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -599,6 +729,8 @@
    "set": "added",
    "tensors": 5407,
    "wide": false,
+   "qubits": 18,
+   "small": true,
    "t_mf": 2.7352,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -608,6 +740,8 @@
    "set": "added",
    "tensors": 1568,
    "wide": true,
+   "qubits": 21,
+   "small": true,
    "t_mf": 1.4505,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -617,6 +751,8 @@
    "set": "added",
    "tensors": 1249,
    "wide": true,
+   "qubits": 21,
+   "small": true,
    "t_mf": 4.0435,
    "best7": 0.7703,
    "mf_fc1": 0.0
@@ -626,6 +762,8 @@
    "set": "added",
    "tensors": 1463,
    "wide": true,
+   "qubits": 21,
+   "small": true,
    "t_mf": 2.4604,
    "best7": 0.4959,
    "mf_fc1": 0.0
@@ -635,6 +773,8 @@
    "set": "added",
    "tensors": 1003,
    "wide": true,
+   "qubits": 44,
+   "small": false,
    "t_mf": 0.6784,
    "best7": 0.7754,
    "mf_fc1": 0.7661
@@ -644,6 +784,8 @@
    "set": "added",
    "tensors": 1029,
    "wide": true,
+   "qubits": 48,
+   "small": false,
    "t_mf": 0.8467,
    "best7": 0.8317,
    "mf_fc1": 0.8299
@@ -653,6 +795,8 @@
    "set": "added",
    "tensors": 3578,
    "wide": false,
+   "qubits": 16,
+   "small": true,
    "t_mf": 1.1422,
    "best7": 0.436,
    "mf_fc1": 0.0
@@ -662,6 +806,8 @@
    "set": "added",
    "tensors": 5246,
    "wide": false,
+   "qubits": 16,
+   "small": true,
    "t_mf": 1.7942,
    "best7": 0.3392,
    "mf_fc1": 0.0
@@ -671,6 +817,8 @@
    "set": "added",
    "tensors": 5341,
    "wide": false,
+   "qubits": 16,
+   "small": true,
    "t_mf": 1.431,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -680,6 +828,8 @@
    "set": "added",
    "tensors": 1846,
    "wide": true,
+   "qubits": 20,
+   "small": true,
    "t_mf": 2.5764,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -689,6 +839,8 @@
    "set": "added",
    "tensors": 3092,
    "wide": false,
+   "qubits": 20,
+   "small": true,
    "t_mf": 5.0755,
    "best7": 0.447,
    "mf_fc1": 0.0
@@ -698,6 +850,8 @@
    "set": "added",
    "tensors": 1428,
    "wide": true,
+   "qubits": 20,
+   "small": true,
    "t_mf": 1.1399,
    "best7": 0.0,
    "mf_fc1": 0.0
@@ -707,6 +861,8 @@
    "set": "added",
    "tensors": 676,
    "wide": true,
+   "qubits": 28,
+   "small": false,
    "t_mf": 0.8445,
    "best7": 0.8809,
    "mf_fc1": 0.8752
@@ -716,6 +872,8 @@
    "set": "added",
    "tensors": 860,
    "wide": true,
+   "qubits": 32,
+   "small": false,
    "t_mf": 0.8275,
    "best7": 0.8244,
    "mf_fc1": 0.791
@@ -725,6 +883,8 @@
    "set": "added",
    "tensors": 877,
    "wide": true,
+   "qubits": 35,
+   "small": false,
    "t_mf": 0.8534,
    "best7": 0.8394,
    "mf_fc1": 0.8394
@@ -734,6 +894,8 @@
    "set": "added",
    "tensors": 900,
    "wide": true,
+   "qubits": 40,
+   "small": false,
    "t_mf": 0.8885,
    "best7": 0.8502,
    "mf_fc1": 0.8459
@@ -743,6 +905,8 @@
    "set": "added",
    "tensors": 1041,
    "wide": true,
+   "qubits": 45,
+   "small": false,
    "t_mf": 1.0461,
    "best7": 0.8209,
    "mf_fc1": 0.8209
@@ -752,6 +916,8 @@
    "set": "added",
    "tensors": 1270,
    "wide": true,
+   "qubits": 72,
+   "small": false,
    "t_mf": 0.7724,
    "best7": 0.774,
    "mf_fc1": 0.7584
@@ -761,6 +927,8 @@
    "set": "added",
    "tensors": 835,
    "wide": true,
+   "qubits": 42,
+   "small": false,
    "t_mf": 0.6873,
    "best7": 0.8181,
    "mf_fc1": 0.8141
@@ -770,6 +938,8 @@
    "set": "added",
    "tensors": 1047,
    "wide": true,
+   "qubits": 48,
+   "small": false,
    "t_mf": 1.0227,
    "best7": 0.8461,
    "mf_fc1": 0.8152
@@ -779,6 +949,8 @@
    "set": "added",
    "tensors": 1422,
    "wide": true,
+   "qubits": 77,
+   "small": false,
    "t_mf": 0.7093,
    "best7": 0.6929,
    "mf_fc1": 0.6929
@@ -788,6 +960,8 @@
    "set": "added",
    "tensors": 1370,
    "wide": true,
+   "qubits": 80,
+   "small": false,
    "t_mf": 1.1172,
    "best7": 0.8123,
    "mf_fc1": 0.8042
@@ -797,6 +971,8 @@
    "set": "added",
    "tensors": 1194,
    "wide": true,
+   "qubits": 64,
+   "small": false,
    "t_mf": 0.7922,
    "best7": 0.7795,
    "mf_fc1": 0.7665
@@ -806,6 +982,8 @@
    "set": "added",
    "tensors": 1456,
    "wide": true,
+   "qubits": 81,
+   "small": false,
    "t_mf": 0.709,
    "best7": 0.7065,
    "mf_fc1": 0.6881
@@ -893,6 +1071,75 @@
     "never": 23
    }
   }
+ },
+ "by_qubits": {
+  "small": {
+   "circuits": 29,
+   "qubits_txt": "16 to 22",
+   "best7": {
+    "saved": 0.3190415155775779,
+    "saved_txt": "32",
+    "breakeven_txt": "79",
+    "t_mf_sum_txt": "80.1",
+    "within_1": 0,
+    "within_10": 0,
+    "never": 11
+   },
+   "best7_1s": {
+    "saved": 0.2973816602212285,
+    "saved_txt": "30",
+    "breakeven_txt": "51",
+    "t_mf_sum_txt": "80.1",
+    "within_1": 0,
+    "within_10": 0,
+    "never": 10
+   },
+   "mf_fc1": {
+    "saved": 0.013205197074965064,
+    "saved_txt": "1",
+    "breakeven_txt": "29",
+    "t_mf_sum_txt": "80.1",
+    "within_1": 0,
+    "within_10": 1,
+    "never": 27
+   }
+  },
+  "large": {
+   "circuits": 20,
+   "qubits_txt": "24 to 100",
+   "best7": {
+    "saved": 0.7671104463961161,
+    "saved_txt": "77",
+    "breakeven_txt": "28",
+    "t_mf_sum_txt": "38.7",
+    "within_1": 0,
+    "within_10": 0,
+    "never": 1
+   },
+   "best7_1s": {
+    "saved": 0.7285185836458608,
+    "saved_txt": "73",
+    "breakeven_txt": "10.3",
+    "t_mf_sum_txt": "38.7",
+    "within_1": 0,
+    "within_10": 12,
+    "never": 2
+   },
+   "mf_fc1": {
+    "saved": 0.6808997113928064,
+    "saved_txt": "68",
+    "breakeven_txt": "0.77",
+    "t_mf_sum_txt": "38.7",
+    "within_1": 13,
+    "within_10": 17,
+    "never": 3
+   }
+  }
+ },
+ "qubit_split": {
+  "below": 22,
+  "above": 24,
+  "added_small": 22
  },
  "added": {
   "best7": {

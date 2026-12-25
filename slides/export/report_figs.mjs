@@ -24,7 +24,8 @@ const ALL = [
   ["lc1", '[data-fig="funnel"]', "beyond_large_range"],             // deck slide 73, trace X13
   ["lc2", '[data-fig="breakevens"]', "beyond_large_break_even"],    // deck slide 74, trace X14
   ["lc3", '[data-fig="savings"]', "beyond_large_savings"],          // deck slide 75, trace X15
-  ["lc4", '[data-fig="lcscatter"]', "beyond_large_model"],          // deck slide 76, trace X16
+  ["lcg", '[data-fig="gateorder"]', "beyond_large_gate_order"],     // deck slide 76, trace X19
+  ["lc4", '[data-fig="lcscatter"]', "beyond_large_model"],          // deck slide 77, trace X16
   ["b7", '[data-fig="draws"]', "beyond_large_draws"],               // backup B7, trace X17
 ];
 const only = process.argv.slice(2);

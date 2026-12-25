@@ -451,7 +451,8 @@
 
   /* <div data-fig="savings" data-trace="X15"></div>
      Two panels, one point per network: the share of the MinFill time saved against the MinFill time, for the best of
-     seven and for MinFill + FlowCutter at 1 s. Colour: at most `split` tensors or more; filled: reference set. */
+     seven and for MinFill + FlowCutter at 1 s. Colour: at most `qubit_split.below` qubits or more (the boundary of the
+     gate-order figure, in its colours); filled: reference set. */
   global.Figs.savings = (box, t) => {
     const W = 1000, H = 560, pw = 400, gapW = 96, m = { l: 84, t: 50, b: 130 }, ph = H - m.t - m.b;
     const svg = svgFor(box, 0, 0, W, H, "Saving against the MinFill time per network, best of seven and MinFill plus FlowCutter");
@@ -470,13 +471,13 @@
         text(gA, x0 - 10, Y(v), `${Math.round(100 * v)}%`, "c-tick", { "text-anchor": "end", ...mid });
       });
       t.points.forEach((q) => el("circle", { cx: X(q.t_mf), cy: Y(q[p.key]), r: 6,
-        class: `bx-sv ${q.wide ? "is-wide" : "is-deep"}${q.set === "added" ? " is-added" : ""}` }, svg));
+        class: `bx-sv ${q.small ? "is-small" : "is-large"}${q.set === "added" ? " is-added" : ""}` }, svg));
       text(svg, x0, m.t - 16, p.label, "c-name", { style: "fill: var(--ink)" });
       text(svg, x0 + pw / 2, m.t + ph + 56, "one contraction of the MinFill plan", "c-label", { "text-anchor": "middle" });
     });
     text(svg, 20, m.t + ph / 2, "share of the MinFill time saved", "c-label", { "text-anchor": "middle", transform: `rotate(-90 20 ${m.t + ph / 2})` });
     const ly = H - 22;
-    [["is-wide", `up to ${t.split_txt} tensors`, 0], ["is-deep", `over ${t.split_txt} tensors`, 240],
+    [["is-small", `up to ${t.qubit_split.below} qubits`, 0], ["is-large", `from ${t.qubit_split.above} qubits`, 240],
      ["is-key", `reference set (${t.sets.reference})`, 480], ["is-key is-added", `added depths (${t.sets.added})`, 740]].forEach(([cls, name, lx]) => {
       el("circle", { cx: lx + 10, cy: ly, r: 7, class: `bx-sv ${cls}` }, svg);
       text(svg, lx + 26, ly, name, "c-tick", { ...mid });

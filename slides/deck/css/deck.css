@@ -298,7 +298,7 @@
 .bx-line-best7_1s polyline { stroke: var(--derived); } .bx-line-best7_1s circle { fill: var(--derived); } .bx-txt-best7_1s { fill: var(--derived-ink); }
 .bx-line-mf_fc1 polyline { stroke: var(--side-b); } .bx-line-mf_fc1 circle { fill: var(--side-b); } .bx-txt-mf_fc1 { fill: var(--side-b-ink); }
 .bx-sv { stroke-width: 2; fill-opacity: 0.7; }
-.bx-sv.is-wide { fill: var(--side-b); stroke: var(--side-b); } .bx-sv.is-deep { fill: var(--accent); stroke: var(--accent); }
+.bx-sv.is-small { fill: var(--derived); stroke: var(--derived); } .bx-sv.is-large { fill: var(--accent); stroke: var(--accent); }   /* by qubits, as in the gate-order figure */
 .bx-sv.is-key { fill: var(--muted-2); stroke: var(--muted-2); } .bx-sv.is-added { fill: none; }
 .bx-lc { fill-opacity: 0.55; stroke-width: 0.6; }
 .bx-lc.is-small { fill: var(--muted-2); stroke: var(--muted-2); } .bx-lc.is-large { fill: var(--side-b); stroke: var(--side-b-ink); }

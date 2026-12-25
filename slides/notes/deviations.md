@@ -75,23 +75,43 @@ about the release's circuits (a MinFill contraction of 0.1 s at the median).
 Where the larger-circuit slides and the notes word a number differently, or a slide number is derived:
 - Girvan–Newman is counted with a 30 s limit on every one of these slides, and `lc1` and `lc2` say that the limit is our choice and
   give the 300 s variant (set break-even 129 and 111).
-- `lc3`'s two rows (up to 2000 tensors, over 2000) are summed in the trace from the per-network rows of `bl_res_circuits.csv` with the
-  definitions of `bl_res_strategies.csv`; that table has no row for them. They agree with the notes' text (74%, 34; 62%, 0.9; 30%, 77;
-  0.1%). The counts next to them (the pair pays within one contraction on 13 of the 25 smaller networks, never on 7) are counted
-  from the same rows.
+- `lc3`'s two rows were by tensors (up to 2000, over 2000) until the gate-order result and are by qubits since (from 24, up to 22; see
+  the paragraph on gate order below). Either pair is summed in the trace from the per-network rows of `bl_res_circuits.csv` with the
+  definitions of `bl_res_strategies.csv`; that table has no row for them. The rows by tensors agree with the notes' text (74%, 34;
+  62%, 0.9; 30%, 77; 0.1%) and stay in the trace (`X15:by_size`) and in the slide's notes.
 - `lc4` gives the cost function's bias per generator from `bl_res_model.csv`: MinFill's plans 8.9% low, the others' 7–11% (Girvan–Newman
   7.1% on three plans; the notes' summary says 8–11%), Tamaki's 36.3%. "8 of 24 plans of other generators ran out of memory between
   11 and 13 GB" counts the reference session and the additions together and includes four plans of the extension, which the slide says.
 - B7 counts "the same generator in every draw" and "saving within ten points" among the 11 networks with a MinFill time in more than
   one draw (11 and 9); `bl_res_seeds.csv` marks the twelfth network, which has one such draw, as holding too (12 and 10 of 12).
-- `lc3` says the networks of over 2000 tensors are on 16 to 24 qubits (`bl_res_plans.csv`; a 2x12 grid of depth 133 is among them); the
-  notes say "the deep grids of 16 to 22 qubits".
+- The networks of over 2000 tensors are on 16 to 24 qubits (`bl_res_plans.csv`; a 2x12 grid of depth 133 is among them); the
+  notes say "the deep grids of 16 to 22 qubits". `lc3` said so until it was split by qubits; its notes still do.
 - The slides say "cost function" where the notes on larger circuits say "cost model": one name for it throughout the deck.
-Proposed, for the user to decide (one commit of its own, the earlier texts kept in comments next to the new ones): takeaway 4 of
-Act V was "Ranking a diverse pool of plans beats committing to any single heuristic", which holds per contraction and is in tension
-with `bx3`, `bl2` and `lc2`; the proposal adds "per contraction; whether generating the pool pays depends on how often the network
-is contracted and how large it is". The roadmap's title on deck slide 8 was "Roadmap: from a cost problem to a learned ranker"; the
-proposal adds "and to when choosing a plan pays".
+Takeaway 4 of Act V was "Ranking a diverse pool of plans beats committing to any single heuristic", which holds per contraction and
+is in tension with `bx3`, `bl2` and `lc2`. Since the larger-circuits result it adds "per contraction; whether generating the pool
+pays depends on how often the network is contracted and how large it is" (proposed then, accepted by the user), and since the
+gate-order result a sentence on the pool missing the best plan (below). The roadmap's title on deck slide 8 is again "Roadmap: from a
+cost problem to a learned ranker"; the addition proposed with takeaway 4 ("and to when choosing a plan pays") was taken back.
+A plan outside the seven joined the larger circuits (Dec 2026): `lcg`, after `lc3`, on contracting the circuit in gate order
+(`src/notes/ext-bench-large.md`, S11; trace X19 from `results/bl_res_gate_order*.csv` and `bl_gate_order_sessions.csv`). The section
+is now deck slides 60–78, the arc's box 51–78, Act V 79–81, backups 82–89; from proposal slide 49 on **deck number = proposal
+number + 30**; the deck has 81 slides + B1–B8. What changed with it:
+- `lc2`, `lc3`, `bx8` and their report frames say "among the paper's seven generators" on every saving and break-even: the numbers are
+  comparisons of the seven's plans with MinFill's, not with the best plan available. `lc2`'s "on 12 no plan that fits beats
+  MinFill's" became "no plan of the seven"; `lc4` says "the fastest of the seven's plans".
+- `lc3` is split by qubits at the gate-order boundary (up to 22, from 24; no reference network has 23) in place of the split by
+  tensors, and its title no longer says that one fast generator "pays at once" (that held on 13 of 25 networks). The two rows are
+  from the reference session `s1`: from 24 qubits 77% saved, break-even 28, MinFill + FlowCutter at 1 s 68% and 0.77; up to 22
+  qubits 32%, 79, the pair 1%. The notes give the split by qubits for session `g1` only (24 to 46% saved and 66 to 88 contractions
+  in the two bins up to 22 qubits); the slide's rows are not in the notes and are summed as described above.
+- `lcg` and the last row of `bx8` are from session `g1`, in which MinFill's plan, the best of seven and gate order were timed again
+  (MinFill 122.3 s, best of seven 46%); the tables around them are from `s1` (118.9 s, 47%). Both slides say that it is another
+  session. MinFill plus gate order (54%) and MinFill plus FlowCutter at 1 s were not evaluated as one strategy.
+- Takeaway 4 ends "And the pool can miss the best plan: on most of our larger circuits of up to 22 qubits, contracting in gate order
+  was faster than every plan of the seven generators" (24 of 29 networks; 2 ties, 3 where one of the seven is faster).
+- The slides say "gate-order plan" or "in gate order" and keep it apart from the seven in every table, as the notes do
+  ("extra baseline"). Not established, and said on `lcg` and `bx8`: times on a quiet host, another GPU model, gate order on the
+  release's circuits, the added depths and the other gate draws, and that the plan is optimal anywhere.
 Proposal slide 10 (spectrum) became "Certificates that treewidth is large" (K₅ and the 4×4 grid); the spectrum
 picture moved into the primer. Act I is 9 min, Act II 9 min (F00).
 
