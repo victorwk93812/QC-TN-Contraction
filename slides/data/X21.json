@@ -4,7 +4,7 @@
  "kind": "chart",
  "meta": {
   "title": "Idea round: what a random projection gives, and the exact alternatives",
-  "source": "traces/ideas.py (hand-entered; notes/idea-facts.md). The idea workers' scripts are not in the repository."
+  "source": "traces/ideas.py (hand-entered; notes/idea-facts.md). The scripts of the idea round's AI workers are not in the repository."
  },
  "nodes": {},
  "edges": [],

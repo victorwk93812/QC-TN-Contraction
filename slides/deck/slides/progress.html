@@ -25,13 +25,13 @@
 </section>
 
 <section class="pg" id="p02">
-  <h2>Where we stood: the code reproduces, and the timing labels track the host</h2>
+  <h2>Where we stood: the code reproduces, and the timing labels appear to track the host</h2>
   <div class="pg-body">
     <div data-fig="pgphases" data-trace="R7"></div>
     <div>
       <ul class="pg-lines">
         <li>The paper's main table reproduces from its release.</li>
-        <li>Its timing labels follow bookkeeping on the host,
+        <li>Its timing labels appear to follow bookkeeping on the host,
           <span class="num" data-bind="R7:host_txt"></span>% of a run, not GPU work.</li>
         <li class="is-key">Two questions: does choosing a plan pay, and can we predict seconds?</li>
       </ul>
@@ -92,9 +92,9 @@
          data-bars="Planning: the seven generators, one after another|planning.median_s|planning.median_txt|plan; One contraction with MinFill's plan|t_mf.median_s|t_mf.median_txt|mf"></div>
     <div>
       <ul class="pg-lines">
-        <li>Planning with all seven: <span class="num" data-bind="X22:planning.median_txt"></span> s per circuit.</li>
-        <li>One contraction: <span class="num" data-bind="X22:t_mf.median_txt"></span> s.
-          The best of seven saves <span class="num" data-bind="X22:best.saving_pct_txt"></span>% of it.</li>
+        <li>Planning with all seven: <span class="num" data-bind="X22:planning.median_txt"></span> s per circuit at the median.</li>
+        <li>One contraction: <span class="num" data-bind="X22:t_mf.median_txt"></span> s at the median.
+          The best of seven saves <span class="num" data-bind="X22:best.saving_pct_txt"></span>% over the set.</li>
         <li class="is-key">Break-even: <span class="num" data-bind="X22:best.break_even_txt"></span> contractions.</li>
       </ul>
       <div class="pg-def">Best of seven: the fastest of the seven plans. It is an oracle: it needs all seven timed.</div>
@@ -113,7 +113,7 @@
 <section class="pg" id="p05">
   <h2>Predicting seconds: the cost function's pick is as good as the timing noise allows</h2>
   <div class="pg-body">
-    <div data-fig="picks" data-trace="X10" data-rows="flops|cv,paper_ndcg|cv,cm|cv,res_order|cv" data-regret="off" data-caption="off"></div>
+    <div data-fig="picks" data-trace="X10" data-rows="flops|cv,paper_ndcg|cv,cm|cv,res_order|cv" data-regret="off" data-caption="short"></div>
     <ul class="pg-lines">
       <li>Predicted seconds: <span class="num" data-bind="X5:panels.hyper.median_txt"></span>% off at the median,
         in the calibration's own session.</li>
@@ -140,7 +140,7 @@
     <div data-fig="byn" data-trace="X11" data-series="fc1,all7"></div>
     <ul class="pg-lines">
       <li>MinFill + FlowCutter for 1 s keeps <span class="num" data-bind="X12:kept_pct_txt"></span>% of the saving
-        for <span class="num" data-bind="X12:overhead_pct_txt"></span>% of the planning time.</li>
+        for <span class="num" data-bind="X12:overhead_pct_txt"></span>% of the overhead.</li>
       <li>For a single contraction, plain MinFill stays the fastest.</li>
       <li class="is-key">Break-even: <span class="num" data-bind="X12:fc1.nstar_txt"></span> contractions instead of
         <span class="num" data-bind="X12:all7.nstar_txt"></span>.</li>
@@ -151,7 +151,9 @@
     circuits; below the line at 1 the strategy has paid back. Both strategies pick with the cost function, which is why
     all seven break even at 835 here and not at the oracle's 799 of slide 4. MinFill plus FlowCutter with a 1 s limit
     saves 19.1% of the MinFill time against 24.2% for all seven (79% of it) and costs 1.06 s of planning per circuit at
-    the median against 32.1 s. Running FlowCutter only where MinFill's plan is large (2^29 flops or more) brings the
+    the median against 32.1 s. Overhead: the seconds a strategy spends beyond MinFill's own planning, on planning and on
+    selecting (compiling the plans and evaluating the cost function), summed over the circuits: 302 s against 10,101 s,
+    3%. Running FlowCutter only where MinFill's plan is large (2^29 flops or more) brings the
     break-even to 14. Not established: the same threshold on another GPU or mix of circuits.
   </aside>
 </section>
@@ -200,18 +202,19 @@
           best of seven, <span class="num" data-bind="X19:example.mf_over_gate_txt"></span>× faster than MinFill.</li>
       </ul>
       <div class="pg-def">State vector: the amplitudes of all 2<sup>n</sup> basis states of n qubits. Gate order
-        fits in memory up to <span class="num" data-bind="X20:gate_fit.qubits"></span> qubits on this card.</div>
+        fits in memory up to <span class="num" data-bind="X20:gate_fit.qubits"></span> qubits on this card for random circuits.</div>
     </div>
   </div>
   <aside class="notes">
     The plan: contract the input vectors into one tensor, then every gate tensor in circuit order, then the output
-    vectors. It needs no generator. It came out of the idea round (three workers predicted from sizes and the cost model
+    vectors. It needs no generator. It came out of the idea round (three AI workers, Claude sessions, predicted from sizes and the cost model
     that it should beat every plan of the seven on deep narrow random circuits); this is the measurement. Example: RQC
     4x5 at depth 258, 20 qubits: 0.85 s in gate order against 3.37 s for the best of seven (Tamaki's plan) and 7.63 s
     for MinFill's. In every block the amplitude agrees with the other plans' to 8e-5 relative in complex64. Caveats:
     timed on loaded hosts (load 18 to 30 on 80 CPUs), on one GPU model (V100) and one executor; nothing here says the
     plan is optimal or never beaten. The plainest variant was timed; a lazy variant and reordering of commuting gates
-    were not built.
+    were not built. "Fits up to 28 qubits" is for random circuits: five state vectors are 10 GB there. QFT_IQFT at 28
+    qubits doesn't fit (its SWAP bonds make the largest tensor 2^30), and 29 qubits was not tried.
   </aside>
 </section>
 
@@ -243,7 +246,7 @@
 </section>
 
 <section class="pg" id="p10">
-  <h2>Idea: approximate the contraction? A random projection buys fidelity, not an amplitude</h2>
+  <h2>Idea: approximate the contraction? It buys fidelity, not an amplitude</h2>
   <div class="pg-body is-even">
     <div data-fig="pgfidelity" data-trace="X21"></div>
     <div>
@@ -253,12 +256,13 @@
           the two halves.</li>
         <li>One amplitude of a random circuit to <span class="num" data-bind="X21:projection.eta_pct"></span>%:
           about <span class="num" data-bind="X21:projection.rows_over_r"></span> × the bond dimension in rows.</li>
-        <li class="is-key">A fraction f of the work gives fidelity f.</li>
+        <li class="is-key">Summing a fraction f of the slices gives fidelity&nbsp;f.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    From the idea round on approximate contraction: CPU checks on small networks and counts, with scripts that are not
+    From the idea round on approximate contraction (three AI workers, Claude sessions, one angle each): CPU checks on
+    small networks and counts, with scripts that are not
     in the repository (slides/notes/idea-facts.md lists each number's origin). Cut the network along bonds of joint
     dimension D, the bond dimension; the value is the inner product of two halves a and b. A sketch with m random rows
     is unbiased with rms error |a||b|/sqrt(m), so relative error eta needs R/eta^2 rows with R = |a|^2|b|^2/|Z|^2. On
@@ -308,7 +312,7 @@
       <h3>Three findings</h3>
       <ol>
         <li>On the paper's circuits choosing among seven plans pays after about
-          <span class="num" data-bind="X22:best.break_even_txt"></span> contractions; MinFill plus one fast generator after
+          <span class="num" data-bind="X22:best.break_even_round_txt"></span> contractions; MinFill plus one fast generator after
           <span class="num" data-bind="X12:fc1.nstar_txt"></span>.</li>
         <li>A calibrated cost function predicts seconds and picks at the noise floor. Learning adds nothing
           measurable.</li>
@@ -446,11 +450,12 @@
     <tr><td class="r" data-bind="X21:ranking.5.rank"></td><td data-bind="X21:ranking.5.idea"></td><td data-bind="X21:ranking.5.kind"></td><td data-bind="X21:ranking.5.status"></td></tr>
     <tr><td class="r" data-bind="X21:ranking.6.rank"></td><td data-bind="X21:ranking.6.idea"></td><td data-bind="X21:ranking.6.kind"></td><td data-bind="X21:ranking.6.status"></td></tr>
   </table>
-  <div class="pg-def" style="margin-top: 0.9em">Three workers each ranked all ideas after reviewing the others'. Ranks 1 to
-    <span data-bind="X21:ranking_agreed"></span> are the same in all three rankings; below that the order differs.</div>
+  <div class="pg-def" style="margin-top: 0.9em">Three AI workers (Claude) each ranked all ideas after reviewing the others'. Ranks 1 to
+    <span data-bind="X21:ranking_agreed"></span> are the same in all three; below that the order differs.</div>
   <aside class="notes">
-    Three idea workers (random projections and sampling; representation: simplification, precision, sparsity; deterministic
-    low rank) wrote a proposal each and reviewed the other two. All three put the exact ideas first. Half precision:
+    The three workers were AI workers, Claude sessions, each given one angle (random projections and sampling;
+    representation: simplification, precision, sparsity; deterministic low rank). Each wrote a proposal and reviewed
+    the other two. All three put the exact ideas first. Half precision:
     relative amplitude error 1.6e-4 to 2.5e-3 on 11 of 12 random-circuit networks, 3% to over 100% on QNN and
     pricing-call networks. Low rank: a matrix product state at half the full bond dimension on RQC 4x4 depth 24 has
     fidelity 0.895, a 19 to 43% amplitude error, and holds 8 times more numbers than the state vector. The scripts

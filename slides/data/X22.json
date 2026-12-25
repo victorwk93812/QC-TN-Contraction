@@ -23,6 +23,7 @@
  "best": {
   "saving_pct_txt": "24.5",
   "break_even_txt": "799",
+  "break_even_round_txt": "800",
   "sum_txt": "37.8"
  },
  "contractions_per_planning_txt": "309"

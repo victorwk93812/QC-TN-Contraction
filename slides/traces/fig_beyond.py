@@ -1153,7 +1153,7 @@ def X21():
     p, net = ideas.PROJECTION, ideas.FIDELITY_NETWORK
     frac = lambda m: f"1/{net['dim'] // m}"
     return _fig().write_doc("X21", "chart", {"title": "Idea round: what a random projection gives, and the exact alternatives",
-                                             "source": "traces/ideas.py (hand-entered; notes/idea-facts.md). The idea workers' scripts are not in the repository."}, {
+                                             "source": "traces/ideas.py (hand-entered; notes/idea-facts.md). The scripts of the idea round's AI workers are not in the repository."}, {
         "label": "counts and CPU checks, not timed on a GPU",
         "projection": {**p, "dim_max_txt": f"{p['dim_max']:,}", "r_over_dim_txt": f"{p['r_over_dim_min']:g} to {p['r_over_dim_max']:g}"},
         "fidelity": {"network": net["name"], "qubits": net["qubits"], "dim": net["dim"], "dim_txt": f"{net['dim']:,}", "draws": net["draws"],
@@ -1185,6 +1185,7 @@ def X22():
         "planning": {"median_s": planning, "median_txt": f"{planning:.1f}", "sum_txt": f"{float(b['planning_all_s_sum']):,.0f}"},
         "t_mf": {"median_s": round(med, 4), "median_txt": f"{med:.2f}", "median_ms_txt": f"{1e3 * med:.0f}", "sum_txt": f"{sum(t):.1f}"},
         "best": {"saving_pct_txt": f"{float(b['saving_pct']):.1f}", "break_even_txt": f"{float(b['break_even_repeats']):,.0f}",
+                 "break_even_round_txt": f"{round(float(b['break_even_repeats']), -2):,.0f}",       # for "about 800"
                  "sum_txt": f"{float(b['sum_t_best']):.1f}"},
         "contractions_per_planning_txt": f"{planning / med:,.0f}",
     })

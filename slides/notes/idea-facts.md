@@ -1,6 +1,6 @@
 # Idea round on approximate contraction: facts used on the progress deck
 
-In December 2026 three idea workers looked at approximate contraction from three angles (random projections and
+In December 2026 three AI workers (Claude sessions) looked at approximate contraction from three angles (random projections and
 sampling; representation: simplification, precision, sparsity; deterministic low rank), wrote a proposal each and
 reviewed the other two. This file lists the numbers the progress deck (`deck/slides/progress.html`, slides 10, 11 and
 backup B4) takes from that round, as `paper-facts.md` does for the paper.

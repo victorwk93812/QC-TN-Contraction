@@ -1,5 +1,5 @@
 """ideas.py — numbers from the idea round on approximate contraction (December 2026), copied by hand from the
-three idea workers' notes and their reviews of each other. See notes/idea-facts.md for each number's origin, what was
+three AI workers' (Claude sessions) notes and their reviews of each other. See notes/idea-facts.md for each number's origin, what was
 measured and what was only counted, and its caveat.
 
 The scripts and outputs behind these numbers are NOT in the repository. They are hand-entered here, like the paper's

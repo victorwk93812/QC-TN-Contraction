@@ -296,9 +296,10 @@
      fastest plan; a dashed line at what a second timing of the same plans reaches. Mean regret as a text column. */
   global.Figs.picks = (box, t, opt = {}) => {
     // options (the progress deck): data-rows="key,key" keeps those rows of the trace, in that order; data-regret="off"
-    // drops the regret column and gives its width to the bars; data-caption="off" drops the line under the axis
+    // drops the regret column, gives its width to the bars and heads the remaining column "share of circuits";
+    // data-caption="short" says what the axis is in fewer words, "off" drops the line under the axis
     const rows = opt.rows ? opt.rows.split(",").map((k) => t.rows.find((r) => r.key === k.trim())) : t.rows;
-    const regret = opt.regret !== "off", caption = opt.caption !== "off", colX = regret ? 730 : 850;
+    const regret = opt.regret !== "off", caption = opt.caption !== "off", colX = regret ? 730 : 838;
     const W = 1000, rowH = 62, top = 56, ax = { l: 16, r: colX - 30 };
     const H = top + rows.length * rowH + (caption ? 62 : 36);
     const svg = svgFor(box, 0, 0, W, H, "Share of circuits where the picked plan is within the resolution of the fastest");
@@ -309,7 +310,7 @@
       el("line", { x1: x(v), y1: top - 6, x2: x(v), y2: yEnd, class: "c-grid" }, gA);
       text(gA, x(v), yEnd + 24, `${v * 100}%`, "c-tick", { "text-anchor": "middle" });
     });
-    text(svg, colX, top - 16, "pick within", "c-tick", { "font-weight": 600 });
+    text(svg, colX, top - 16, regret ? "pick within" : "share of circuits", "c-tick", { "font-weight": 600 });
     if (regret) text(svg, 880, top - 16, "mean regret", "c-tick", { "font-weight": 600 });
     rows.forEach((r, i) => {
       const y = top + i * rowH;
@@ -320,7 +321,8 @@
     });
     el("line", { x1: x(t.ceiling.within), y1: top - 28, x2: x(t.ceiling.within), y2: yEnd, class: "bx-resline" }, svg);
     text(svg, x(t.ceiling.within) - 8, top - 16, `a second timing of the same plans: ${t.ceiling.within_txt}%`, "c-tick", { "text-anchor": "end", style: "fill: var(--accent-ink)" });
-    if (caption) text(svg, ax.l, H - 10, `Circuits on which the picked plan is within ${t.resolution_txt}% of the fastest plan (${t.circuits} circuits).`, "c-tick");
+    if (caption) text(svg, ax.l, H - 10, opt.caption === "short" ? `Circuits where the pick is within ${t.resolution_txt}% of the fastest plan (of ${t.circuits})`
+      : `Circuits on which the picked plan is within ${t.resolution_txt}% of the fastest plan (${t.circuits} circuits).`, "c-tick");
     return { length: 0, render() {} };
   };
 

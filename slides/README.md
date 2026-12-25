@@ -132,7 +132,7 @@ npm run pdf:progress                            # → export/out/progress.pdf, o
 | `deck/slides/progress.html` | the slides, ids `p01`–`p12` and `pb1`–`pb4` |
 | `deck/js/figs/progress.js` | its own figures (`pgbars`, `pgphases`, `pgsweep`, `pgfidelity`, `pgwall`); `gateorder`, `picks`, `byn` and `noiseladder` are the talk deck's, from `beyond.js`, some with `data-` options |
 | `traces/fig_beyond.py` | X19 (the gate-order plan, `../results/bl_res_gate_order*.csv`), X20 (the networks behind the memory limit, `../results/bl_sweep.csv`), X22 (the paper's circuits on our own plans) |
-| `traces/ideas.py`, `notes/idea-facts.md` | X21: numbers of the idea round on approximate contraction, entered by hand. Their scripts are not in the repository; the notes file gives each number's origin, whether it was measured or counted, and its caveat |
+| `traces/ideas.py`, `notes/idea-facts.md` | X21: numbers of the idea round on approximate contraction (three AI workers, Claude sessions), entered by hand. Their scripts are not in the repository; the notes file gives each number's origin, whether it was measured or counted, and its caveat |
 
 `test_figures.py` asserts every value the progress slides show (`PROGRESS_SHOWN`) and the form of the deck.
 

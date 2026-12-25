@@ -1001,7 +1001,7 @@ def test_X22_paper_circuits_own_plans():       # progress slides 4, 7, 12
     assert d["circuits"] == 229 == load("X9")["best"][0]["circuits"]
     assert (d["planning"]["median_txt"], d["planning"]["sum_txt"]) == ("32.1", "9,808") and abs(d["planning"]["median_s"] - 32.0991) < 1e-4
     assert d["t_mf"] == {"median_s": 0.1037, "median_txt": "0.10", "median_ms_txt": "104", "sum_txt": "50.0"}
-    assert d["best"] == {"saving_pct_txt": "24.5", "break_even_txt": "799", "sum_txt": "37.8"}
+    assert d["best"] == {"saving_pct_txt": "24.5", "break_even_txt": "799", "break_even_round_txt": "800", "sum_txt": "37.8"}
     # our own plans, not the release's (32.9 s, 782): the same numbers as the talk deck's re-run
     x12 = load("X12")["rerun"]
     assert (d["best"]["break_even_txt"], d["best"]["saving_pct_txt"]) == (x12["nstar_txt"], x12["saving_txt"])
@@ -1042,7 +1042,7 @@ PROGRESS_SHOWN = {          # every value bound on a progress slide, as the slid
             "X19:large.seven_fastest": 19, "X19:large.networks": 20, "X19:by_strategy.mf_gate.saved_txt": "54", "X19:by_strategy.best7.saved_txt": "46"},
     "p10": {"X21:label": "counts and CPU checks, not timed on a GPU", "X21:projection.eta_pct": 10, "X21:projection.rows_over_r": 100},
     "p11": {"X21:label": "counts and CPU checks, not timed on a GPU", "X20:by_key.gate.share_txt": "83", "X19:frontier.gate_ran": 17, "X19:frontier.gate_only": 10},
-    "p12": {"X22:best.break_even_txt": "799", "X12:fc1.nstar_txt": "32", "X19:crossover.below": 22, "X20:by_key.slice.qubits_min": 30},
+    "p12": {"X22:best.break_even_round_txt": "800", "X12:fc1.nstar_txt": "32", "X19:crossover.below": 22, "X20:by_key.slice.qubits_min": 30},
     "pb1": {"X8:by_level.controls.median_txt": "0.51", "X8:by_level.controls.p95_txt": "2.7", "X8:by_level.sessions.median_txt": "3.5",
             "X8:by_level.sessions.p95_txt": "8.7", "X8:resolution_txt": "2.7"},
     "pb2": {**{f"X19:model.rows.{i}.{k}": v for i, row in enumerate([
