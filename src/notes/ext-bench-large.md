@@ -7,7 +7,9 @@ run should be on networks whose MinFill contraction takes seconds. Stage 1 (sect
 networks those are, without spending the GPU time of the run: a size list for the user. Stage 2 (from "Stage 2:
 the run" on) is the run the user chose from that list: every listed network with a plan that fits, timed with
 the seven generators' plans, and what plan selection then costs and saves. Stage 1's text is left as it was
-written before the run; where the run corrects it, stage 2 says so.
+written before the run; where the run corrects it, stage 2 says so. The one exception: four passages of stage 1
+that read as if no plan at all fitted were reworded after the gate-order measurement (S11) to say that it is
+MinFill's plan that doesn't fit. Each is marked "[reworded after S11]"; no number in stage 1 changed.
 
 Code: `experiments/bl_core.py` (sizing a plan), `bl_sizes.py` (sweep, selection), `bl_generate.py` (the seven
 generators, planning times), `bl_probe.py` (GPU probes), `bl_protocol.py` (repeats), `bl_analyze.py` (tables);
@@ -25,7 +27,8 @@ cost model (`qctn.cost`, [`ext-cost-model.md`](ext-cost-model.md)) with the stor
   at 1 s or more; 328 of them are arithmetic-bound (326 RQC, 2 random), the others are long chains of small steps
   (GHZ, Grover, pricing call, QWalk). The two slowest arithmetic-bound ones that fit are predicted at 6.7 and
   6.6 s and measured at 7.5 and 7.6 s (RQC 4x5 depth 258, 2x11 depth 318; 2^42.9 and 2^43.2 flops). Above that MinFill's plan needs more memory than the card
-  has: 1798 networks, of which 1315 would take 1 to 60 s if they could run. Reaching 10 to 60 s needs slicing.
+  has: 1798 networks, of which 1315 would take 1 to 60 s if they could run. Reaching 10 to 60 s with MinFill's
+  plan needs slicing. [reworded after S11: "with MinFill's plan" added]
 - **What fits is predictable.** Counting the operand copies CuPy's `einsum` makes on top of the executor's live
   tensors, every MinFill plan up to 13.0 GB ran (30 probed) and every one from 13.65 GB up ran out of memory
   (10). The executor's own count doesn't separate them (it has plans of 7 to 9 GB on both sides).
@@ -98,7 +101,8 @@ list.)
 - QFT, QFT_IQFT and QFT_qasm stop below 1 s: the next size up doesn't fit.
 
 **Flops against the range asked for.** The brief aimed at 2^39 to 2^46 flops. The arithmetic-bound plans that
-fit and take a second or more are 2^37.2 to 2^43.2. Above 2^43.2 nothing fits.
+fit and take a second or more are 2^37.2 to 2^43.2. Above 2^43.2 no MinFill plan fits. [reworded after S11:
+was "nothing fits"]
 
 ## 2. Memory: what fits
 
@@ -222,8 +226,9 @@ not committed).
 | RQC | 24 on 12 grids | 8 | `fc` on 3x9 depth 52, 4x7 depth 42, 5x5 depth 44 and 54, 6x6 depth 34; `tamaki` on 4x5 depth 294 and 480 and 3x7 depth 327 (3.2 to 6.5 s) |
 
 So the families go further than their MinFill plan: QFT to 38 qubits (MinFill: 29), QFT_qasm to 38 (34), RQC by
-grid. On these networks plan selection decides whether the contraction runs at all; there is no MinFill time
-to compare with.
+grid. On these networks MinFill's plan doesn't fit, so the choice among the seven generators' plans decides
+whether one of them runs at all; there is no MinFill time to compare with. [reworded after S11: was "plan
+selection decides whether the contraction runs at all"; a plan outside the seven fits on 17 of the 42]
 
 **Predicted saving and break-even** (`results/bl_size_list.csv`; corrected predictions, best plan that fits
 among the seven; break-even = planning seconds of all seven / seconds saved per contraction):
@@ -312,7 +317,9 @@ three more plans on half of the networks; budget 30 GPU-hours for both stages, 0
 **Recommendation: C.** It fits the budget with 13 GPU-hours to spare, and each part answers a different
 question: the arithmetic-bound candidates are where the pipeline is predicted to pay; the host-bound ones (GHZ,
 Grover, pricing call, QWalk) are the control where it is predicted not to; the near networks tie the new range
-to the benchmark's; the frontier networks are the cases where selection decides whether the contraction runs.
+to the benchmark's; the frontier networks are the cases where MinFill's plan doesn't fit and selection among
+the seven decides whether one of their plans runs [reworded after S11: was "where selection decides whether
+the contraction runs"].
 The plans exist already (section 4). The spare hours can go to more RQC depths per grid (the sweep has 357
 fitting RQC networks of a second or more, the list 48; about 0.16 GPU-hours and 1 to 6 CPU-minutes each), to
 other gate draws, or stay unused. A and B are subsets of C and can be cut from it afterwards.
@@ -406,13 +413,17 @@ plan records of the seven generators, 967 distinct plans, 1294 timing records), 
 ## S1. Result in short (reference set)
 
 Read S11 with this section: a plan that needs no generator, contracting in gate order, is faster than every
-plan of the seven on 25 of these 49 networks (those of up to 22 qubits), so the savings and break-even numbers
-below compare the seven generators with each other and with MinFill, not with the best plan available.
+plan of the seven on 25 of these 49 networks (24 of the 29 with up to 22 qubits, and one of 24 qubits). Every
+"saved", "fastest" and break-even below is among the seven generators' plans, against MinFill's; it is not a
+comparison with the best plan available. With the gate-order plan added, 74% of the MinFill time is saved
+where the seven save 46% (both in session `g1`, S11; the 47% below is the same quantity in the reference
+session `s1`).
 
 - **Seven generators, 49 arithmetic-bound candidates** (47 RQC, 2 random; MinFill 1.1 to 7.7 s). The MinFill
-  contractions take 118.9 s together, the fastest plans of the seven 63.6 s: 47% saved in the sum, 66% at the
-  median network, nothing on 12 of the 49 (MinFill's plan is the fastest that fits). Planning all seven costs
-  64 s per network at the median. **Break-even for the set as one job: 51 contractions of every network; with
+  contractions take 118.9 s together, the fastest plans among the seven generators' 63.6 s: 47% saved in the
+  sum (reference session `s1`), 66% at the median network, nothing on 12 of the 49 (MinFill's plan is the
+  fastest of the seven's that fits). Planning all seven costs 64 s per network at the median.
+  **Break-even for the set as one job: 51 contractions of every network; with
   the anytime solvers at 1 s: 29.** Per network it ranges from 11 to over 1000 (median of the 37 with a
   saving: 34; at 1 s limits from 2.6, median 15). No network pays within 10 contractions at the standard
   limits; 12 do at 1 s limits.
@@ -420,7 +431,9 @@ below compare the seven generators with each other and with MinFill, not with th
   sum: half of the seven's saving for 2% of their planning. **Break-even for the set: 1.85 contractions. On 13
   of the 49 networks it pays within the first contraction, on 18 within ten; on 30 it never pays** (FlowCutter's
   plan doesn't fit or isn't faster). It works on the networks of up to 2000 tensors (25: 62% saved, set
-  break-even 0.9) and does nothing on the deep narrow grids (24: 0.1% saved).
+  break-even 0.9) and does nothing on the deep narrow grids (24: 0.1% saved). Those grids are where MinFill
+  plus the gate-order plan saves most; on the 49 it saves 54% (session `g1`) for about a millisecond of extra
+  planning per network (S11).
 - **The cost model picks the plan without timing anything**: its pick among the seven's plans takes 63.61 s in
   the sum against the oracle's 63.60 s (fewest flops: 71.3 s). Stage 1's predicted savings held: median
   difference 0.6 points, the same best generator on 46 of 49 networks.
@@ -428,7 +441,7 @@ below compare the seven generators with each other and with MinFill, not with th
   448.** As predicted.
 - **Where MinFill's plan doesn't fit (42 networks), a plan of the seven ran on 17**, in 0.14 to 9.2 s: QFT up
   to 38 qubits (Girvan-Newman's plan), QFT_qasm 35, 36, 38, ten RQC networks. On the other 25 nothing of the
-  seven fits.
+  seven fits; the gate-order plan ran on 9 of those 25 (S11).
 - **The 13 GB memory rule holds for MinFill's plans and not for the others**: between 11 and 13 GB by the count
   with copies, 8 of the 18 plans of other generators (the extension's included) ran out of memory. Below 11 GB
   all 429 ran.
@@ -440,9 +453,10 @@ below compare the seven generators with each other and with MinFill, not with th
 - **Additions (S9, kept apart from the numbers above).** Twelve of the candidates with two more gate draws: the
   best generator is the same for every draw, the outcome class holds (no saving stays no saving, 85 to 93%
   stays there), and on two networks another draw puts MinFill's plan over the memory limit. Forty more RQC
-  depths: 35% saved in the sum, set break-even 89; with the reference candidates, 89 networks: 42% saved,
-  break-even 63 (33 at 1 s limits), MinFill plus FlowCutter at 1 s 2.4 for the set, within one contraction on
-  13 networks and never on 53.
+  depths: 35% saved in the sum among the seven, set break-even 89; with the reference candidates, 89 networks:
+  42% saved, break-even 63 (33 at 1 s limits), MinFill plus FlowCutter at 1 s 2.4 for the set, within one
+  contraction on 13 networks and never on 53. The additions were not timed with the gate-order plan; 22 of the
+  40 added depths are on grids of at most 22 qubits, where it is expected to be the fastest.
 
 ## S2. What was timed
 
@@ -491,9 +505,13 @@ size from which two plans differ.
 strategy's planning and selection seconds minus MinFill's planning seconds; break-even N* = overhead / saving
 per network; for a set, summed overhead / summed saving (every network contracted N times, as one job). The
 generators run one after another; warm-up, network build and transfers are left out for every strategy alike.
+Every strategy here chooses among the seven generators' plans, and "saved", "fastest" and "never" are meant
+among those; the gate-order plan (S11) is in none of them. The times in this section are the reference
+session's (`s1`), except in the two sentences that name session `g1`.
 
 - `minfill`: the MinFill plan.
-- `best7`: all seven at the standard limits (10 s), the fastest plan that ran. An oracle: it needs the timings.
+- `best7`: all seven at the standard limits (10 s), the fastest of their plans that ran. An oracle among the
+  seven: it needs the timings.
 - `best7_1s`: the same with FlowCutter, Tamaki and Jdrasil at 1 s.
 - `flops7`, `model7`: all seven; the plan with the fewest flops, or with the smallest predicted seconds (cost
   model, stored calibration `v100_a`, uncorrected), among the plans that compile and pass the 13 GB rule. No
@@ -502,7 +520,8 @@ generators run one after another; warm-up, network build and transfers are left 
 - `mf_fc1`: MinFill and FlowCutter at 1 s, the faster of the two (an oracle of two); `mf_fc1_model`: the one the
   cost model predicts faster.
 
-**The 49 arithmetic-bound candidates** (MinFill 118.9 s in the sum; Girvan-Newman limit 30 s):
+**The 49 arithmetic-bound candidates, among the seven generators' plans** (session `s1`; MinFill 118.9 s in
+the sum; Girvan-Newman limit 30 s; S11 has `best7` re-timed in session `g1`, 46%, next to the best of eight):
 
 | strategy | contraction, sum s | saved, sum | saved, median network | faster than MinFill's plan on | planning, sum s | median s | break-even of the set | of the median network | pays within 1 / 10 / 30 / 100 contractions | never |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -531,19 +550,27 @@ needs; it is carried by the networks with the large savings. The per-network num
 - With all seven at the standard limits no network pays within 10 contractions: the smallest N* is 10.9
   (RQC_5_5_42: 3.49 s against 0.24 s, 35.6 s of planning). At 1 s limits 12 networks pay within 10.
 - The saving is all or nothing more than it is gradual: a quarter of the networks save under 4%, the median 66%,
-  a quarter over 87%. The fastest plan is FlowCutter's on 13 networks, MinFill's on 12, Jdrasil's and Tamaki's
-  on 9 each, `minfillbg_mrs`' on 5, Girvan-Newman's on 1.
+  a quarter over 87%. The fastest plan among the seven's is FlowCutter's on 13 networks, MinFill's on 12,
+  Jdrasil's and Tamaki's on 9 each, `minfillbg_mrs`' on 5, Girvan-Newman's on 1.
 - **`mf_fc1` pays within one contraction on 13 networks** (N* 0.31 to 0.95: RQC 5x5 depth 34 and 42, 5x6, 4x6,
   3x8 depth 43 and 52, 3x9, 3x11, 3x12 depth 42, 2x12 depth 70, 7x9, 8x12, 10x10; savings 52 to 94%) and within
   1.25 on five more. FlowCutter's 1 s plan ran on 20 of the 49 networks and is faster than MinFill's on 19; on
   the other 29 it doesn't fit. Against `best7` it keeps 50% of the saving for 1.8% of the planning overhead
   (`best7_1s`: 94% for 53%). The cost model picks the faster of the two on all 49; its break-even is higher
   (3.1) because compiling both plans is counted.
+- The other cheap pair, measured later (S11): MinFill plus the gate-order plan saves 54% on the same 49
+  networks (session `g1`) for about a millisecond of extra planning per network. It does so mostly on other
+  networks than `mf_fc1`: FlowCutter's 1 s plan helps on the wider, shallower grids, gate order on the deep
+  narrow ones. The two were timed in different sessions and were not evaluated together.
 - By size. Up to 2000 tensors (25 networks): `best7` saves 74% in the sum (87% at the median), set break-even
   34; `best7_1s` 68%, 14; `mf_fc1` 62%, **0.9**. Over 2000 tensors (24 networks, the deep grids of 16 to 24
-  qubits): `best7` 30%, 77 (median network 150); `mf_fc1` 0.1%.
+  qubits): `best7` 30%, 77 (median network 150); `mf_fc1` 0.1%. The 30% and the break-even of 77 are a
+  statement about the seven generators, not about what can be saved there: with the gate-order plan added,
+  the best of eight saves 69% on these 24 networks (session `g1`, where `best7` saves 30% as well), and the
+  plan that does it needs no generator (S11).
 
-**The other candidates and the near networks** (Girvan-Newman limit 30 s):
+**The other candidates and the near networks, among the seven generators' plans** (Girvan-Newman limit 30 s;
+the gate-order plan was not timed on the small-step and near networks):
 
 | group | networks | MinFill, sum s | `best7`: saved, sum | break-even of the set | `best7_1s` | `mf_fc1` |
 |---|---|---|---|---|---|---|
@@ -568,8 +595,10 @@ save 65%, ran out of memory at 12.1 GB (S6).
 
 ## S4. Where MinFill's plan doesn't fit
 
-`results/bl_res_frontier.csv`. 42 networks; none has a MinFill time, so there is no saving or break-even:
-selection decides whether the contraction runs.
+`results/bl_res_frontier.csv`. 42 networks whose MinFill plan doesn't fit; none has a MinFill time, so there is
+no saving or break-even: among the seven, selection decides whether one of their plans runs. A plan outside
+the seven, the gate-order plan, fits on 17 of the 42 and ran on all 17, on 9 of them where no plan of the
+seven ran (S11).
 
 | family | networks | a plan of the seven ran on | fastest plan, s (generator) | planning of the seven, s (Girvan-Newman limit 30 s) |
 |---|---|---|---|---|
@@ -762,7 +791,8 @@ DGX110 (GPUs 0 to 3, empty at the start), 656 timing records (273 plans timed, 2
   memory limit** (16.0 and 18.1 GB against 10.9 and 10.1 GB with seed 42). So the list of what fits belongs to
   the draw; the outcome class of a grid and depth, on this sample, doesn't.
 - Break-even per network (`best7`) stays within a factor of about two across draws (RQC 5x5 depth 42: 10.9, 11.4,
-  11.5; 2x9 depth 417: 34, 66, 52). For the 21 networks with a MinFill time: 46% saved in the sum, set
+  11.5; 2x9 depth 417: 34, 66, 52). For the 21 networks with a MinFill time: 46% saved in the sum (session
+  `a1`, these 21 networks; not the 46% of the reference set in session `g1`), set
   break-even 44 (`best7`), 20 (`best7_1s`), 1.6 (`mf_fc1`, which pays within one contraction on 6).
 
 **More depths** (`results/bl_res_add_strategies.csv`; MinFill ran on all 40; Girvan-Newman limit 30 s):
@@ -799,12 +829,18 @@ networks and are not in these sums.
 | `flops7` | 123.4 | 36% | 63% | 58.2 | 77 | 67 | 0 / 0 / 15 / 51 | 24 |
 | `mf_fc1` | 153.1 | 20% | 0% | 1.23 | 2.4 | never | 13 / 35 / 36 / 36 | 53 |
 
-The picture of the reference set stands with the additions: about four tenths of the MinFill time saved in the
-sum by the seven; a set-level break-even of 63 contractions at the standard limits and 33 at 1 s limits (51 and
-29 on the reference set alone, 89 and 40 on the added depths alone, which hold more of the narrow grids); a
-quarter of the networks where nothing fitting beats MinFill; and MinFill plus FlowCutter at 1 s paying within
-ten contractions on 35 of 89 networks, within one on 13, and never on 53. With Girvan-Newman as it ran (300 s),
-the `best7` break-even of the 89 is 154.
+Among the seven generators' plans, the picture of the reference set stands with the additions: about four
+tenths of the MinFill time saved in the sum by the seven; a set-level break-even of 63 contractions at the
+standard limits and 33 at 1 s limits (51 and 29 on the reference set alone, 89 and 40 on the added depths
+alone, which hold more of the narrow grids); a quarter of the networks where no fitting plan of the seven
+beats MinFill's; and MinFill plus FlowCutter at 1 s paying within ten contractions on 35 of 89 networks,
+within one on 13, and never on 53. With Girvan-Newman as it ran (300 s), the `best7` break-even of the 89 is
+154.
+
+That picture is of the seven only. 22 of the 40 added depths are on grids of at most 22 qubits (21 of the 24
+of rule (a), and the 2x8 grid of rule (b)), where the gate-order plan is expected to be the fastest, as it
+is on 24 of the 29 reference networks of that size (S11). The additions were not timed with it, so these
+sums have no best-of-eight counterpart.
 
 ## S10. GPU time, and what is not established
 
@@ -860,8 +896,10 @@ network ran on another node than in `s1`. Loading and checking the datasets need
 ## S11. Extra baseline: the gate-order plan
 
 Not one of the paper's seven generators, and kept apart from them: "extra baseline: gate-order plan" in every
-table and record. Sections S1 to S10 stand as written; their numbers compare the seven generators' plans with
-each other and with MinFill's. This section adds one plan that needs no generator.
+table and record. The numbers of S1 to S10 are unchanged; they compare the seven generators' plans with each
+other and with MinFill's. Their wording was changed after this section's result to say so (S1, S3, S4, the
+"Combined" part of S9, and four marked passages of stage 1), and S1, S3, S4 and S9 point here. This section
+adds one plan that needs no generator.
 
 **The plan** (`experiments/bl_gate_order.py`, `gate_order_steps`): contract the input vectors into one tensor,
 then every gate tensor in circuit order, then the output vectors. The running tensor is the state vector (2^n
@@ -910,7 +948,8 @@ Where this differs from the reference session's procedure, and which numbers it 
 ### The reference set, both ways
 
 `results/bl_res_gate_order_summary.csv`, `bl_res_gate_order_strategies.csv`; 49 networks, times of session
-`g1` (MinFill 122.3 s in the sum against 118.9 s in the reference session).
+`g1` (MinFill 122.3 s in the sum against 118.9 s in the reference session `s1`; the best of seven saves 46%
+here and 47% there, the same plans timed twice).
 
 | | contraction, sum s | saved against MinFill | planning, sum s | break-even of the set | of the median network | never pays |
 |---|---|---|---|---|---|---|
@@ -973,9 +1012,10 @@ QFT_IQFT_28, whose SWAP bonds make the largest tensor 2^30), and all 17 ran:
 | only one of the seven ran (state vector doesn't fit) | 9 | QFT 31 to 38, QFT_qasm 35, 36, 38, RQC 6x6 depth 34, 7x7 depth 30 |
 | nothing ran | 16 | |
 
-So with gate order a plan runs on 26 of the 42 frontier networks instead of 16 (standard limits). Stage 1's count of networks
-behind the memory wall counted MinFill's plan; for every network of at most 27 qubits (and 28 without SWAPs)
-a plan that fits exists by construction.
+So with gate order a plan runs on 26 of the 42 frontier networks instead of 16 (standard limits; instead of
+the 17 of S4, which counts Tamaki's 1 s plan on RQC 3x7 depth 205). Stage 1's count of networks that don't
+fit is a count of MinFill's plans; for every network of at most 27 qubits (and 28 without SWAPs) a plan that
+fits exists by construction.
 
 ### Memory
 
@@ -1044,21 +1084,25 @@ FlowCutter 0.28 s) has the pilot's timing only.
 
 ### What this means for S1 to S10
 
-- The measured numbers of S1 to S10 are correct as comparisons among the seven generators' plans and MinFill's.
+- The measured numbers of S1 to S10 are correct as comparisons among the seven generators' plans and MinFill's,
+  and S1, S3, S4 and S9 now say in their text and table captions that this is what they compare.
   What changes is what they are evidence for. On the 29 reference networks of up to 22 qubits, "plan selection
-  saves 24 to 46% and pays after 66 to 88 contractions" compares plans that are all slower than, or level
-  with, a plan that costs nothing to make. On those networks the informative statement is that every one of the
+  saves 24 to 46% and pays after 66 to 88 contractions" (session `g1`, the two qubit bins of the table above;
+  not the 46% of the whole set) compares plans that are all slower than, or level with, a plan that costs
+  nothing to make. On those networks the informative statement is that every one of the
   seven generators misses the contraction along the circuit; MinFill's plan is 1.4 to 9 times slower than it.
 - On the networks of 24 qubits and more (20 of the 49), the seven's numbers stand: gate order is slower than
   the best of seven by 4 to 49 times, or doesn't fit. Those are the networks where the width of a good plan is
   below the qubit count, which is what a planner is for.
-- MinFill plus FlowCutter at 1 s (S3: 23% saved, break-even 1.85) and MinFill plus gate order (54% saved, no
-  planning to speak of) help on different networks: FlowCutter's plan on the wider, shallower grids, gate
-  order on the deep narrow ones. The three together were not evaluated as one strategy: FlowCutter's 1 s plan
+- MinFill plus FlowCutter at 1 s (S3: 23% saved, break-even 1.85, session `s1`) and MinFill plus gate order
+  (54% saved, session `g1`, about a millisecond of extra planning per network) help mostly on different
+  networks: FlowCutter's plan on the wider, shallower grids, gate order on the deep narrow ones.
+  The three together were not evaluated as one strategy: FlowCutter's 1 s plan
   was timed in the reference session and gate order in this one, on other nodes.
-- The "memory wall" of stage 1 (1798 swept networks whose MinFill plan is over 13 GB) is a wall for MinFill's
-  plan. By the idea workers' recount, about 1490 of them have at most 28 qubits; here all 17 such frontier
-  networks ran.
+- Stage 1's 1798 swept networks whose MinFill plan is over 13 GB are networks where MinFill's plan doesn't
+  fit, not networks where nothing fits; the stage 1 passages that read otherwise are reworded and marked. By
+  the idea workers' recount, about 1490 of them have at most 28 qubits; here all 17 such frontier networks
+  ran.
 
 ### Not established
 
