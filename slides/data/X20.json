@@ -1,0 +1,136 @@
+{
+ "schema": 1,
+ "id": "X20",
+ "kind": "chart",
+ "meta": {
+  "title": "Behind the memory limit: which exact way opens which networks",
+  "source": "results/bl_sweep.csv, bl_res_gate_order_memory.csv; src/notes/ext-bench-large.md (sections 1, 2 and S11)"
+ },
+ "nodes": {},
+ "edges": [],
+ "sweep": {
+  "networks": 5101,
+  "networks_txt": "5,101",
+  "raw_rows_over": 1975,
+  "limit_gb": 13
+ },
+ "memory": 1798,
+ "memory_txt": "1,798",
+ "parts": [
+  {
+   "key": "gate",
+   "label": "random circuits of at most 28 qubits",
+   "way": "contract in gate order: the state vector fits",
+   "n": 1486,
+   "n_txt": "1,486",
+   "share": 0.8264738598442715,
+   "share_txt": "83",
+   "qubits_min": 16,
+   "qubits_max": 28
+  },
+  {
+   "key": "simplify",
+   "label": "QFT-type networks",
+   "way": "simplify first: they reduce to a number",
+   "n": 30,
+   "n_txt": "30",
+   "share": 0.01668520578420467,
+   "share_txt": "2",
+   "qubits_min": 24,
+   "qubits_max": 43
+  },
+  {
+   "key": "slice",
+   "label": "random circuits of 30 qubits or more",
+   "way": "need slicing",
+   "n": 282,
+   "n_txt": "282",
+   "share": 0.1568409343715239,
+   "share_txt": "16",
+   "qubits_min": 30,
+   "qubits_max": 144
+  }
+ ],
+ "by_key": {
+  "gate": {
+   "key": "gate",
+   "label": "random circuits of at most 28 qubits",
+   "way": "contract in gate order: the state vector fits",
+   "n": 1486,
+   "n_txt": "1,486",
+   "share": 0.8264738598442715,
+   "share_txt": "83",
+   "qubits_min": 16,
+   "qubits_max": 28
+  },
+  "simplify": {
+   "key": "simplify",
+   "label": "QFT-type networks",
+   "way": "simplify first: they reduce to a number",
+   "n": 30,
+   "n_txt": "30",
+   "share": 0.01668520578420467,
+   "share_txt": "2",
+   "qubits_min": 24,
+   "qubits_max": 43
+  },
+  "slice": {
+   "key": "slice",
+   "label": "random circuits of 30 qubits or more",
+   "way": "need slicing",
+   "n": 282,
+   "n_txt": "282",
+   "share": 0.1568409343715239,
+   "share_txt": "16",
+   "qubits_min": 30,
+   "qubits_max": 144
+  }
+ },
+ "qft": {
+  "QFT": 13,
+  "QFT_IQFT": 11,
+  "QFT_qasm": 6
+ },
+ "by_qubits": [
+  {
+   "qubits": 16,
+   "networks": 13
+  },
+  {
+   "qubits": 18,
+   "networks": 244
+  },
+  {
+   "qubits": 20,
+   "networks": 566
+  },
+  {
+   "qubits": 21,
+   "networks": 242
+  },
+  {
+   "qubits": 22,
+   "networks": 211
+  },
+  {
+   "qubits": 24,
+   "networks": 154
+  },
+  {
+   "qubits": 25,
+   "networks": 20
+  },
+  {
+   "qubits": 27,
+   "networks": 20
+  },
+  {
+   "qubits": 28,
+   "networks": 16
+  }
+ ],
+ "gate_fit": {
+  "qubits": 28,
+  "gb_txt": "10"
+ }
+}

@@ -219,7 +219,7 @@
   /* <div data-fig="noiseladder" data-trace="X8"></div>
      One row per level of noise: a bar from 0 to the 95th percentile of the difference between two numbers that
      should be equal, a tick at the median, and the resolution as a vertical line. */
-  global.Figs.noiseladder = (box, t) => {
+  global.Figs.noiseladder = (box, t, opt = {}) => {   // data-caption="off" (the progress deck): no line under the axis
     const W = 1000, rowH = 62, top = 58, ax = { l: 16, r: 760 }, max = 0.10;
     const H = top + t.levels.length * rowH + 64;
     const svg = svgFor(box, 0, 0, W, H, "Noise by level: median and 95th percentile of the difference between equal measurements");
@@ -244,7 +244,7 @@
     t.levels.forEach((l, i) => el("line", { x1: x(t.resolution), y1: top + i * rowH + 22, x2: x(t.resolution), y2: top + i * rowH + 54, class: "bx-resline" }, svg));
     el("line", { x1: x(t.resolution), y1: top - 30, x2: x(t.resolution), y2: top - 6, class: "bx-resline" }, svg);
     text(svg, x(t.resolution) + 8, top - 18, `resolution: ${t.resolution_txt}%`, "c-name", { style: "fill: var(--accent-ink)" });
-    text(svg, ax.l, H - 10, "Difference between two 50-run means that should be equal. Bar: up to the 95th percentile. Tick: the median.", "c-tick");
+    if (opt.caption !== "off") text(svg, ax.l, H - 10, "Difference between two 50-run means that should be equal. Bar: up to the 95th percentile. Tick: the median.", "c-tick");
     return { length: 0, render() {} };
   };
 
@@ -294,36 +294,40 @@
   /* <div data-fig="picks" data-trace="X10"></div>
      One bar per predictor: the share of circuits on which the plan it picks is within the resolution of the
      fastest plan; a dashed line at what a second timing of the same plans reaches. Mean regret as a text column. */
-  global.Figs.picks = (box, t) => {
-    const W = 1000, rowH = 62, top = 56, ax = { l: 16, r: 700 };
-    const H = top + t.rows.length * rowH + 62;
+  global.Figs.picks = (box, t, opt = {}) => {
+    // options (the progress deck): data-rows="key,key" keeps those rows of the trace, in that order; data-regret="off"
+    // drops the regret column and gives its width to the bars; data-caption="off" drops the line under the axis
+    const rows = opt.rows ? opt.rows.split(",").map((k) => t.rows.find((r) => r.key === k.trim())) : t.rows;
+    const regret = opt.regret !== "off", caption = opt.caption !== "off", colX = regret ? 730 : 850;
+    const W = 1000, rowH = 62, top = 56, ax = { l: 16, r: colX - 30 };
+    const H = top + rows.length * rowH + (caption ? 62 : 36);
     const svg = svgFor(box, 0, 0, W, H, "Share of circuits where the picked plan is within the resolution of the fastest");
     const x = (v) => ax.l + (ax.r - ax.l) * v;
-    const yEnd = top + t.rows.length * rowH;
+    const yEnd = top + rows.length * rowH;
     const gA = el("g", { class: "c-axis" }, svg);
     [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
       el("line", { x1: x(v), y1: top - 6, x2: x(v), y2: yEnd, class: "c-grid" }, gA);
       text(gA, x(v), yEnd + 24, `${v * 100}%`, "c-tick", { "text-anchor": "middle" });
     });
-    text(svg, 730, top - 16, "pick within", "c-tick", { "font-weight": 600 });
-    text(svg, 880, top - 16, "mean regret", "c-tick", { "font-weight": 600 });
-    t.rows.forEach((r, i) => {
+    text(svg, colX, top - 16, "pick within", "c-tick", { "font-weight": 600 });
+    if (regret) text(svg, 880, top - 16, "mean regret", "c-tick", { "font-weight": 600 });
+    rows.forEach((r, i) => {
       const y = top + i * rowH;
       text(svg, ax.l, y + 18, r.held_out ? `${r.label}: ${r.held_out}` : r.label, "c-tick", { fill: "var(--ink)" });
       el("rect", { x: x(0), y: y + 26, width: x(r.within) - x(0), height: 22, class: `bx-pick bx-pick-${r.predictor}` }, svg);
-      text(svg, 730, y + 37, `${r.within_txt}%`, "c-name", { fill: "var(--ink)", ...mid });
-      text(svg, 880, y + 37, `${r.regret_txt}%`, "c-tick", { fill: "var(--ink)", ...mid });
+      text(svg, colX, y + 37, `${r.within_txt}%`, "c-name", { fill: "var(--ink)", ...mid });
+      if (regret) text(svg, 880, y + 37, `${r.regret_txt}%`, "c-tick", { fill: "var(--ink)", ...mid });
     });
     el("line", { x1: x(t.ceiling.within), y1: top - 28, x2: x(t.ceiling.within), y2: yEnd, class: "bx-resline" }, svg);
     text(svg, x(t.ceiling.within) - 8, top - 16, `a second timing of the same plans: ${t.ceiling.within_txt}%`, "c-tick", { "text-anchor": "end", style: "fill: var(--accent-ink)" });
-    text(svg, ax.l, H - 10, `Circuits on which the picked plan is within ${t.resolution_txt}% of the fastest plan (${t.circuits} circuits).`, "c-tick");
+    if (caption) text(svg, ax.l, H - 10, `Circuits on which the picked plan is within ${t.resolution_txt}% of the fastest plan (${t.circuits} circuits).`, "c-tick");
     return { length: 0, render() {} };
   };
 
   /* <div data-fig="byn" data-trace="X11"></div>
      Total time over MinFill's against the number of contractions, both on log axes; one line per strategy,
      the bound dashed, MinFill alone as the line at 1. */
-  global.Figs.byn = (box, t) => {
+  global.Figs.byn = (box, t, opt = {}) => {   // data-series="key,key" (the progress deck): draw only those strategies
     const W = 1000, H = 560, m = { l: 86, r: 30, t: 24, b: 150 }, ylo = 0.6, yhi = 120;
     const svg = svgFor(box, 0, 0, W, H, "Total time relative to MinFill alone against the number of contractions");
     const X = (n) => m.l + (W - m.l - m.r) * Math.log10(n) / Math.log10(t.ns[t.ns.length - 1]);
@@ -341,7 +345,8 @@
     });
     text(gA, (m.l + W - m.r) / 2, H - m.b + 56, "contractions of every circuit", "c-label", { "text-anchor": "middle" });
     text(gA, 20, (m.t + H - m.b) / 2, "total time over MinFill alone", "c-label", { "text-anchor": "middle", transform: `rotate(-90 20 ${(m.t + H - m.b) / 2})` });
-    const drawn = t.series.filter((s) => s.key !== "minfill");
+    const keep = opt.series ? opt.series.split(",").map((k) => k.trim()) : null;
+    const drawn = t.series.filter((s) => s.key !== "minfill" && (!keep || keep.includes(s.key)));
     drawn.forEach((s) => {
       const g = el("g", { class: `bx-line bx-line-${s.key}` }, svg);
       el("polyline", { points: s.points.map((p) => `${X(p.n)},${Y(p.ratio)}`).join(" ") }, g);

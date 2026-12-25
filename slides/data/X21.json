@@ -1,0 +1,160 @@
+{
+ "schema": 1,
+ "id": "X21",
+ "kind": "chart",
+ "meta": {
+  "title": "Idea round: what a random projection gives, and the exact alternatives",
+  "source": "traces/ideas.py (hand-entered; notes/idea-facts.md). The idea workers' scripts are not in the repository."
+ },
+ "nodes": {},
+ "edges": [],
+ "label": "counts and CPU checks, not timed on a GPU",
+ "projection": {
+  "cuts": 9,
+  "dim_min": 16,
+  "dim_max": 65536,
+  "r_over_dim_min": 0.5,
+  "r_over_dim_max": 7,
+  "eta_pct": 10,
+  "rows_over_r": 100,
+  "slices_pct": 99,
+  "digits_exact": "six or seven",
+  "dim_max_txt": "65,536",
+  "r_over_dim_txt": "0.5 to 7"
+ },
+ "fidelity": {
+  "network": "RQC 3x4, depth 32",
+  "qubits": 12,
+  "dim": 4096,
+  "dim_txt": "4,096",
+  "draws": 8,
+  "points": [
+   {
+    "slices": 64,
+    "fraction": 0.015625,
+    "fraction_txt": "1/64",
+    "fidelity": 0.0153,
+    "fidelity_txt": "0.015"
+   },
+   {
+    "slices": 256,
+    "fraction": 0.0625,
+    "fraction_txt": "1/16",
+    "fidelity": 0.0615,
+    "fidelity_txt": "0.061"
+   },
+   {
+    "slices": 1024,
+    "fraction": 0.25,
+    "fraction_txt": "1/4",
+    "fidelity": 0.252,
+    "fidelity_txt": "0.252"
+   },
+   {
+    "slices": 2048,
+    "fraction": 0.5,
+    "fraction_txt": "1/2",
+    "fidelity": 0.499,
+    "fidelity_txt": "0.499"
+   }
+  ],
+  "gaussian": [
+   {
+    "rows": 64,
+    "fidelity": 0.0159,
+    "predicted": 0.0154
+   },
+   {
+    "rows": 256,
+    "fidelity": 0.0592,
+    "predicted": 0.0588
+   },
+   {
+    "rows": 1024,
+    "fidelity": 0.202,
+    "predicted": 0.2
+   },
+   {
+    "rows": 2048,
+    "fidelity": 0.334,
+    "predicted": 0.3333
+   },
+   {
+    "rows": 4096,
+    "fidelity": 0.5,
+    "predicted": 0.5
+   }
+  ]
+ },
+ "simplify": {
+  "networks": 30,
+  "families": {
+   "QFT": 13,
+   "QFT_IQFT": 11,
+   "QFT_qasm": 6
+  },
+  "max_cpu_s": 3.2,
+  "over_labels_too": 4
+ },
+ "half_precision": {
+  "rqc_networks": 12,
+  "rqc_within": 11,
+  "error_lo": "1.6e-4",
+  "error_hi": "2.5e-3",
+  "error_worst": "7.9e-3",
+  "structured_error": "3% to over 100%"
+ },
+ "low_rank": {
+  "network": "RQC 4x4, depth 24",
+  "bond": 128,
+  "bond_full": 256,
+  "fidelity": 0.895,
+  "amplitude_error": "19 to 43%",
+  "numbers_over_state_vector": 8
+ },
+ "ranking": [
+  {
+   "rank": 1,
+   "idea": "The gate-order plan as an eighth choice",
+   "kind": "exact",
+   "status": "timed on GPUs since: the gate-order slides"
+  },
+  {
+   "rank": 2,
+   "idea": "Value-aware simplification before planning",
+   "kind": "exact",
+   "status": "CPU check: the 30 QFT-type networks reduce to a number"
+  },
+  {
+   "rank": 3,
+   "idea": "Slicing, with large steps done in slabs",
+   "kind": "exact",
+   "status": "counted only: for the random circuits of 30 qubits or more"
+  },
+  {
+   "rank": 4,
+   "idea": "A fraction of the slices for a fraction of the fidelity",
+   "kind": "approximate",
+   "status": "CPU check on 12 qubits; a mode of slicing"
+  },
+  {
+   "rank": 5,
+   "idea": "Exact rank reduction inside a plan",
+   "kind": "exact",
+   "status": "CPU check at small sizes; one measurement decides it"
+  },
+  {
+   "rank": 6,
+   "idea": "Half-precision storage of large intermediates",
+   "kind": "approximate",
+   "status": "CPU check: about 1e-3 on random circuits, fails on QNN and pricing call"
+  },
+  {
+   "rank": 7,
+   "idea": "Low-rank compression (capped MPS, tensor trains)",
+   "kind": "approximate",
+   "status": "CPU check: nothing to truncate on random circuits"
+  }
+ ],
+ "ranking_agreed": 3
+}
