@@ -1,4 +1,4 @@
-/* beyond.js — renderers for the "beyond the paper" section (traces X1–X18, traces/fig_beyond.py).
+/* beyond.js — renderers for the "beyond the paper" section (traces X1–X19, traces/fig_beyond.py).
    Every number drawn is read from the trace; the renderers only place it. */
 (function (global) {
   "use strict";
@@ -555,6 +555,71 @@
     text(svg, ax.l + 26, ly, `the reference draw (seed ${t.seeds[0]})`, "c-tick", { ...mid });
     el("circle", { cx: ax.l + 330, cy: ly, r: 7, class: "bx-draw" }, svg);
     text(svg, ax.l + 346, ly, `two other draws (seeds ${t.seeds.slice(1).join(", ")})`, "c-tick", { ...mid });
+    return { length: 0, render() {} };
+  };
+
+  /* <div data-fig="gateorder" data-trace="X19"></div>
+     One column per reference network, ordered by qubits: the seconds of one contraction with MinFill's plan, with the
+     fastest plan of the seven and with the gate-order plan, on a log axis. A dashed line at the boundary between the
+     two qubit counts of `crossover`; the networks whose state vector doesn't fit have no gate-order mark. */
+  global.Figs.gateorder = (box, t) => {
+    const W = 1000, H = 600, m = { l: 92, r: 14, t: 70, b: 132 }, gap = 9;
+    const svg = svgFor(box, 0, 0, W, H, "Seconds per contraction of MinFill's plan, the best of seven and the gate-order plan, by network");
+    const lo = Math.log10(t.axis.lo), hi = Math.log10(t.axis.hi), y0 = H - m.b;
+    const Y = (v) => y0 - (y0 - m.t) * (Math.log10(v) - lo) / (hi - lo);
+    // columns: a wider gap wherever the qubit count changes
+    const breaks = t.networks.filter((n, i) => i && n.qubits !== t.networks[i - 1].qubits).length;
+    const step = (W - m.l - m.r - breaks * gap) / t.networks.length;
+    let x = m.l - step / 2;
+    const xs = t.networks.map((n, i) => (x += step + (i && n.qubits !== t.networks[i - 1].qubits ? gap : 0)));
+    const gA = el("g", { class: "c-axis" }, svg);
+    [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].filter((v) => v >= t.axis.lo && v <= t.axis.hi).forEach((v) => {
+      el("line", { x1: m.l, y1: Y(v), x2: W - m.r, y2: Y(v), class: "c-grid" }, gA);
+      text(gA, m.l - 10, Y(v), `${v} s`, "c-tick", { "text-anchor": "end", ...mid });
+    });
+    text(gA, 22, (m.t + y0) / 2, "one contraction", "c-label", { "text-anchor": "middle", transform: `rotate(-90 22 ${(m.t + y0) / 2})` });
+    // the networks whose state vector doesn't fit
+    const first = t.networks.findIndex((n) => n.gate == null);
+    if (first >= 0) {
+      el("rect", { x: xs[first] - step / 2 - gap / 2, y: m.t, width: W - m.r - xs[first] + step / 2 + gap / 2, height: y0 - m.t, class: "bx-go-nofit" }, svg);
+      text(svg, (xs[first] + W - m.r) / 2, m.t + 28, "state vector doesn't fit", "c-tick", { "text-anchor": "middle" });
+    }
+    // qubit labels: one per run of equal qubit counts up to the last network that fits, one range for the rest
+    const runs = [];
+    t.networks.forEach((n, i) => {
+      const key = n.gate == null ? "rest" : n.qubits, last = runs[runs.length - 1];
+      if (last && last.key === key) { last.b = i; last.hiQ = n.qubits; } else runs.push({ key, a: i, b: i, loQ: n.qubits, hiQ: n.qubits });
+    });
+    let prev = -1e9;
+    runs.forEach((r) => {
+      const cx = (xs[r.a] + xs[r.b]) / 2;
+      if (cx - prev < 40) return;
+      text(gA, cx, y0 + 28, r.loQ === r.hiQ ? String(r.loQ) : `${r.loQ} to ${r.hiQ}`, "c-tick", { "text-anchor": "middle" });
+      prev = cx;
+    });
+    text(gA, (m.l + W - m.r) / 2, y0 + 60, "qubits (one column per network)", "c-label", { "text-anchor": "middle" });
+    // the boundary
+    const nb = t.networks.findIndex((n) => n.qubits >= t.crossover.above), xb = (xs[nb - 1] + xs[nb]) / 2;
+    el("line", { x1: xb, y1: m.t - 46, x2: xb, y2: y0, class: "bx-resline" }, svg);
+    text(svg, xb - 12, m.t - 38, `up to ${t.crossover.below} qubits`, "c-name", { "text-anchor": "end", class: "c-name bx-go-txt" });
+    text(svg, xb - 12, m.t - 12, `gate order fastest on ${t.small.gate_fastest} of ${t.small.networks}`, "c-tick", { "text-anchor": "end", style: "fill: var(--ink)" });
+    text(svg, xb + 12, m.t - 38, `from ${t.crossover.above} qubits`, "c-name", { class: "c-name bx-go-txt7" });
+    text(svg, xb + 12, m.t - 12, `one of the seven fastest on ${t.large.seven_fastest} of ${t.large.networks}`, "c-tick", { style: "fill: var(--ink)" });
+    // marks
+    t.networks.forEach((n, i) => {
+      const v = [n.mf, n.best7, n.gate].filter((s) => s != null);
+      el("line", { x1: xs[i], y1: Y(Math.max(...v)), x2: xs[i], y2: Y(Math.min(...v)), class: "bx-go-span" }, svg);
+      el("circle", { cx: xs[i], cy: Y(n.mf), r: 7.5, class: "bx-go bx-go-mf" }, svg);     // larger, so it shows as a ring where the best of seven is MinFill's own plan
+      el("circle", { cx: xs[i], cy: Y(n.best7), r: 5, class: "bx-go bx-go-best7" }, svg);
+      if (n.gate != null) el("rect", { x: xs[i] - 5.5, y: Y(n.gate) - 5.5, width: 11, height: 11, class: "bx-go bx-go-gate", transform: `rotate(45 ${xs[i]} ${Y(n.gate)})` }, svg);
+    });
+    const ly = H - 20;
+    [["mf", "MinFill's plan", 0], ["best7", "best of the seven generators", 250], ["gate", "gate order", 650]].forEach(([k, name, dx]) => {
+      const lx = m.l + dx;
+      if (k === "gate") el("rect", { x: lx - 6, y: ly - 6, width: 12, height: 12, class: "bx-go bx-go-gate", transform: `rotate(45 ${lx} ${ly})` }, svg);
+      else el("circle", { cx: lx, cy: ly, r: 6.5, class: `bx-go bx-go-${k}` }, svg);
+      text(svg, lx + 18, ly, name, "c-tick", { style: "fill: var(--ink)", ...mid });
+    });
     return { length: 0, render() {} };
   };
 })(window);
