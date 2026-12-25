@@ -12,6 +12,8 @@ Five results, all read from the repository's committed result files, never from 
            which generators to run                   notes src/notes/ext-residual-ranker.md
   X13–X18  larger circuits (X17, X18: backups)       results/bl_*.csv (experiments/bl_*.py),
                                                      notes src/notes/ext-bench-large.md
+  X19      extra baseline: the gate-order plan       results/bl_res_gate_order*.csv, bl_gate_order_sessions.csv
+           (not one of the seven generators)         (experiments/bl_gate_order*.py), the same notes, S11
 Every text is formatted from the unrounded value. Where a trace derives a number that the notes don't state in
 the same form, its docstring gives the definition. Registered into figures.BUILDERS.
 """
@@ -963,4 +965,119 @@ def X18():
     })
 
 
-BUILDERS = {f.__name__: f for f in [X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15, X16, X17, X18]}
+# ---- extra baseline: the gate-order plan (src/notes/ext-bench-large.md, S11) ---------------------------------------
+GO_SESSION = "g1"                      # the session that timed MinFill's plan, the best of seven and gate order in one block
+GO_SMALL = ["16 to 18", "19 to 22"]    # the qubit bins of bl_res_gate_order_summary.csv up to the boundary
+GO_LARGE = ["24, 25", "27, 28", "30 to 36", "over 36"]
+GO_EXAMPLE = "RQC_4_5_258"             # the notes' example: a deep 20-qubit grid
+GO_STRATEGIES = [  # (strategy in bl_res_gate_order_strategies.csv, label)
+    ("minfill", "MinFill alone"),
+    ("best7", "best of seven"),
+    ("mf_gate", "MinFill + gate order, the faster of the two"),
+    ("mf_gate_model", "the same two, the cost function's pick"),
+    ("best7_gate", "best of eight: the seven and gate order"),
+    ("gate_order", "gate order alone, where the state vector fits"),
+]
+GO_FASTEST = {"gate order": "gate", "seven": "seven", "seven (only plan that ran)": "seven_only", "tie": "tie"}
+
+
+def _go_name(circuit: str) -> str:
+    """RQC_4_5_258 → 'RQC 4x5, depth 258'; RANDOM_19 → 'Random 19'."""
+    p = circuit.split("_")
+    return f"RQC {p[1]}x{p[2]}, depth {p[3]}" if p[0] == "RQC" else f"{p[0].capitalize()} {p[1]}"
+
+
+def _go_strategy(r):
+    be = float(r["breakeven_set"])
+    return {"circuits": int(r["circuits"]), "time_sum": float(r["time_sum"]), "time_sum_txt": f"{float(r['time_sum']):.1f}",
+            "t_mf_sum_txt": f"{float(r['t_mf_sum']):.1f}", "saved_txt": _pct(r["saving_share_sum"], 0),
+            "planning_sum": float(r["planning_sum"]),
+            "planning_sum_txt": f"{float(r['planning_sum']):,.0f}" if float(r["planning_sum"]) >= 100 else f"{float(r['planning_sum']):.1f}" if float(r["planning_sum"]) >= 1 else f"{float(r['planning_sum']):.2f}",
+            "breakeven_set_txt": "under 0.01" if 0 < be < 0.01 else "0" if be == 0 else _n_txt(be),
+            "faster": int(r["faster_than_mf"]), "slower": int(r["slower_than_mf"]), "within_1": int(r["pays_within_1"]), "never": int(r["never"])}
+
+
+def X19():
+    """Extra baseline: the gate-order plan. Not one of the paper's seven generators; `label` is the tables' own.
+
+    One session (GO_SESSION) timed MinFill's plan, the fastest plan of the seven and the gate-order plan back to back
+    on each of the 49 reference networks (bl_res_gate_order.csv, hyperindex mode; `gate` is null where the state
+    vector doesn't fit and the plan was not attempted). `networks` is sorted by qubits, then tensors. `counts`,
+    `by_qubits` and `frontier`: bl_res_gate_order_summary.csv. `small` and `large` add up the table's qubit bins on
+    either side of the boundary (GO_SMALL, GO_LARGE); `crossover` is the largest qubit count of the first and the
+    smallest of the second among the networks. `strategies`: bl_res_gate_order_strategies.csv, session GO_SESSION, all
+    49 networks; `reference`: the same table's best-of-seven row of the reference session (s1), whose numbers the
+    larger-circuits slides carry. `planning`: the seconds it took to write the gate-order plan's steps down, over the
+    49 networks. `frontier.any_ran` = networks − none_ran, and `seven_ran` = any_ran − gate_only (standard limits).
+    `model`: bl_res_gate_order_model.csv, predicted / measured − 1 at the median with the stored calibration and with
+    the session's own; `model.low` is the range of those medians over the rows from 24 qubits (hyperindex) and from
+    the 19-to-22 bin (dense) that hold more than one plan. `memory`: bl_res_gate_order_memory.csv."""
+    rows = [r for r in _rows("bl_res_gate_order.csv") if r["group"] == LC_GROUP]
+    rows.sort(key=lambda r: (int(r["qubits"]), int(r["tensors"]), r["circuit"]))
+    num = lambda s: round(float(s), 4) if s else None
+    nets = [{"circuit": r["circuit"], "name": _go_name(r["circuit"]), "qubits": int(r["qubits"]), "tensors": int(r["tensors"]),
+             "mf": num(r["mf_s"]), "best7": num(r["best7_s"]), "gate": num(r["gate_hyper_s"]) if r["gate_hyper_status"] == "ok" else None,
+             "best7_generator": GEN_NAMES[r["best7_generator"]], "fastest": GO_FASTEST[r["fastest"]]} for r in rows]
+    summ = {(r["cut"], r["bin"]): r for r in _rows("bl_res_gate_order_summary.csv")}
+    ref, fro = summ[("group", LC_GROUP)], summ[("group", "frontier")]
+    bins = []
+    for b in GO_SMALL + GO_LARGE:
+        s = summ[("reference set, by qubits", b)]
+        ratio = float(s["gate_over_best7_median"]) if s["gate_over_best7_median"] else None
+        bins.append({"bin": b, "networks": int(s["networks"]), "gate_ran": int(s["gate_ran"]), "gate_fastest": int(s["gate_fastest"]),
+                     "seven_fastest": int(s["seven_fastest"]), "tie": int(s["tie"]),
+                     "ratio_median_txt": "" if ratio is None else f"{ratio:.2f}" if ratio < 1 else f"{ratio:.1f}" if ratio < 10 else f"{ratio:.0f}",
+                     "mf_sum_txt": f"{float(s['mf_sum_s']):.1f}", "best7_sum_txt": f"{float(s['best7_sum_s']):.1f}",
+                     "with_gate_sum_txt": f"{float(s['with_gate_sum_s']):.1f}"})
+    side = lambda names: {k: sum(b[k] for b in bins if b["bin"] in names) for k in ("networks", "gate_ran", "gate_fastest", "seven_fastest", "tie")}
+    small, large = side(GO_SMALL), side(GO_LARGE)
+    large["not_fit"] = large["networks"] - large["gate_ran"]
+    n_small = small["networks"]
+    strat = {(r["session"], r["strategy"]): r for r in _rows("bl_res_gate_order_strategies.csv") if r["cut"] == "all"}
+    strategies = [{"key": k, "label": label, **_go_strategy(strat[(GO_SESSION, k)])} for k, label in GO_STRATEGIES]
+    s1 = strat[("s1", "best7")]
+    ex = _one([r for r in rows if r["circuit"] == GO_EXAMPLE])
+    plan = [float(r["gate_planning_s"]) for r in rows]
+    sess = [r for r in _rows("bl_gate_order_sessions.csv") if r["session"].startswith(f"{GO_SESSION}-")]
+    load = [float(r[k]) for r in sess for k in ("load1_start", "load1_end", "load1_blocks_median")]
+    model = [r for r in _rows("bl_res_gate_order_model.csv") if r["qubits"] != "all"]
+    low = [abs(float(r[k])) for r in model for k in ("stored_median", "session_median")
+           if int(r["plans"]) > 1 and ((r["mode"] == "hyper" and r["qubits"] in ("24, 25", "27, 28")) or (r["mode"] == "dense" and r["qubits"] != "16 to 18"))]
+    mem = {(r["mode"], r["qubits"]): r for r in _rows("bl_res_gate_order_memory.csv")}
+    signed = lambda s: ("+" if float(s) > 0 else "") + _pct(s, 0)
+    return _fig().write_doc("X19", "chart", {"title": "Extra baseline: the gate-order plan",
+                                             "source": "results/bl_res_gate_order.csv, bl_res_gate_order_summary.csv, bl_res_gate_order_strategies.csv, bl_res_gate_order_model.csv, bl_res_gate_order_memory.csv, bl_gate_order_sessions.csv; src/notes/ext-bench-large.md (S11)"}, {
+        "label": ref["label"], "networks": nets, "axis": {"lo": 0.1, "hi": 20},
+        "counts": {"networks": int(ref["networks"]), "gate_ran": int(ref["gate_ran"]), "not_fit": int(ref["gate_not_attempted"]),
+                   "gate_fastest": int(ref["gate_fastest"]), "seven_fastest": int(ref["seven_fastest"]), "tie": int(ref["tie"]),
+                   "gate_faster_than_mf": int(ref["gate_faster_than_mf"]),
+                   "t_mf_min_txt": f"{min(n['mf'] for n in nets):.1f}", "t_mf_max_txt": f"{max(n['mf'] for n in nets):.1f}",
+                   "with_gate_both_modes_sum_txt": f"{float(ref['with_gate_both_modes_sum_s']):.1f}"},
+        "by_qubits": bins, "small": small, "large": large,
+        "crossover": {"below": max(n["qubits"] for n in nets[:n_small]), "above": min(n["qubits"] for n in nets[n_small:])},
+        "strategies": strategies, "by_strategy": {s["key"]: s for s in strategies},
+        "reference": {"session": "s1", "saved_txt": _pct(s1["saving_share_sum"], 0), "breakeven_set_txt": _n_txt(float(s1["breakeven_set"])),
+                      "t_mf_sum_txt": f"{float(s1['t_mf_sum']):.1f}", "time_sum_txt": f"{float(s1['time_sum']):.1f}"},
+        "planning": {"median_ms_txt": f"{1e3 * statistics.median(plan):.1f}", "max_ms_txt": f"{1e3 * max(plan):.1f}", "sum_s_txt": f"{sum(plan):.2f}"},
+        "example": {"circuit": ex["circuit"], "name": _go_name(ex["circuit"]), "qubits": int(ex["qubits"]), "tensors": int(ex["tensors"]),
+                    "mf": num(ex["mf_s"]), "best7": num(ex["best7_s"]), "gate": num(ex["gate_hyper_s"]),
+                    "mf_txt": f"{float(ex['mf_s']):.2f}", "best7_txt": f"{float(ex['best7_s']):.2f}", "gate_txt": f"{float(ex['gate_hyper_s']):.2f}",
+                    "gate_dense_txt": f"{float(ex['gate_dense_s']):.2f}", "best7_generator": GEN_NAMES[ex["best7_generator"]],
+                    "mf_over_gate_txt": f"{float(ex['mf_s']) / float(ex['gate_hyper_s']):.1f}",
+                    "best7_over_gate_txt": f"{float(ex['best7_s']) / float(ex['gate_hyper_s']):.1f}"},
+        "frontier": {"networks": int(fro["networks"]), "gate_ran": int(fro["gate_ran"]), "gate_only": int(fro["gate_only_plan"]),
+                     "none_ran": int(fro["none_ran"]), "any_ran": int(fro["networks"]) - int(fro["none_ran"]),
+                     "seven_ran": int(fro["networks"]) - int(fro["none_ran"]) - int(fro["gate_only_plan"])},
+        "session": {"id": GO_SESSION, "tasks": len(sess), "nodes": sorted({r["node"] for r in sess}),
+                    "load_min_txt": f"{min(load):.0f}", "load_max_txt": f"{max(load):.0f}",
+                    "gpu_hours_txt": f"{sum(float(r['seconds']) for r in sess) / 3600:.2f}"},
+        "model": {"rows": [{"mode": r["mode"], "mode_name": MODE_NAMES[r["mode"]], "qubits": r["qubits"], "plans": int(r["plans"]),
+                            "stored_txt": signed(r["stored_median"]), "session_txt": signed(r["session_median"])} for r in model],
+                  "low": {"min_txt": f"{100 * min(low):.0f}", "max_txt": f"{100 * max(low):.0f}"}},
+        "memory": {"gb_27_txt": f"{float(mem[('hyper', '27')]['count_with_copies_gb']):.1f}",
+                   "gb_28_txt": f"{float(mem[('hyper', '28')]['count_with_copies_gb']):.1f}",
+                   "attempted": sum(int(r["plans"]) for r in mem.values()), "ran": sum(int(r["ran"]) for r in mem.values())},
+    })
+
+
+BUILDERS = {f.__name__: f for f in [X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15, X16, X17, X18, X19]}
