@@ -306,3 +306,9 @@
 .bx-lc-bar { fill: var(--side-b); } .bx-lc-bar.is-tamaki { fill: var(--accent); }
 .bx-draw { fill: var(--bg); stroke: var(--side-b); stroke-width: 2.5; } .bx-draw.is-ref { fill: var(--side-b); }
 .bx-draw-span { stroke: var(--side-b); stroke-width: 2; }
+/* the gate-order plan (X19): MinFill = muted, best of seven = accent as above, gate order = derived */
+.bx-go { stroke: var(--bg); stroke-width: 1; }
+.bx-go-mf { fill: var(--muted-2); } .bx-go-best7 { fill: var(--accent); } .bx-go-gate { fill: var(--derived); }
+.bx-go-span { stroke: var(--muted); stroke-width: 1.5; }
+.bx-go-nofit { fill: var(--surface); }
+.bx-go-txt { fill: var(--derived-ink); } .bx-go-txt7 { fill: var(--accent-ink); }
