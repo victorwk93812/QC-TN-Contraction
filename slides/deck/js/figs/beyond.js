@@ -587,7 +587,8 @@
     const first = t.networks.findIndex((n) => n.gate == null);
     if (first >= 0) {
       el("rect", { x: xs[first] - step / 2 - gap / 2, y: m.t, width: W - m.r - xs[first] + step / 2 + gap / 2, height: y0 - m.t, class: "bx-go-nofit" }, svg);
-      text(svg, (xs[first] + W - m.r) / 2, m.t + 28, "state vector doesn't fit", "c-tick", { "text-anchor": "middle" });
+      const cx = (xs[first] - step / 2 - gap / 2 + W - m.r) / 2, label = text(svg, cx, m.t + 26, "", "c-tick", { "text-anchor": "middle" });
+      ["state vector", "doesn't fit"].forEach((s, k) => { el("tspan", { x: cx, dy: k ? "1.15em" : 0 }, label).textContent = s; });   // two lines: inside the box
     }
     // qubit labels: one per run of equal qubit counts up to the last network that fits, one range for the rest
     const runs = [];
@@ -595,11 +596,11 @@
       const key = n.gate == null ? "rest" : n.qubits, last = runs[runs.length - 1];
       if (last && last.key === key) { last.b = i; last.hiQ = n.qubits; } else runs.push({ key, a: i, b: i, loQ: n.qubits, hiQ: n.qubits });
     });
-    let prev = -1e9;
+    let prev = -1e9, prevLabel = null;
     runs.forEach((r) => {
-      const cx = (xs[r.a] + xs[r.b]) / 2;
-      if (cx - prev < 40) return;
-      text(gA, cx, y0 + 28, r.loQ === r.hiQ ? String(r.loQ) : `${r.loQ} to ${r.hiQ}`, "c-tick", { "text-anchor": "middle" });
+      const cx = (xs[r.a] + xs[r.b]) / 2, name = r.loQ === r.hiQ ? String(r.loQ) : `${r.loQ} to ${r.hiQ}`;
+      if (cx - prev < 40) { prevLabel.textContent += `, ${name}`; return; }      // too close for a label of its own: "25, 27"
+      prevLabel = text(gA, cx, y0 + 28, name, "c-tick", { "text-anchor": "middle" });
       prev = cx;
     });
     text(gA, (m.l + W - m.r) / 2, y0 + 60, "qubits (one column per network)", "c-label", { "text-anchor": "middle" });
