@@ -1034,7 +1034,7 @@ fit; it was not tried.
 | mode | qubits | plans | stored calibration `v100_a` | range | the session's quick calibration |
 |---|---|---|---|---|---|
 | hyperindex | 16 to 18 | 11 | -24% | -26% to -14% | +1% |
-| hyperindex | 19 to 22 | 24 | -25% | -34% to -15% | -2% |
+| hyperindex | 19 to 22 | 24 | -24% | -34% to -15% | -2% |
 | hyperindex | 24, 25 | 16 | -36% | -37% to -29% | -42% |
 | hyperindex | 27, 28 | 5 | -45% | -57% to -45% | -51% |
 | dense | 16 to 18 | 11 | -17% | -27% to -7% | +12% |
