@@ -1,0 +1,12 @@
+circuit,what,mode,mean_pilot,n_pilot,node_pilot,mean_full,n_full,node_full,pilot_over_full,label
+RQC_3_8_52,mf,hyper,1.42726065184,50,DGX110,1.4470129918095238,21.0,DGX103,0.9863495766234807,extra baseline: gate-order plan
+RQC_3_8_52,best7,hyper,0.1634147125,50,DGX110,0.17089337278,50.0,DGX103,0.9562378566334011,extra baseline: gate-order plan
+RQC_3_8_52,gate_order,hyper,1.1406651708,50,DGX110,1.14124333006,50.0,DGX103,0.9994933952779644,extra baseline: gate-order plan
+RQC_3_8_52,gate_order,dense,2.2106240331399998,50,DGX110,2.206508074,28.0,DGX103,1.0018653723448827,extra baseline: gate-order plan
+RQC_4_5_258,mf,hyper,7.6132571409375,16,DGX110,7.628526953,5.0,DGX101,0.9979983275727308,extra baseline: gate-order plan
+RQC_4_5_258,best7,hyper,3.3696774903055555,36,DGX110,3.368455878555556,18.0,DGX101,1.0003626622387358,extra baseline: gate-order plan
+RQC_4_5_258,gate_order,hyper,0.88281269894,50,DGX110,0.85229588748,50.0,DGX101,1.0358054191135777,extra baseline: gate-order plan
+RQC_4_5_258,gate_order,dense,0.575964862,50,DGX110,0.57712866946,50.0,DGX101,0.9979834523537204,extra baseline: gate-order plan
+RQC_4_7_42,best7,hyper,0.27732430842,50,DGX110,,,,,extra baseline: gate-order plan
+RQC_4_7_42,gate_order,hyper,25.924912500199998,5,DGX110,,,,,extra baseline: gate-order plan
+RQC_4_7_42,gate_order,dense,34.2108304688,5,DGX110,,,,,extra baseline: gate-order plan

@@ -203,6 +203,39 @@ def test_networks_with_another_seed_and_the_additions_rule():
     assert s[s.outcome == "none"].t_mf.tolist() == [1, 2, 4, 5]
 
 
+@pytest.mark.parametrize("name", ["RQC_3_3_12", "QFT_6", "GHZ_5"])
+def test_gate_order_plan_is_valid_and_gives_minfills_value(name):
+    import bl_gate_order as G
+    from qctn.bench import from_ssa, plan_hash, to_ssa
+    from qctn.execute import contract_plan
+
+    _, circ, tn, arrays = B.network(name)
+    steps = G.gate_order_steps(tn)
+    leaves = list(tn.tensors)
+    # a valid plan: every tensor used once, one result, and it survives the benchmark's step format
+    assert len(steps) == len(leaves) - 1
+    assert sorted(x for a, b, _ in steps for x in (a, b) if x in tn.tensors) == sorted(leaves)
+    ssa = to_ssa(leaves, steps)
+    assert len(plan_hash("0" * 16, ssa)) == 16 and len(from_ssa(leaves, ssa)) == len(steps)
+    # inputs first, then the gate tensors in circuit order, then the outputs
+    n = circ.n_qubits
+    used = [steps[0][0]] + [b for _, b, _ in steps]
+    gates = [t for t in leaves if t not in set(tn.inputs) | set(tn.outputs)]
+    assert used == tn.inputs + gates + tn.outputs and len(tn.inputs) == n
+    mf = generate(tn, "mf").steps
+    for hyper in (True, False):
+        p = compile_plan(tn, steps, hyper=hyper, arrays=arrays)
+        # the running tensor is the state vector, with the gate's bond as one more axis inside a two-qubit gate
+        # (dimension 2; 4 for a SWAP)
+        assert p.max_elements <= 2 ** n * max(tn.dims.values())
+        ours = contract_plan(tn, steps, arrays, hyper=hyper)
+        theirs = contract_plan(tn, mf, arrays, hyper=hyper)
+        assert np.allclose(ours, theirs, rtol=1e-9, atol=1e-12) and ours.size == 1
+    assert "gate-order" in G.LABEL and G.GENERATOR == "gate_order" and G.DATASET.name.endswith("ext_gate_order")
+    with pytest.raises(ValueError):
+        G.gate_order_steps(build(circ, inputs=False, outputs=False))
+
+
 def test_repeats_rule():
     assert B.repeats_for(0.1, 120) == 50  # short plans keep the standard 50
     assert B.repeats_for(2.4, 120) == 50
