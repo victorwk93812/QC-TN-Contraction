@@ -32,13 +32,15 @@
 \begin{frame}{Summary: larger circuits, and where choosing a plan pays}
     \begin{itemize}
         % Section 5; src/notes/ext-bench-large.md; results/bl_families.csv, bl_res_strategies.csv (gn_limit_s 30.0; 300.0: 129)
-        \item \textbf{Larger circuits.} Where one MinFill contraction takes 1.1 to 7.7 s (49 networks; as far as a 16 GB card goes without slicing), the best of seven saves 47\% and the set breaks even after 51 contractions, with Girvan--Newman counted at a 30 s limit (our choice; 129 as it ran). MinFill plus FlowCutter at 1 s breaks even after 1.85 contractions.
-        % Section 5; results/bl_res_circuits.csv (saving_share quartiles; mf_fc1: within 1 on 13, never on 30; by 2000 tensors: 62%, 0.1%)
-        \item \textbf{All or nothing, per network.} A quarter of the networks save under 4\%, a quarter over 87\%, and the set's numbers are carried by the latter. The one fast generator pays within the first contraction on 13 networks and never on 30: it works up to about 2{,}000 tensors (62\% saved) and not on the deep narrow grids (0.1\%).
+        \item \textbf{Larger circuits.} Where one MinFill contraction takes 1.1 to 7.7 s (49 networks; as far as a 16 GB card goes without slicing), the best plan of the paper's seven generators saves 47\% and the set breaks even after 51 contractions, with Girvan--Newman counted at a 30 s limit (our choice; 129 as it ran); MinFill plus FlowCutter at 1 s, after 1.85.
+        % Section 5; results/bl_res_circuits.csv (saving_share quartiles; mf_fc1: within 1 on 13, never on 30; from 24 qubits: 77%, 68%; up to 22: 32%, 1%)
+        \item \textbf{All or nothing, per network.} A quarter of the networks save under 4\%, a quarter over 87\%, and the set's numbers are carried by the latter: among the seven, 77\% saved from 24 qubits and 32\% up to 22. The one fast generator pays within the first contraction on 13 networks and never on 30 (68\% from 24 qubits, 1\% up to 22).
+        % Section 5; src/notes/ext-bench-large.md, S11; results/bl_res_gate_order_summary.csv, bl_res_gate_order_strategies.csv (session g1)
+        \item \textbf{A plan no generator returns.} Contracting the circuit in gate order is the fastest plan on 24 of the 29 networks up to 22 qubits; from 24 qubits one of the seven is, on 19 of 20. In a session of its own, MinFill plus gate order saves 54\% for a millisecond of planning, the best of seven 46\%.
         % Section 5; results/bl_res_strategies.csv (time_sum), bl_res_model.csv
         \item \textbf{The cost function} picks the plan without timing anything: 63.61 s summed against the oracle's 63.60 s (fewest flops: 71.3 s). Beyond its calibration grid its level is 7--11\% low, and 36\% low on Tamaki's plans; the order of a network's plans holds.
         \item \textbf{It depends on how often and how large.} On the release's circuits all seven generators pay after about 800 contractions of one network and one fast extra generator after 14 to 32; on the larger circuits, after about 50 and after 2 to 3, on the networks where it works.
         % src/notes/ext-bench-large.md, S8 and S10; results/bl_res_memory.csv, bl_res_add_memory.csv
-        \item \textbf{Not established.} Another GPU model, executor or night; contractions of 10 to 60 s, which need slicing; why other generators' plans run out of memory between 11 and 13 GB (8 of 24); a rule that says beforehand on which large networks the extra generator pays.
+        \item \textbf{Not established.} Another GPU model, executor or night; gate order on a quiet host; contractions of 10 to 60 s, which need slicing; why other generators' plans run out of memory between 11 and 13 GB (8 of 24); a rule that says beforehand on which large networks the extra generator pays.
     \end{itemize}
 \end{frame}

@@ -320,9 +320,12 @@
     \end{block}
 \end{frame}
 
-% ---- Larger circuits: src/notes/ext-bench-large.md (stage 2), results/bl_*.csv; deck slides lc1--lc4, bx8, backups B7, B8.
+% ---- Larger circuits: src/notes/ext-bench-large.md (stage 2), results/bl_*.csv; deck slides lc1--lc4, lcg, bx8, backups B7, B8.
 % Girvan--Newman is counted with a 30 s limit in every number below unless the text says otherwise; that limit is our
 % choice, and the tables hold the 300 s variant.
+% Every saving and break-even of these frames is among the plans of the paper's seven generators, against MinFill's plan,
+% in the reference session s1. The gate-order plan (notes S11, results/bl_res_gate_order*.csv) is an extra baseline that
+% no generator returns; it was timed in another session (g1) and has a frame of its own.
 
 \begin{frame}{Larger circuits: a MinFill contraction of 1.1 to 7.7 s, as far as the card's memory goes}
     \begin{columns}[T]
@@ -348,7 +351,7 @@
     \end{block}
 \end{frame}
 
-\begin{frame}{Here the best of seven saves 47\%, and the set breaks even after 51 contractions, not hundreds}
+\begin{frame}{Among the paper's seven generators the best plan saves 47\% here, and the set breaks even after 51 contractions, not hundreds}
     \begin{columns}[T]
         \column{0.4\textwidth}
         % Figure: slides/deck/js/figs/beyond.js (breakevens) drawn from slides/data/X14.json, i.e. results/bl_res_circuits.csv, bl_res_strategies.csv
@@ -357,7 +360,7 @@
         \small
         \begin{itemize}
             % results/bl_res_circuits.csv (best7: saving_share quartiles 0.035, 0.659, 0.874; 12 networks at 0; breakeven 10.9 to 1036, median 34)
-            \item \textbf{All or nothing, per network.} A quarter of the networks save under 4\%, a quarter over 87\%; on 12 no plan that fits beats MinFill's. The set's numbers are carried by the networks with large savings: per network the best of seven breaks even after 10.9 to 1{,}036 contractions (median 34).
+            \item \textbf{All or nothing, per network.} A quarter of the networks save under 4\%, a quarter over 87\%; on 12 no plan of the seven that fits beats MinFill's. The set's numbers are carried by the networks with large savings: per network the best of seven breaks even after 10.9 to 1{,}036 contractions (median 34).
             % results/bl_res_strategies.csv (mf_fc1: pays_within_1 13, pays_within_10 18, never 30)
             \item \textbf{MinFill plus FlowCutter at 1 s} pays within the first contraction on 13 networks, within ten on 18, and never on 30.
             % results/bl_res_strategies.csv (gn_limit_s 300.0: best7 breakeven_set 129, best7_1s 111)
@@ -369,7 +372,7 @@
     \small
     % results/bl_res_strategies.csv (group "candidates, large steps", gn_limit_s 30.0): time_sum, saving_share_sum, breakeven_set, pays_within_1, pays_within_10, never
     \begin{tabular}{L{3.8cm} C{1.2cm} C{0.9cm} C{1.5cm} C{1.4cm} C{0.8cm}}
-        49 networks as one job & time, sum & saved & break-even, set & within 1 / 10 & never \\ \hline
+        49 networks as one job, the seven's plans & time, sum & saved & break-even, set & within 1 / 10 & never \\ \hline
         MinFill alone & 118.9 s & & & & \\
         best of seven, 10 s limits & 63.6 s & 47\% & 51 & 0 / 0 & 12 \\
         best of seven, 1 s limits & 66.8 s & 44\% & 29 & 0 / 12 & 12 \\
@@ -381,38 +384,67 @@
     \end{center}
 \end{frame}
 
-\begin{frame}{It depends on the network: one fast generator pays at once up to 2{,}000 tensors, not on the deep narrow grids}
+\begin{frame}{Among the seven generators it depends on the network: 77\% saved from 24 qubits, 32\% up to 22}
     \begin{columns}[T]
         \column{0.54\textwidth}
-        % Figure: slides/deck/js/figs/beyond.js (savings) drawn from slides/data/X15.json, i.e. results/bl_res_circuits.csv, bl_res_add_circuits.csv
+        % Figure: slides/deck/js/figs/beyond.js (savings) drawn from slides/data/X15.json, i.e. results/bl_res_circuits.csv, bl_res_add_circuits.csv;
+        % qubits from results/bl_res_plans.csv and bl_res_add_plans.csv
         \includegraphics[width=\textwidth]{figures/beyond_large_savings.png}
         \column{0.44\textwidth}
         \small
         \begin{itemize}
-            % results/bl_res_circuits.csv (mf_fc1, networks of at most 2000 tensors: breakeven <= 1 on 13 of 25, inf on 7; over 2000: inf on 23 of 24)
-            \item \textbf{Which networks.} Up to 2{,}000 tensors (the wide, shallow grids) MinFill plus FlowCutter at 1 s pays within the first contraction on 13 of 25 networks and never on 7. Over 2{,}000 (the deep circuits on 16 to 24 qubits) FlowCutter's 1 s plan doesn't fit the card or isn't faster: never on 23 of 24.
+            % results/bl_res_circuits.csv (mf_fc1, networks of 24 qubits and more: breakeven <= 1 on 13 of 20, inf on 3; up to 22 qubits: inf on 27 of 29)
+            \item \textbf{Which networks.} From 24 qubits MinFill plus FlowCutter at 1 s pays within the first contraction on 13 of 20 networks and never on 3. Up to 22 qubits (deep narrow grids, two random circuits) FlowCutter's 1 s plan doesn't fit the card or isn't faster: never on 27 of 29. There the fastest plan is mostly one no generator returns (next frame).
             \item What decides is the network, not its MinFill time: networks of the same 1.1 to 7.7 s save nothing or nearly everything.
         \end{itemize}
     \end{columns}
     \vspace{0.2em}
     \begin{center}
     \small
-    % Summed from the per-network rows of results/bl_res_circuits.csv with the definitions of bl_res_strategies.csv (slides/data/X15.json, by_size);
-    % src/notes/ext-bench-large.md, S3, "By size"
+    % Summed from the per-network rows of results/bl_res_circuits.csv with the definitions of bl_res_strategies.csv (slides/data/X15.json, by_qubits).
+    % The split is the boundary of the gate-order result (src/notes/ext-bench-large.md, S11; no reference network has 23 qubits). The notes'
+    % split by tensors (S3, "By size"; X15 by_size): up to 2000 tensors, 25 networks: 74%, 34; 68%, 14.2; 62%, 0.92. Over 2000, 24: 30%, 77; 29%, 49; 0.1%, 349.
     \begin{tabular}{L{2.6cm} C{1.2cm} C{1.8cm} C{1.8cm} C{2.6cm}}
-        reference set, by size & networks & best of seven & at 1 s limits & MinFill + FlowCutter at 1 s \\ \hline
-        up to 2{,}000 tensors & 25 & 74\%, 34 & 68\%, 14.2 & \textbf{62\%, 0.92} \\
-        over 2{,}000 tensors & 24 & 30\%, 77 & 29\%, 49 & 0.1\%, 349
+        reference set & networks & best of seven & at 1 s limits & MinFill + FlowCutter at 1 s \\ \hline
+        from 24 qubits & 20 & 77\%, 28 & 73\%, 10.3 & \textbf{68\%, 0.77} \\
+        up to 22 qubits & 29 & 32\%, 79 & 30\%, 51 & 1\%, 29
     \end{tabular}
 
     \vspace{0.2em}
-    Share of the MinFill time saved, and the break-even of the group as one job.
+    MinFill time saved among the seven's plans, and the break-even of the group as one job.
     \end{center}
     \small
     \begin{itemize}
         % results/bl_res_add_strategies.csv (added: more depths), bl_res_combined.csv (combined; gn_limit_s 300.0: best7 breakeven_set 154)
         \item \textbf{Added afterwards, kept apart from the reference numbers:} 40 more depths (best of seven 35\% saved, break-even 89). With the reference set, 89 networks: 42\% saved and 63 (33 at 1 s limits; 154 with Girvan--Newman at 300 s); MinFill plus FlowCutter 20\% and 2.4, within one contraction on 13 networks, never on 53.
     \end{itemize}
+\end{frame}
+
+\begin{frame}{A plan no generator returns: in gate order, the fastest plan on 24 of the 29 networks up to 22 qubits}
+    \begin{columns}[T]
+        \column{0.54\textwidth}
+        % Figure: slides/deck/js/figs/beyond.js (gateorder) drawn from slides/data/X19.json, i.e. results/bl_res_gate_order.csv, bl_res_gate_order_summary.csv
+        \includegraphics[width=\textwidth]{figures/beyond_large_gate_order.png}
+        \column{0.44\textwidth}
+        \small
+        \begin{itemize}
+            % src/notes/ext-bench-large.md, S11; results/bl_res_gate_order.csv (RQC_4_5_258: mf_s 7.63, best7_s 3.37 (tamaki), gate_hyper_s 0.85);
+            % bl_gate_order_plans.csv (seconds to write the plan down: median 1.0 ms)
+            \item \textbf{The plan.} Contract the circuit gate by gate (the running tensor is the state vector); about a millisecond to write down. RQC 4x5, depth 258: 0.85 s against 3.37 s (best of seven, Tamaki's) and 7.63 s (MinFill's).
+            % results/bl_res_gate_order_summary.csv (group "candidates, large steps": gate_fastest 25, seven_fastest 22, tie 2, gate_not_attempted 10;
+            % qubit bins 16 to 18 and 19 to 22: 29 networks, gate_fastest 9 + 15; from 24: 20 networks, seven_fastest 19)
+            \item \textbf{Where.} The fastest plan on 25 of the 49 reference networks: 24 of 29 up to 22 qubits. From 24 qubits one of the seven is the fastest on 19 of 20; on 10 the state vector doesn't fit the card.
+            % results/bl_res_gate_order_strategies.csv (session g1, cut all: mf_gate saving_share_sum 0.54, planning_sum 17.2; best7 0.46, 2859; best7_gate 0.74)
+            \item \textbf{As one job.} MinFill plus gate order saves 54\% for a millisecond of planning per network; the best of seven 46\% for 2{,}859 s; the best of all eight 74\%.
+        \end{itemize}
+    \end{columns}
+    \vspace{0.2em}
+    \begin{block}{Another session than the frames around it; an extra baseline, kept apart from the seven}
+        \small
+        % results/bl_res_gate_order_strategies.csv (g1: t_mf_sum 122.3, best7 0.46; s1: 118.9, 0.47); bl_gate_order_sessions.csv (g1: load 18 to 30 on 80 CPUs);
+        % src/notes/ext-bench-large.md, S11, "What is not established"
+        MinFill's plan, the best of seven and gate order were timed again in one block: 122.3 s of MinFill contractions and 46\% here, 118.9 s and 47\% in the reference session. \textbf{Not established:} times on a quiet host (load 18 to 30 here) or another GPU model; gate order on the release's circuits, the added depths, the other gate draws; that the plan is optimal anywhere.
+    \end{block}
 \end{frame}
 
 \begin{frame}{The cost function picks the plan without timing anything: 63.61 s against the oracle's 63.60 s}
@@ -470,22 +502,26 @@
     \small
     % Left column: results/fp_picks.csv, rr_select_summary.csv (all7 | cm planning_median_s 32.1; mf+fc@1 | cm 0.191, 31.7; gate@100 13.95),
     % rr_vs_full_process.csv (all7 | oracle 0.245, 799; all7@1s | oracle 335). Right column: results/bl_res_strategies.csv
-    % (best7, best7_1s, mf_fc1_model; gn_limit_s 30.0), bl_res_circuits.csv.
+    % (best7, best7_1s, mf_fc1_model; gn_limit_s 30.0), bl_res_circuits.csv. Last row: results/bl_res_gate_order_strategies.csv
+    % (session g1, cut all, mf_gate: saving_share_sum 0.54, never 13), another session than the rows above (s1); gate order was
+    % not timed on the release's circuits. With the timings in hand the pair of MinFill and FlowCutter pays within the first contraction on 13 networks.
     \begin{tabular}{L{4.9cm} C{2.9cm} C{3.1cm}}
         as one job, against plain MinFill & the release's circuits & larger circuits (the reference set) \\ \hline
         one contraction of the MinFill plan & 0.114 s at the median & 1.1 to 7.7 s \\
         planning with all seven generators, median & 32.1 s & 64.4 s \\
-        the best of seven saves & 24.5\% & 47\% (nothing on 12 of 49 networks) \\
+        the best plan of the paper's seven generators saves & 24.5\% & 47\% (nothing on 12 of 49 networks) \\
         \dots\ and breaks even after & 799 contractions (335 at 1 s limits) & 51 (29 at 1 s limits) \\
         MinFill plus FlowCutter at 1 s, picked by the cost function, saves & 19.1\% & 23\% (nothing on 30) \\
-        \dots\ and breaks even after & 32 contractions (14 gated by size) & \textbf{3.1}; within the first on 9 networks
+        \dots\ and breaks even after & 32 contractions (14 gated by size) & \textbf{3.1}; within the first on 9 networks \\
+        MinFill plus gate order saves & not timed & 54\%, another session
     \end{tabular}
     \end{center}
-    \vspace{0.3em}
     \small
     \begin{itemize}
         \item \textbf{What holds at both sizes.} A calibrated cost function picks the plan; what costs is planning; the first thing worth paying for is one fast extra generator. What changes with size is how soon it pays, and on which networks.
-        \item Both columns are sums over a set, carried by the networks with large savings; per network the saving is close to all or nothing. With the timings in hand the pair of the right column breaks even after 1.85 contractions and pays within the first on 13 networks.
-        \item \textbf{Not established.} Another GPU model, another executor, another day; contractions of 10 to 60 s, which need slicing; a rule that says beforehand on which large networks the extra generator pays.
+        % src/notes/ext-bench-large.md, S11; results/bl_res_gate_order_summary.csv (up to 22 qubits: gate_fastest 24 of 29)
+        \item \textbf{Gate order.} The seven's rows compare their plans with MinFill's. Up to 22 qubits a plan no generator returns is the fastest on 24 of 29 networks; from 24 qubits their numbers stand.
+        \item Both columns are sums; per network the saving is close to all or nothing. With the timings in hand MinFill plus FlowCutter breaks even after 1.85 contractions on the larger circuits.
+        \item \textbf{Not established.} Another GPU model, executor or day; gate order on a quiet host; contractions of 10 to 60 s, which need slicing; a rule that says beforehand on which large networks the extra generator pays.
     \end{itemize}
 \end{frame}
