@@ -898,3 +898,51 @@ def test_size_dependence_on_the_last_slide():                  # deck slide 77
     assert (b["best7"]["breakeven_set_txt"], b["best7_1s"]["breakeven_set_txt"], b["mf_fc1_model"]["breakeven_set_txt"], b["mf_fc1_model"]["within_1"]) == ("51", "29", "3.1", 9)
     # larger circuits break even sooner by more than a factor of ten, for the seven and for the pair
     assert float(x12["rerun"]["nstar_txt"]) / b["best7"]["breakeven_set"] > 10 and float(x12["fc1"]["nstar_txt"]) / b["mf_fc1_model"]["breakeven_set"] > 10
+
+
+def test_X19_gate_order_plan():                                # the gate-order slides of both decks
+    d = load("X19")
+    assert d["label"] == "extra baseline: gate-order plan"                      # kept apart from the seven generators in every table
+    nets = d["networks"]
+    assert len(nets) == 49 and [n["qubits"] for n in nets] == sorted(n["qubits"] for n in nets)
+    c = d["counts"]
+    assert (c["networks"], c["gate_ran"], c["not_fit"], c["gate_fastest"], c["seven_fastest"], c["tie"], c["gate_faster_than_mf"]) == (49, 39, 10, 25, 22, 2, 36)
+    assert (c["t_mf_min_txt"], c["t_mf_max_txt"], c["with_gate_both_modes_sum_txt"]) == ("1.1", "7.7", "24.0")
+    # the per-network rows give the summary table's counts
+    by = lambda k: sum(n["fastest"] == k for n in nets)
+    assert (by("gate"), by("seven") + by("seven_only"), by("tie"), by("seven_only")) == (c["gate_fastest"], c["seven_fastest"], c["tie"], c["not_fit"])
+    assert all((n["gate"] is None) == (n["fastest"] == "seven_only") for n in nets)
+    assert all(n["gate"] < n["best7"] for n in nets if n["fastest"] == "gate") and all(n["best7"] <= n["mf"] * 1.0001 for n in nets)
+    assert sum(n["gate"] < n["mf"] for n in nets if n["gate"] is not None) == c["gate_faster_than_mf"]
+    assert d["axis"]["lo"] <= min(n["best7"] for n in nets) and max(n["gate"] or 0 for n in nets) <= d["axis"]["hi"]
+    # by qubits: the boundary is between 22 and 24
+    assert [(b["bin"], b["networks"], b["gate_fastest"], b["seven_fastest"], b["tie"], b["ratio_median_txt"]) for b in d["by_qubits"]] == [
+        ("16 to 18", 11, 9, 0, 2, "0.94"), ("19 to 22", 18, 15, 3, 0, "0.36"), ("24, 25", 9, 1, 8, 0, "6.7"), ("27, 28", 1, 0, 1, 0, "49"),
+        ("30 to 36", 5, 0, 5, 0, ""), ("over 36", 5, 0, 5, 0, "")]
+    assert d["small"] == {"networks": 29, "gate_ran": 29, "gate_fastest": 24, "seven_fastest": 3, "tie": 2}
+    assert d["large"] == {"networks": 20, "gate_ran": 10, "gate_fastest": 1, "seven_fastest": 19, "tie": 0, "not_fit": 10}
+    assert d["crossover"] == {"below": 22, "above": 24}
+    assert sum(n["qubits"] <= 22 for n in nets) == d["small"]["networks"] and sum(n["fastest"] == "gate" for n in nets if n["qubits"] <= 22) == 24
+    # strategies, one session (g1); the reference session's 47% is another session's number
+    cols = lambda s: (s["time_sum_txt"], s["saved_txt"], s["planning_sum_txt"], s["breakeven_set_txt"], s["never"])
+    assert {s["key"]: cols(s) for s in d["strategies"]} == {
+        "minfill": ("122.3", "0", "17.1", "never", 0), "best7": ("66.3", "46", "2,859", "51", 12),
+        "mf_gate": ("56.7", "54", "17.2", "under 0.01", 13), "mf_gate_model": ("56.8", "54", "17.2", "under 0.01", 13),
+        "best7_gate": ("31.4", "74", "2,860", "31", 0), "gate_order": ("50.0", "53", "0.07", "0", 3)}
+    assert d["by_strategy"]["gate_order"]["circuits"] == c["gate_ran"] and d["by_strategy"]["gate_order"]["t_mf_sum_txt"] == "105.7"
+    assert d["by_strategy"]["mf_gate_model"]["slower"] == 1
+    assert d["reference"] == {"session": "s1", "saved_txt": "47", "breakeven_set_txt": "51", "t_mf_sum_txt": "118.9", "time_sum_txt": "63.6"}
+    assert d["reference"]["saved_txt"] == load("X13")["by_strategy"]["best7"]["saved_sum_txt"]
+    assert d["planning"] == {"median_ms_txt": "1.0", "max_ms_txt": "3.6", "sum_s_txt": "0.07"}
+    e = d["example"]
+    assert (e["name"], e["qubits"], e["mf_txt"], e["best7_txt"], e["gate_txt"], e["gate_dense_txt"], e["best7_generator"]) == ("RQC 4x5, depth 258", 20, "7.63", "3.37", "0.85", "0.58", "Tamaki")
+    assert (e["mf_over_gate_txt"], e["best7_over_gate_txt"]) == ("9.0", "4.0")
+    # frontier networks, at the standard limits: a plan runs on 26 of 42 instead of 16
+    assert d["frontier"] == {"networks": 42, "gate_ran": 17, "gate_only": 10, "none_ran": 16, "any_ran": 26, "seven_ran": 16}
+    assert d["session"] == {"id": "g1", "tasks": 4, "nodes": ["DGX101", "DGX103", "DGX104"], "load_min_txt": "18", "load_max_txt": "30", "gpu_hours_txt": "2.53"}
+    # the cost function on the gate-order plan: level with the session's own calibration up to 22 qubits, low beyond
+    m = {(r["mode"], r["qubits"]): (r["plans"], r["stored_txt"], r["session_txt"]) for r in d["model"]["rows"]}
+    assert m[("hyper", "16 to 18")] == (11, "−24", "+1") and m[("hyper", "19 to 22")] == (24, "−24", "−2")
+    assert m[("hyper", "24, 25")] == (16, "−36", "−42") and m[("dense", "24, 25")] == (16, "−60", "−62") and m[("dense", "27, 28")] == (1, "−61", "−64")
+    assert d["model"]["low"] == {"min_txt": "36", "max_txt": "62"}
+    assert d["memory"] == {"gb_27_txt": "5.0", "gb_28_txt": "10.0", "attempted": 108, "ran": 108}
